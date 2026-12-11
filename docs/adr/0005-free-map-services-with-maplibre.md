@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: superseded by [0013-web-maps-and-place-search.md](0013-web-maps-and-place-search.md)
 ---
 
 # Use MapLibre with free OpenStreetMap-based map services

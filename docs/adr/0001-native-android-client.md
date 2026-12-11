@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: superseded by [0010-single-nextjs-pwa.md](0010-single-nextjs-pwa.md)
 ---
 
 # Build the first client natively for Android

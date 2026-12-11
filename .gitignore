@@ -1,37 +1,37 @@
-@'
-# Build outputs
-**/bin/
-**/obj/
-**/build/
-**/dist/
-**/.next/
-**/out/
+# dependencies
+/node_modules
+.pnp.*
 
-# Flutter
-**/.dart_tool/
-**/.flutter-plugins
-**/.flutter-plugins-dependencies
-**/.packages
+# testing
+/coverage
+/test-results
+/playwright-report
+/blob-report
+/playwright/.cache
 
-# Node
-**/node_modules/
-**/.pnp.*
-**/.yarn/
+# next.js
+/.next/
+/out/
+/build
 
-# IDE
-.vs/
+# env files and secrets: never commit these
+.env*
+!.env.example
+*.pem
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# logs
+npm-debug.log*
+.pnpm-debug.log*
+
+# IDE / OS
 .idea/
-*.user
-*.suo
 .vscode/launch.json
-
-# Secrets — never commit these
-**/*.env
-**/*.env.local
-**/secrets/
-**/appsettings.Local.json
-
-# OS junk
 .DS_Store
 Thumbs.db
-'@ | Set-Content -Path .gitignore -Encoding UTF8

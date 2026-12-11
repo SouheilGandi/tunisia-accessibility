@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: superseded by [0011-free-hosting-without-a-card.md](0011-free-hosting-without-a-card.md)
 ---
 
 # Defer production hosting until the pilot proves useful
