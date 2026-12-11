@@ -1,0 +1,19 @@
+{
+  "meta": {
+    "title": "Accessibilité Tunisie",
+    "description": "Un guide communautaire de l'accessibilité pour les personnes en fauteuil roulant, en commençant par le Grand Tunis."
+  },
+  "nav": {
+    "skipToContent": "Aller au contenu",
+    "feed": "Fil",
+    "map": "Carte",
+    "search": "Rechercher",
+    "language": "Langue",
+    "switchTo": "English"
+  },
+  "home": {
+    "heading": "Accessibilité en fauteuil roulant dans le Grand Tunis",
+    "intro": "Des observations datées et vécues sur les entrées, rampes, toilettes et ascenseurs. Pas de note globale : chaque détail est affiché avec sa date, y compris ce qui est inconnu.",
+    "emptyFeed": "Aucune observation pour le moment. Le fil arrive bientôt."
+  }
+}

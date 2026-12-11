@@ -1,0 +1,19 @@
+{
+  "meta": {
+    "title": "Tunisia Accessibility",
+    "description": "A community accessibility guide for wheelchair users, starting in Greater Tunis."
+  },
+  "nav": {
+    "skipToContent": "Skip to content",
+    "feed": "Feed",
+    "map": "Map",
+    "search": "Search",
+    "language": "Language",
+    "switchTo": "Français"
+  },
+  "home": {
+    "heading": "Wheelchair accessibility in Greater Tunis",
+    "intro": "Dated, first-hand observations about entrances, ramps, toilets and lifts. No overall score: every detail is shown with its date, including what is unknown.",
+    "emptyFeed": "No observations yet. The feed is coming soon."
+  }
+}
