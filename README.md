@@ -36,6 +36,7 @@ pnpm install
 cp .env.example .env.local        # then set BETTER_AUTH_SECRET
 docker compose -f infra/docker-compose.dev.yml up -d
 pnpm db:migrate
+pnpm places:import                # Greater Tunis places from OpenStreetMap
 pnpm dev                          # http://localhost:3000
 ```
 
@@ -45,8 +46,9 @@ In development, email sign-in codes are printed to the server console.
 |---|---|
 | `pnpm lint` / `pnpm typecheck` | ESLint and TypeScript checks |
 | `pnpm test` | Unit tests for domain modules (Vitest) |
-| `pnpm build && pnpm test:e2e` | Browser tests with accessibility checks (Playwright + axe) |
+| `pnpm build && pnpm test:e2e` | Browser tests with accessibility checks (Playwright + axe); needs the fixture places from `pnpm places:import --file e2e/fixtures/overpass.json` |
 | `pnpm db:generate` | Create a migration after changing `src/server/db/schema` |
+| `pnpm places:import` | Import or refresh places from OpenStreetMap (`--file dump.json` to use a saved Overpass response) |
 
 ## Project layout
 
@@ -57,12 +59,13 @@ src/modules        domain rules; no Next.js, React or database imports
 src/server         database client, schema, auth and env (server only)
 src/i18n           locale config and FR/EN dictionaries
 drizzle/           SQL migrations
-e2e/               Playwright tests
+scripts/           one-off tasks such as the OpenStreetMap import
+e2e/               Playwright tests and fixtures
 ```
 
 ## Repository status
 
-Step 1 of the build order: the app skeleton, database schema for accounts, sign-in, locale routing and CI. Next: place import from OpenStreetMap, the map and search. The earlier ASP.NET scaffold is in the git history before this change.
+Steps 1 and 2 of the build order: the app skeleton, sign-in, locale routing and CI; then places imported from OpenStreetMap, place search (own places first, Nominatim fallback), shareable place pages with link previews, and a map with an accessible list of the same places. Next: observations. The earlier ASP.NET scaffold is in the git history before this change.
 
 ## License
 

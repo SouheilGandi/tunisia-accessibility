@@ -1,0 +1,53 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+
+// These tests use the fixture places from e2e/fixtures/overpass.json,
+// imported with: pnpm places:import --file e2e/fixtures/overpass.json
+
+async function expectNoA11yViolations(page: Page) {
+  const results = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    // The map canvas is supplementary; the list below it is the accessible view.
+    .exclude(".maplibregl-map")
+    .analyze();
+  expect(results.violations).toEqual([]);
+}
+
+test("search finds a place and opens its page", async ({ page }) => {
+  await page.goto("/fr/search");
+  await page.getByLabel("Nom du lieu").fill("pharmacie test");
+  await page.getByRole("button", { name: "Rechercher" }).click();
+  await expect(page).toHaveURL(/\/fr\/search\?q=pharmacie/);
+  await expectNoA11yViolations(page);
+
+  await page.getByRole("link", { name: /Pharmacie Test Centre/ }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Pharmacie Test Centre");
+  await expect(page.getByText("صيدلية تجربة")).toHaveAttribute("dir", "rtl");
+  await expect(page.getByText(/Inconnu ne veut pas dire accessible/)).toBeVisible();
+  await expectNoA11yViolations(page);
+});
+
+test("search tolerates missing accents", async ({ page }) => {
+  await page.goto("/en/search?q=hopital%20test");
+  await expect(page.getByRole("link", { name: /Hôpital Test Nord/ })).toBeVisible();
+});
+
+test("place pages carry link preview tags", async ({ page, request }) => {
+  await page.goto("/en/search?q=cafe%20test");
+  const href = await page.getByRole("link", { name: /Café Test Médina/ }).getAttribute("href");
+  const html = await (await request.get(href!, { headers: { "User-Agent": "WhatsApp/2.23" } })).text();
+  expect(html).toContain('<meta property="og:title" content="Café Test Médina"');
+});
+
+test("map lists the places in view", async ({ page }) => {
+  await page.goto("/en/map?lat=36.8&lng=10.18");
+  await expect(page.getByRole("link", { name: /Pharmacie Test Centre/ })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("heading", { name: "Places visible on the map" })).toBeVisible();
+  await expectNoA11yViolations(page);
+});
+
+test("language switch keeps the current page", async ({ page }) => {
+  await page.goto("/fr/search?q=pharmacie");
+  await page.getByRole("link", { name: "English" }).click();
+  await expect(page).toHaveURL(/\/en\/search\?q=pharmacie$/);
+});
