@@ -4,28 +4,66 @@ A community-powered accessibility guide for wheelchair users, starting with a pi
 
 ## Product direction
 
-- Collect dated, first-hand observations about access features and barriers at places.
-- Keep unknown, conflicting, stale, and unverified information visible. A confirmation from someone who experienced the same condition is distinct from a helpfulness vote; the app will not reduce a place to one accessibility score.
-- Let contributors suggest places and discuss observations. Venue responses remain separate from visitor reports, and moderation handles abuse and private information.
-- Provide route previews only when the routing data supports them. A preview is not a guarantee that a journey is accessible; unknowns and conflicts must be shown.
-- Start wheelchair-first, with French and English interface text. Other access needs and Arabic interface text are outside the initial scope.
-- Keep the initial pilot free to operate without payment or credit-card details. Ads may be considered later, but must be clearly labeled, must not affect place or route ranking, and must not target people using precise location or mobility data.
+- Collect dated, first-hand observations about access features and barriers at places, as a fixed wheelchair checklist where "not checked" stays visible.
+- Keep unknown, conflicting, stale, and unverified information visible. A dated "I was there too" confirmation is the only endorsement in the pilot; the app will not reduce a place to one accessibility score.
+- The feed lists observations newest first, with an optional near-me filter and no ranking.
+- Contributors use a public pseudonym. Contributions go live immediately and are moderated after reports.
+- Start wheelchair-first, with French first and English second. Arabic and other access needs come later.
+- Keep the pilot free to operate without payment or card details, and store no location history.
+
+The pilot is the first small, real launch: Greater Tunis (Tunis, Ariana, Ben Arous, Manouba) with a few dozen wheelchair users and helpers. Route previews, venue responses, comment threads and offline posting are deferred.
 
 ## Technical direction
 
-- **Android:** Kotlin and Jetpack Compose. Start with a native Android client; reconsider Kotlin Multiplatform only if another platform becomes a real need.
-- **API:** ASP.NET Core 10.
-- **Data:** PostgreSQL with PostGIS as the canonical application store.
-- **Maps:** MapLibre with OpenFreeMap tiles. Use low-volume, user-initiated Nominatim place searches through the backend; do not use autocomplete. These public services have usage policies and no availability guarantee.
-- **Routing:** Evaluate Valhalla for wheelchair route previews in the pilot and validate local route quality before relying on it.
-- **Hosting:** Develop locally for now. Production hosting and photo storage are undecided and must fit the no-payment/no-card constraint.
+| Concern | Choice |
+|---|---|
+| App | One Next.js app (installable PWA) serving pages and the HTTP API |
+| Domain logic | Framework-free TypeScript modules in `src/modules` |
+| Data | PostgreSQL + PostGIS via Drizzle ORM, validated with Zod |
+| Sign-in | Better Auth: Google and email code, users in our own database |
+| Maps and search | MapLibre GL JS + OpenFreeMap; own places first, Nominatim fallback |
+| Hosting | Vercel Hobby, Neon, Supabase Storage (all free, no card) |
+| Quality | Vitest, Playwright with axe accessibility checks, GitHub Actions; target WCAG 2.2 AA |
+
+See [docs/adr/](docs/adr/) for the decisions and their trade-offs, and [GLOSSARY.md](GLOSSARY.md) for domain terms.
+
+## Getting started
+
+Requirements: Node.js 22+, pnpm, Docker (for the local database).
+
+```sh
+pnpm install
+cp .env.example .env.local        # then set BETTER_AUTH_SECRET
+docker compose -f infra/docker-compose.dev.yml up -d
+pnpm db:migrate
+pnpm dev                          # http://localhost:3000
+```
+
+In development, email sign-in codes are printed to the server console.
+
+| Command | What it does |
+|---|---|
+| `pnpm lint` / `pnpm typecheck` | ESLint and TypeScript checks |
+| `pnpm test` | Unit tests for domain modules (Vitest) |
+| `pnpm build && pnpm test:e2e` | Browser tests with accessibility checks (Playwright + axe) |
+| `pnpm db:generate` | Create a migration after changing `src/server/db/schema` |
+
+## Project layout
+
+```
+src/app/[lang]     pages, one tree per locale
+src/app/api        HTTP API (route handlers), including /api/auth
+src/modules        domain rules; no Next.js, React or database imports
+src/server         database client, schema, auth and env (server only)
+src/i18n           locale config and FR/EN dictionaries
+drizzle/           SQL migrations
+e2e/               Playwright tests
+```
 
 ## Repository status
 
-The repository currently contains an ASP.NET API scaffold, account and authentication persistence, and a local PostGIS development setup. The accessibility feed, place reports, community moderation, maps, and route previews are product direction; they are not implemented yet.
-
-See [GLOSSARY.md](GLOSSARY.md) for domain terms, [docs/adr/](docs/adr/) for accepted decisions, and [docs/research/](docs/research/) for technical comparisons.
+Step 1 of the build order: the app skeleton, database schema for accounts, sign-in, locale routing and CI. Next: place import from OpenStreetMap, the map and search. The earlier ASP.NET scaffold is in the git history before this change.
 
 ## License
 
-The code is licensed under [AGPL-3.0](LICENSE). The license for reusing contributed accessibility data is a separate decision and remains open.
+The code is licensed under [AGPL-3.0](LICENSE). Place data seeded from OpenStreetMap is under ODbL (ADR 0014); the license for contributed observations remains open (ADR 0009).

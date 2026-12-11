@@ -1,5 +1,7 @@
 # Backend and database choice for the accessibility map
 
+> **Superseded in part (December 2026):** the project now uses a single TypeScript Next.js app hosted on free no-card services. See ADRs [0010](../adr/0010-single-nextjs-pwa.md) and [0011](../adr/0011-free-hosting-without-a-card.md). The data-model reasoning below still applies.
+
 **Research date:** 13 October 2026  
 **Scope:** Compare credible backend and database families for a low-cost Greater Tunis pilot with a native Kotlin/Compose Android client, community place and barrier reports, evidence and freshness, moderation, photo uploads, and wheelchair route previews based on OpenStreetMap (OSM).
 

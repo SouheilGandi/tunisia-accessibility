@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: superseded by [0015-defer-route-previews.md](0015-defer-route-previews.md)
 ---
 
 # Use Valhalla for pilot route previews

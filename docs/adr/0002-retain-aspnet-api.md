@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: superseded by [0010-single-nextjs-pwa.md](0010-single-nextjs-pwa.md)
 ---
 
 # Retain the ASP.NET Core API
