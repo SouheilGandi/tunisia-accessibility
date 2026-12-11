@@ -21,3 +21,8 @@ export function serverEnv(): ServerEnv {
   cached ??= schema.parse(process.env);
   return cached;
 }
+
+/** Only the database URL, so pages that read data do not need auth secrets. */
+export function databaseUrl(): string {
+  return z.string().url().parse(process.env.DATABASE_URL);
+}
