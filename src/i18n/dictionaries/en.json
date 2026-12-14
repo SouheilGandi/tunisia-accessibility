@@ -10,7 +10,11 @@
     "search": "Search",
     "language": "Language",
     "switchTo": "Français",
-    "main": "Main navigation"
+    "main": "Main navigation",
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "account": "Account",
+    "signedInAs": "Signed in: {name}"
   },
   "home": {
     "heading": "Wheelchair accessibility in Greater Tunis",
@@ -49,7 +53,33 @@
     "noObservations": "No observations yet. Unknown does not mean accessible.",
     "showOnMap": "Show on map",
     "source": "Place data: © OpenStreetMap contributors (ODbL)",
-    "notFound": "This place could not be found."
+    "notFound": "This place could not be found.",
+    "addObservation": "Add an observation",
+    "summaryHeading": "What contributors found",
+    "summaryIntro": "Every item is dated. There is no overall score.",
+    "unknown": "Not checked yet. Unknown does not mean accessible.",
+    "conflicting": "Recent observations disagree.",
+    "stale": "may be outdated",
+    "seenOn": "seen {date}",
+    "observationsHeading": "Observations",
+    "observationCount": {
+      "one": "{count} observation, latest {date}",
+      "other": "{count} observations, latest {date}"
+    },
+    "visitedOn": "Visited {date}",
+    "postedBy": "by {name}",
+    "formerContributor": "a former contributor",
+    "notCheckedList": "Not checked: {features}",
+    "confirmedBy": {
+      "one": "Confirmed by {count} person, most recently {date}",
+      "other": "Confirmed by {count} people, most recently {date}"
+    },
+    "notConfirmed": "Not yet confirmed by anyone else.",
+    "youConfirmed": "You confirmed this observation.",
+    "yours": "Your observation.",
+    "signInToConfirm": "Sign in to confirm",
+    "photoAltFallback": "Photo by {name} on site, {date}",
+    "loading": "Loading observations…"
   },
   "map": {
     "title": "Map",
@@ -59,5 +89,122 @@
     "listTruncated": "Zoom in to see more places.",
     "open": "Open place",
     "loading": "Loading map…"
+  },
+  "features": {
+    "stepFreeEntrance": {
+      "label": "Step-free entrance",
+      "hint": "At least one entrance with no step or sill over 2 cm."
+    },
+    "ramp": {
+      "label": "Ramp",
+      "hint": "A fixed or portable ramp over any steps."
+    },
+    "doorWidth": {
+      "label": "Door width",
+      "hint": "Doors with at least 80 cm clear opening."
+    },
+    "accessibleToilet": {
+      "label": "Accessible toilet",
+      "hint": "A toilet with turning space and a grab rail."
+    },
+    "lift": {
+      "label": "Lift",
+      "hint": "A working lift to other floors."
+    },
+    "parking": {
+      "label": "Parking",
+      "hint": "A reserved space close to the entrance."
+    },
+    "pathSurface": {
+      "label": "Path surface",
+      "hint": "Flat, even ground from the street to the entrance and inside."
+    }
+  },
+  "answers": {
+    "yes": "Yes",
+    "no": "No",
+    "partly": "Partly",
+    "notChecked": "Not checked"
+  },
+  "confirm": {
+    "summary": "Confirm (I was there too)",
+    "hint": "Only confirm if you went there yourself and found the same.",
+    "dateLabel": "Date of your visit",
+    "submit": "Confirm",
+    "done": "Thank you, your confirmation is saved.",
+    "errors": {
+      "ownObservation": "You cannot confirm your own observation.",
+      "alreadyConfirmed": "You have already confirmed this observation.",
+      "invalidDate": "Enter a valid date.",
+      "futureDate": "The date cannot be in the future.",
+      "beforeObservation": "Your visit must be on or after the day of the observation.",
+      "notFound": "This observation no longer exists."
+    }
+  },
+  "observe": {
+    "title": "Add an observation",
+    "signInFirst": "Sign in to add an observation. Only your pseudonym will be public.",
+    "intro": "Record what you saw yourself on a visit. Leave “Not checked” for anything you did not look at.",
+    "dateLabel": "Date of your visit",
+    "dateHint": "Within the last 12 months.",
+    "checklistHeading": "Wheelchair checklist",
+    "noteLabel": "Note (optional)",
+    "noteHint": "For example: steep ramp, bell at the entrance, helpful staff. {max} characters at most.",
+    "photoLabel": "Photo (optional)",
+    "photoHint": "Avoid faces and number plates. Location and camera data are removed.",
+    "photoAltLabel": "Photo description (optional)",
+    "photoAltHint": "What the photo shows, for people who cannot see it.",
+    "photoPreparing": "Preparing the photo…",
+    "photoReady": "Photo ready ({size} KB).",
+    "firstHand": "I was there on that date and saw this myself.",
+    "publicNotice": "Your observation will be published right away under your pseudonym “{name}”.",
+    "submit": "Publish observation",
+    "submitting": "Publishing…",
+    "errorsHeading": "Please fix the following:",
+    "errors": {
+      "notFirstHand": "Tick the box to confirm you were there.",
+      "invalidAnswer": "One of the checklist answers is not valid.",
+      "nothingChecked": "Answer at least one checklist item.",
+      "invalidDate": "Enter a valid visit date.",
+      "futureDate": "The visit date cannot be in the future.",
+      "tooOld": "The visit must be within the last 12 months.",
+      "noteTooLong": "The note is too long.",
+      "photoAltTooLong": "The photo description is too long.",
+      "photoInvalid": "The photo must be a JPEG image under 600 KB. Please choose it again.",
+      "photoUploadFailed": "The photo could not be uploaded. Try again, or publish without a photo.",
+      "tooMany": "You have published many observations today. Please try again tomorrow."
+    }
+  },
+  "signIn": {
+    "title": "Sign in",
+    "intro": "Only your pseudonym is public. Your name and email address are never shown.",
+    "google": "Continue with Google",
+    "emailHeading": "With a code by email",
+    "emailLabel": "Email address",
+    "sendCode": "Send me a code",
+    "codeLabel": "Code",
+    "codeHint": "We sent a 6-digit code to {email}.",
+    "verify": "Sign in",
+    "otherEmail": "Use a different address",
+    "errors": {
+      "invalidEmail": "Enter a valid email address.",
+      "unavailable": "Email sign-in is not available yet. Please use Google for now.",
+      "invalidCode": "This code is wrong or has expired.",
+      "googleFailed": "Google sign-in failed. Please try again."
+    }
+  },
+  "pseudonym": {
+    "title": "Choose a pseudonym",
+    "intro": "Your observations are published under this name. Do not use your full name or email address.",
+    "label": "Pseudonym",
+    "hint": "3 to 30 characters: letters, numbers, spaces, dots, hyphens.",
+    "submit": "Save",
+    "errors": {
+      "tooShort": "The pseudonym must be at least 3 characters.",
+      "tooLong": "The pseudonym must be 30 characters at most.",
+      "invalidCharacters": "Use only letters, numbers, spaces, dots, hyphens and apostrophes.",
+      "looksLikeEmail": "Do not use an email address as a pseudonym.",
+      "taken": "This pseudonym is already taken."
+    }
   }
 }

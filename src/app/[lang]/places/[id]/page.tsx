@@ -3,8 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { isLocale, type Locale } from "@/i18n/config";
-import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
+import { formatDate, getDictionary, plural, type Dictionary } from "@/i18n/dictionaries";
+import { PlaceObservations } from "@/components/place-observations";
 import { osmUrl } from "@/modules/places/osm";
+import { observationsForPlace } from "@/server/observations/queries";
 import { getPlace } from "@/server/places/queries";
 
 export async function generateMetadata({
@@ -14,8 +16,15 @@ export async function generateMetadata({
   if (!isLocale(lang)) return {};
   const [dict, place] = await Promise.all([getDictionary(lang), getPlace(id)]);
   if (!place) return { title: dict.place.notFound };
+  const observations = await observationsForPlace(place.id);
   const category = dict.categories[place.category];
-  const description = [category, place.address, dict.place.noObservations]
+  // Most recent visit first, so the first one carries the latest date.
+  const status = observations.length
+    ? plural(lang, dict.place.observationCount, observations.length, {
+        date: formatDate(lang, observations[0].observedOn),
+      })
+    : dict.place.noObservations;
+  const description = [category, place.address, status]
     .filter(Boolean)
     .join(" · ");
   // Open Graph tags make shared links show a title and summary on
@@ -90,7 +99,17 @@ function PlaceView({
         <h2 id="access-heading" className="text-xl font-semibold">
           {dict.place.accessibility}
         </h2>
-        <p className="mt-2">{dict.place.noObservations}</p>
+        <p className="mt-2">
+          <Link
+            href={`/${lang}/places/${place.id}/observe`}
+            className="inline-flex min-h-11 items-center rounded bg-[#0b5394] px-5 text-lg font-medium text-white"
+          >
+            {dict.place.addObservation}
+          </Link>
+        </p>
+        <Suspense fallback={<p className="mt-2">{dict.place.loading}</p>}>
+          <PlaceObservations lang={lang} dict={dict} placeId={place.id} />
+        </Suspense>
       </section>
 
       {place.source === "osm" && place.osmType && place.osmId && (
