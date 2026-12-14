@@ -50,6 +50,13 @@
       "when": 1797213517222,
       "tag": "0006_place_suggestions",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797278142718,
+      "tag": "0007_accounts",
+      "breakpoints": true
     }
   ]
 }

@@ -2,6 +2,7 @@
  * The home feed: observations, newest posted first, optionally only those
  * near the reader. Framework-free: it must not import Next.js, React or the DB.
  */
+import { avatarFor, type AvatarId } from "../accounts/avatars";
 import type { IsoDate } from "../observations/dates";
 import type { AccessibilityFeature, FeatureAnswer } from "../observations/features";
 import { checkedFeatures, type Answers } from "../observations/observation";
@@ -79,7 +80,9 @@ export interface FeedObservation {
   placeCategory: string;
   placeAddress: string | null;
   /** Null when the account was deleted. */
+  authorId: string | null;
   authorName: string | null;
+  authorAvatar: string | null;
   observedOn: IsoDate;
   answers: Answers;
   note: string | null;
@@ -104,6 +107,8 @@ export interface FeedEntry {
   placeCategory: string;
   placeAddress: string | null;
   authorName: string | null;
+  /** Null for a deleted account. */
+  authorAvatar: AvatarId | null;
   observedOn: IsoDate;
   answers: FeedItemAnswer[];
   note: { text: string; truncated: boolean } | null;
@@ -123,6 +128,7 @@ export function toFeedEntry(observation: FeedObservation, now: Date): FeedEntry 
     placeCategory: observation.placeCategory,
     placeAddress: observation.placeAddress,
     authorName: observation.authorName,
+    authorAvatar: observation.authorId ? avatarFor(observation.authorAvatar, observation.authorId) : null,
     observedOn: observation.observedOn,
     answers: checkedFeatures(observation.answers).map((feature) => ({
       feature,

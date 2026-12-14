@@ -11,6 +11,8 @@ import { isObservationStale, summarizeFeatures, type ObservationFacts } from "@/
 import { observationsForPlace, type PlaceObservation } from "@/server/observations/queries";
 import { photoUrl } from "@/server/photos";
 import { getViewer, type Viewer } from "@/server/session";
+import { avatarFor } from "@/modules/accounts/avatars";
+import { Avatar } from "./avatar";
 import { ConfirmForm } from "./confirm-form";
 import { PhotoView } from "./photo-view";
 
@@ -127,7 +129,14 @@ function ObservationCard({
     >
       <h4 id={headingId} className="font-semibold">
         {format(dict.place.visitedOn, { date: visited })}{" "}
-        <span className="font-normal">{format(dict.place.postedBy, { name: author })}</span>
+        <span className="font-normal">
+          {observation.authorId && (
+            <>
+              <Avatar id={avatarFor(observation.authorAvatar, observation.authorId)} />{" "}
+            </>
+          )}
+          {format(dict.place.postedBy, { name: author })}
+        </span>
       </h4>
       <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
         {checked.map((feature) => (

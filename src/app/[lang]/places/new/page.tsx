@@ -6,6 +6,7 @@ import { savePseudonym } from "@/app/[lang]/pseudonym/actions";
 import { PlaceSuggestionForm } from "@/components/place-suggestion-form";
 import { PseudonymForm } from "@/components/pseudonym-form";
 import { isLocale, type Locale } from "@/i18n/config";
+import { avatarFor } from "@/modules/accounts/avatars";
 import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
 import { getViewer } from "@/server/session";
 import { suggestPlace } from "./actions";
@@ -80,7 +81,13 @@ async function Content({
       <>
         <h2 className="mt-6 text-xl font-semibold">{dict.pseudonym.title}</h2>
         <p className="mt-2">{dict.pseudonym.intro}</p>
-        <PseudonymForm action={savePseudonym.bind(null, lang, here)} dict={dict.pseudonym} current={null} />
+        <PseudonymForm
+          action={savePseudonym.bind(null, lang, here)}
+          dict={dict.pseudonym}
+          avatarNames={dict.avatars}
+          current={null}
+          currentAvatar={avatarFor(viewer.avatar, viewer.id)}
+        />
       </>
     );
   }

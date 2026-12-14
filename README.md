@@ -40,7 +40,7 @@ pnpm places:import                # Greater Tunis places from OpenStreetMap
 pnpm dev                          # http://localhost:3000
 ```
 
-In development, email sign-in codes are printed to the server console unless the Brevo settings in `.env.example` are filled in. `pnpm install` also copies MapLibre's map worker into `public/maplibre/`; without it the map stays blank.
+Contributors sign up once (pseudonym, email, password, avatar) and confirm their email with a code; after that they sign in with their email or pseudonym and password, or with Google (ADR 0023). In development, account emails are printed to the server console unless the Brevo settings in `.env.example` are filled in. End-to-end tests catch emails locally (`e2e/email-catcher.mjs`) and never send real ones. `pnpm install` also copies MapLibre's map worker into `public/maplibre/`; without it the map stays blank.
 
 | Command | What it does |
 |---|---|

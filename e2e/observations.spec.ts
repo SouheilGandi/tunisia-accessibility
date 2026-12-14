@@ -26,7 +26,7 @@ test("signed-out visitors are asked to sign in before adding an observation", as
   await page.getByRole("main").getByRole("link", { name: "Se connecter" }).click();
   await expect(page).toHaveURL(/\/fr\/sign-in\?next=%2Ffr%2Fplaces%2F.+%2Fobserve/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Se connecter");
-  await expect(page.getByLabel("Adresse e-mail")).toBeVisible();
+  await expect(page.getByLabel("E-mail ou pseudonyme")).toBeVisible();
   await expectNoA11yViolations(page);
 });
 

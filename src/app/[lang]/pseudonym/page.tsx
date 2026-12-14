@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { PseudonymForm } from "@/components/pseudonym-form";
 import { isLocale, safeReturnPath, type Locale } from "@/i18n/config";
+import { avatarFor } from "@/modules/accounts/avatars";
 import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
 import { getViewer } from "@/server/session";
 import { savePseudonym } from "./actions";
@@ -11,7 +12,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/pseudonym"
   const { lang } = await params;
   if (!isLocale(lang)) return {};
   const dict = await getDictionary(lang);
-  return { title: dict.pseudonym.title, robots: { index: false } };
+  return { title: dict.pseudonym.profileTitle, robots: { index: false } };
 }
 
 export default async function PseudonymPage({ params, searchParams }: PageProps<"/[lang]/pseudonym">) {
@@ -20,7 +21,7 @@ export default async function PseudonymPage({ params, searchParams }: PageProps<
   const dict = await getDictionary(lang);
   return (
     <main id="main" className="mx-auto w-full max-w-3xl flex-1 px-4 py-6">
-      <h1 className="text-2xl font-bold">{dict.pseudonym.title}</h1>
+      <h1 className="text-2xl font-bold">{dict.pseudonym.profileTitle}</h1>
       <p className="mt-3 text-lg">{dict.pseudonym.intro}</p>
       <Suspense>
         <Form lang={lang} dict={dict} searchParams={searchParams} />
@@ -48,7 +49,9 @@ async function Form({
     <PseudonymForm
       action={savePseudonym.bind(null, lang, target)}
       dict={dict.pseudonym}
+      avatarNames={dict.avatars}
       current={viewer.displayName}
+      currentAvatar={avatarFor(viewer.avatar, viewer.id)}
     />
   );
 }

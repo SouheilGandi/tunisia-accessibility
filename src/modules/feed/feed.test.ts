@@ -21,7 +21,9 @@ function observation(overrides: Partial<FeedObservation> = {}): FeedObservation 
     placeName: "Pharmacie Centre",
     placeCategory: "pharmacy",
     placeAddress: null,
+    authorId: "user-1",
     authorName: "Amira",
+    authorAvatar: "moon",
     observedOn: "2026-12-01",
     answers: emptyAnswers(),
     note: null,
@@ -151,5 +153,10 @@ describe("toFeedEntry", () => {
     );
     expect(entry.note?.truncated).toBe(true);
     expect(entry.photo).toEqual({ id: "p1", size: 2048, alt: "Rampe" });
+  });
+
+  it("shows the author's avatar, and none for a deleted account", () => {
+    expect(toFeedEntry(observation(), now).authorAvatar).toBe("moon");
+    expect(toFeedEntry(observation({ authorId: null, authorName: null }), now).authorAvatar).toBeNull();
   });
 });
