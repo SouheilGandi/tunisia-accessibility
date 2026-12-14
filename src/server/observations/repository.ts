@@ -1,8 +1,9 @@
 import { and, count, desc, eq, gt, inArray, sql } from "drizzle-orm";
+import type { FeedObservation } from "@/modules/feed/feed";
 import type { IsoDate } from "@/modules/observations/dates";
 import { normalizeAnswers, type Answers } from "@/modules/observations/observation";
 import type { Database } from "@/server/db/client";
-import { confirmations, observations, photos, user } from "@/server/db/schema";
+import { confirmations, observations, photos, places, user } from "@/server/db/schema";
 
 export interface Confirmation {
   userId: string | null;
@@ -65,6 +66,49 @@ export async function observationsForPlace(db: Database, placeId: string): Promi
       .filter((c) => c.observationId === row.id)
       .map(({ userId, confirmedOn }) => ({ userId, confirmedOn })),
   }));
+}
+
+/**
+ * The newest posted observations, optionally only for places within
+ * `near.meters` of a point. Fetches one extra row so the caller knows
+ * whether there is more to show.
+ */
+export async function feedObservations(
+  db: Database,
+  { limit, near }: { limit: number; near?: { lat: number; lng: number; meters: number } },
+): Promise<FeedObservation[]> {
+  const point = near && sql`ST_SetSRID(ST_MakePoint(${near.lng}, ${near.lat}), 4326)`;
+  const rows = await db
+    .select({
+      id: observations.id,
+      placeId: observations.placeId,
+      placeName: places.name,
+      placeCategory: places.category,
+      placeAddress: places.address,
+      authorName: user.displayName,
+      observedOn: observations.observedOn,
+      answers: observations.answers,
+      note: observations.note,
+      photoId: observations.photoId,
+      photoSize: photos.byteSize,
+      photoAlt: observations.photoAlt,
+      latestConfirmedOn: sql<string | null>`(
+        select max(${confirmations.confirmedOn})::text from ${confirmations}
+        where ${confirmations.observationId} = ${observations.id}
+      )`,
+    })
+    .from(observations)
+    .innerJoin(places, eq(places.id, observations.placeId))
+    .leftJoin(user, eq(user.id, observations.authorId))
+    .leftJoin(photos, eq(photos.id, observations.photoId))
+    .where(
+      near && point
+        ? sql`ST_DWithin(${places.location}::geography, ${point}::geography, ${near.meters})`
+        : undefined,
+    )
+    .orderBy(desc(observations.createdAt), desc(observations.id))
+    .limit(limit);
+  return rows.map((row) => ({ ...row, answers: normalizeAnswers(row.answers) }));
 }
 
 export async function insertObservation(
