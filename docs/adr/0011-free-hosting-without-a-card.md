@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: accepted; photo storage superseded by [0019-store-photos-in-postgres.md](0019-store-photos-in-postgres.md)
 ---
 
 # Host the pilot on free services that need no payment card

@@ -46,7 +46,9 @@
     "external": "Found on OpenStreetMap, not in the guide yet",
     "externalHint": "These places have no observations yet.",
     "viewOnOsm": "View on OpenStreetMap",
-    "loading": "Searching…"
+    "loading": "Searching…",
+    "missing": "Can't find the place?",
+    "addPlace": "Add it"
   },
   "place": {
     "accessibility": "Accessibility",
@@ -79,7 +81,9 @@
     "yours": "Your observation.",
     "signInToConfirm": "Sign in to confirm",
     "photoAltFallback": "Photo by {name} on site, {date}",
-    "loading": "Loading observations…"
+    "loading": "Loading observations…",
+    "showPhoto": "Show the photo ({size} KB)",
+    "suggested": "Added by a contributor, not yet reviewed"
   },
   "map": {
     "title": "Map",
@@ -88,7 +92,19 @@
     "listEmpty": "No places in this area.",
     "listTruncated": "Zoom in to see more places.",
     "open": "Open place",
-    "loading": "Loading map…"
+    "loading": "Loading map…",
+    "showMap": "Show the map",
+    "hideMap": "Hide the map (saves data)",
+    "noMap": "Your phone cannot display the map. Here are the places around the centre.",
+    "lightDataNote": "The map is hidden to save your mobile data (about 2 MB).",
+    "selectedHeading": "Selected place:",
+    "pointHeading": "Is a place missing here?",
+    "pointIntro": "If a place is not on the map, you can add it at this spot.",
+    "openPlace": "Open the place page",
+    "addObservationFor": "Add an observation: {name}",
+    "addPlaceHere": "Add a place here",
+    "addPlace": "Place missing? Add a place",
+    "close": "Close"
   },
   "features": {
     "stepFreeEntrance": {
@@ -171,7 +187,6 @@
       "noteTooLong": "The note is too long.",
       "photoAltTooLong": "The photo description is too long.",
       "photoInvalid": "The photo must be a JPEG image under 600 KB. Please choose it again.",
-      "photoUploadFailed": "The photo could not be uploaded. Try again, or publish without a photo.",
       "tooMany": "You have published many observations today. Please try again tomorrow."
     }
   },
@@ -190,7 +205,8 @@
       "invalidEmail": "Enter a valid email address.",
       "unavailable": "Email sign-in is not available yet. Please use Google for now.",
       "invalidCode": "This code is wrong or has expired.",
-      "googleFailed": "Google sign-in failed. Please try again."
+      "googleFailed": "Google sign-in failed. Please try again.",
+      "sendFailed": "The code could not be sent. Check the address and try again."
     }
   },
   "pseudonym": {
@@ -205,6 +221,46 @@
       "invalidCharacters": "Use only letters, numbers, spaces, dots, hyphens and apostrophes.",
       "looksLikeEmail": "Do not use an email address as a pseudonym.",
       "taken": "This pseudonym is already taken."
+    }
+  },
+  "newPlace": {
+    "title": "Add a place",
+    "intro": "Add a place that is not in the guide yet. It will be marked as not yet reviewed until it is checked.",
+    "signInFirst": "Sign in to add a place. Only your pseudonym will be public.",
+    "nameLabel": "Name of the place",
+    "nameHint": "The name on the front of the building, in French or Arabic.",
+    "categoryLabel": "Type of place",
+    "categoryPlaceholder": "Choose a type",
+    "addressLabel": "Address or landmark (optional)",
+    "addressHint": "For example: Avenue Habib Bourguiba, opposite the post office.",
+    "location": {
+      "legend": "Location",
+      "hint": "Put the marker on the entrance. Your position is only used to fill in this form.",
+      "useMyPosition": "Use my current position",
+      "locating": "Finding your position…",
+      "locationFailed": "Your position is not available. Choose the spot on the map.",
+      "showMap": "Choose on the map",
+      "mapLabel": "Map: tap the location of the place or drag the marker.",
+      "noMap": "Your phone cannot display the map. Use your current position while you are there.",
+      "chosen": "Chosen location: {lat}, {lng}",
+      "none": "No location chosen yet."
+    },
+    "publicNotice": "The place will be visible right away, marked as not yet reviewed.",
+    "submit": "Add the place",
+    "submitting": "Adding…",
+    "errorsHeading": "Please fix the following:",
+    "nearbyHeading": "This place may already exist",
+    "nearbyIntro": "These places are very close. If it is one of them, add your observation to its page.",
+    "observeThisOne": "It's this one: add an observation",
+    "notListed": "My place is not in this list. Add it anyway.",
+    "errors": {
+      "nameTooShort": "Enter the name of the place.",
+      "nameTooLong": "The name is too long.",
+      "invalidCategory": "Choose a type of place.",
+      "addressTooLong": "The address is too long.",
+      "noLocation": "Choose where the place is.",
+      "outsideArea": "For now, the guide only covers Greater Tunis.",
+      "tooMany": "You have added many places today. Please try again tomorrow."
     }
   }
 }

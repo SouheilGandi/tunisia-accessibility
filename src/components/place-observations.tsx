@@ -12,6 +12,7 @@ import { observationsForPlace, type PlaceObservation } from "@/server/observatio
 import { photoUrl } from "@/server/photos";
 import { getViewer, type Viewer } from "@/server/session";
 import { ConfirmForm } from "./confirm-form";
+import { PhotoView } from "./photo-view";
 
 const facts = (o: PlaceObservation): ObservationFacts => ({
   id: o.id,
@@ -116,7 +117,6 @@ function ObservationCard({
   const latestConfirmation = observation.confirmations[0]?.confirmedOn;
   const isAuthor = viewer?.id === observation.authorId;
   const hasConfirmed = observation.confirmations.some((c) => c.userId === viewer?.id);
-  const src = observation.photoPath ? photoUrl(observation.photoPath) : null;
   const headingId = `observation-${observation.id}-heading`;
 
   return (
@@ -150,15 +150,12 @@ function ObservationCard({
         </p>
       )}
       {observation.note && <p className="mt-2 whitespace-pre-line">{observation.note}</p>}
-      {src && (
-        // Plain <img>: Vercel image optimisation has a small free quota, and
-        // photos are already resized to about 300 KB in the browser.
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={src}
+      {observation.photoId && (
+        <PhotoView
+          src={photoUrl(observation.photoId)}
           alt={observation.photoAlt ?? format(dict.place.photoAltFallback, { name: author, date: visited })}
-          loading="lazy"
-          className="mt-3 max-h-96 w-auto rounded"
+          size={observation.photoSize}
+          showLabel={dict.place.showPhoto}
         />
       )}
       <p className="mt-3 text-sm">

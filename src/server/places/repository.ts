@@ -1,7 +1,8 @@
-import { eq, sql } from "drizzle-orm";
+import { and, count, eq, gt, sql } from "drizzle-orm";
 import type { BBox } from "@/modules/places/area";
 import type { PlaceCategory } from "@/modules/places/categories";
 import type { OsmPlaceInput } from "@/modules/places/osm";
+import type { ValidPlaceSuggestion } from "@/modules/places/suggestion";
 import type { Database } from "@/server/db/client";
 import { places } from "@/server/db/schema";
 
@@ -16,6 +17,8 @@ export interface Place {
   source: "osm" | "contributor";
   osmType: string | null;
   osmId: number | null;
+  /** Added by a contributor and not yet reviewed by a moderator. */
+  suggested: boolean;
 }
 
 const columns = {
@@ -28,6 +31,7 @@ const columns = {
   source: places.source,
   osmType: places.osmType,
   osmId: places.osmId,
+  reviewedAt: places.reviewedAt,
 };
 
 interface Row {
@@ -40,11 +44,13 @@ interface Row {
   source: string;
   osmType: string | null;
   osmId: number | null;
+  reviewedAt: Date | null;
 }
 
-function toPlace({ location, ...row }: Row): Place {
+function toPlace({ location, reviewedAt, ...row }: Row): Place {
   return {
     ...row,
+    suggested: row.source === "contributor" && reviewedAt === null,
     category: row.category as PlaceCategory,
     source: row.source as Place["source"],
     lng: location.x,
@@ -124,4 +130,49 @@ export async function upsertOsmPlaces(db: Database, inputs: OsmPlaceInput[]): Pr
     written += batch.length;
   }
   return written;
+}
+
+/** Places within `meters` of a point, nearest first, to catch duplicates. */
+export async function nearbyPlaces(
+  db: Database,
+  { lng, lat }: { lng: number; lat: number },
+  meters = 75,
+  limit = 5,
+): Promise<Place[]> {
+  const point = sql`ST_SetSRID(ST_MakePoint(${lng}, ${lat}), 4326)`;
+  const rows = await db
+    .select(columns)
+    .from(places)
+    .where(sql`ST_DWithin(${places.location}::geography, ${point}::geography, ${meters})`)
+    .orderBy(sql`${places.location} <-> ${point}`)
+    .limit(limit);
+  return rows.map(toPlace);
+}
+
+export async function insertSuggestedPlace(
+  db: Database,
+  place: ValidPlaceSuggestion,
+  createdBy: string,
+): Promise<string> {
+  const [row] = await db
+    .insert(places)
+    .values({
+      name: place.name,
+      category: place.category,
+      address: place.address,
+      location: { x: place.lng, y: place.lat },
+      source: "contributor",
+      createdBy,
+    })
+    .returning({ id: places.id });
+  return row.id;
+}
+
+/** Places one contributor added in the last 24 hours, for a flood limit. */
+export async function recentSuggestionCount(db: Database, userId: string): Promise<number> {
+  const [row] = await db
+    .select({ n: count() })
+    .from(places)
+    .where(and(eq(places.createdBy, userId), gt(places.createdAt, sql`now() - interval '1 day'`)));
+  return row.n;
 }

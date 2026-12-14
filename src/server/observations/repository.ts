@@ -2,7 +2,7 @@ import { and, count, desc, eq, gt, inArray, sql } from "drizzle-orm";
 import type { IsoDate } from "@/modules/observations/dates";
 import { normalizeAnswers, type Answers } from "@/modules/observations/observation";
 import type { Database } from "@/server/db/client";
-import { confirmations, observations, user } from "@/server/db/schema";
+import { confirmations, observations, photos, user } from "@/server/db/schema";
 
 export interface Confirmation {
   userId: string | null;
@@ -17,7 +17,9 @@ export interface PlaceObservation {
   observedOn: IsoDate;
   answers: Answers;
   note: string | null;
-  photoPath: string | null;
+  photoId: string | null;
+  /** Photo size in bytes, so data-saver users can choose to load it. */
+  photoSize: number | null;
   photoAlt: string | null;
   createdAt: string;
   confirmations: Confirmation[];
@@ -33,12 +35,14 @@ export async function observationsForPlace(db: Database, placeId: string): Promi
       observedOn: observations.observedOn,
       answers: observations.answers,
       note: observations.note,
-      photoPath: observations.photoPath,
+      photoId: observations.photoId,
+      photoSize: photos.byteSize,
       photoAlt: observations.photoAlt,
       createdAt: observations.createdAt,
     })
     .from(observations)
     .leftJoin(user, eq(user.id, observations.authorId))
+    .leftJoin(photos, eq(photos.id, observations.photoId))
     .where(eq(observations.placeId, placeId))
     .orderBy(desc(observations.observedOn), desc(observations.createdAt));
   if (rows.length === 0) return [];
@@ -71,7 +75,7 @@ export async function insertObservation(
     observedOn: IsoDate;
     answers: Answers;
     note: string | null;
-    photoPath: string | null;
+    photoId: string | null;
     photoAlt: string | null;
   },
 ): Promise<string> {

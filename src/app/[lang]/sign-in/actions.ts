@@ -5,11 +5,12 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { safeReturnPath, type Locale } from "@/i18n/config";
 import { auth } from "@/server/auth";
+import { emailConfigured } from "@/server/email";
 
 export interface EmailSignInState {
   step: "email" | "code";
   email?: string;
-  error?: "invalidEmail" | "unavailable" | "invalidCode";
+  error?: "invalidEmail" | "unavailable" | "sendFailed" | "invalidCode";
 }
 
 const emailSchema = z.email().max(254);
@@ -32,8 +33,10 @@ export async function emailSignIn(
   if (intent === "send") {
     try {
       await auth().api.sendVerificationOTP({ body: { email: email.data, type: "sign-in" } });
-    } catch {
-      return { step: "email", email: email.data, error: "unavailable" };
+    } catch (error) {
+      console.error(error);
+      const reason = emailConfigured() || process.env.NODE_ENV !== "production" ? "sendFailed" : "unavailable";
+      return { step: "email", email: email.data, error: reason };
     }
     return { step: "code", email: email.data };
   }

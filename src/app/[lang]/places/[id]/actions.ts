@@ -11,12 +11,12 @@ import { photoMaxBytes, stripJpegMetadata } from "@/modules/observations/photo";
 import { db } from "@/server/db/client";
 import * as repo from "@/server/observations/repository";
 import { observationTags } from "@/server/observations/queries";
-import { photosEnabled, uploadPhoto } from "@/server/photos";
+import { savePhoto } from "@/server/photos";
 import { getPlace } from "@/server/places/queries";
 import { readViewer } from "@/server/session";
 
 export interface ObservationFormState {
-  errors: (ObservationError | "photoInvalid" | "photoUploadFailed" | "tooMany")[];
+  errors: (ObservationError | "photoInvalid" | "tooMany")[];
 }
 
 /** A generous ceiling that still stops a runaway script before moderation. */
@@ -53,26 +53,21 @@ export async function createObservation(
     return { errors: ["tooMany"] };
   }
 
-  let photoPath: string | null = null;
+  let photoId: string | null = null;
   const photo = form.get("photo");
-  if (photosEnabled() && photo instanceof File && photo.size > 0) {
+  if (photo instanceof File && photo.size > 0) {
     const stripped =
       photo.size <= photoMaxBytes ? stripJpegMetadata(new Uint8Array(await photo.arrayBuffer())) : null;
     if (!stripped) return { errors: ["photoInvalid"] };
-    try {
-      photoPath = await uploadPhoto(stripped);
-    } catch (error) {
-      console.error(error);
-      return { errors: ["photoUploadFailed"] };
-    }
+    photoId = await savePhoto(db(), stripped, viewer.id);
   }
 
   const id = await repo.insertObservation(db(), {
     placeId,
     authorId: viewer.id,
     ...result.value,
-    photoPath,
-    photoAlt: photoPath ? result.value.photoAlt : null,
+    photoId,
+    photoAlt: photoId ? result.value.photoAlt : null,
   });
   updateTag(observationTags.place(placeId));
   updateTag(observationTags.all);

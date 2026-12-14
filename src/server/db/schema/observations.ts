@@ -1,6 +1,8 @@
 import {
+  customType,
   date,
   index,
+  integer,
   jsonb,
   pgTable,
   text,
@@ -11,6 +13,21 @@ import {
 import type { Answers } from "../../../modules/observations/observation";
 import { user } from "./auth";
 import { places } from "./places";
+
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({
+  dataType: () => "bytea",
+});
+
+// Observation photos live in the database for the pilot (ADR 0019): one less
+// service to run, and nothing that pauses. EXIF and GPS are already stripped.
+export const photos = pgTable("photos", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  data: bytea("data").notNull(),
+  contentType: text("content_type").notNull(),
+  byteSize: integer("byte_size").notNull(),
+  uploadedBy: text("uploaded_by").references(() => user.id, { onDelete: "set null" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
 
 // A dated, first-hand checklist for one place (ADR 0012). Rows are never
 // overwritten by later visits: conflicting observations stay side by side.
@@ -28,8 +45,7 @@ export const observations = pgTable(
     // Every feature in src/modules/observations/features.ts, "notChecked" included.
     answers: jsonb("answers").$type<Answers>().notNull(),
     note: text("note"),
-    // Object path in photo storage; EXIF and GPS already stripped.
-    photoPath: text("photo_path"),
+    photoId: uuid("photo_id").references(() => photos.id, { onDelete: "set null" }),
     photoAlt: text("photo_alt"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
