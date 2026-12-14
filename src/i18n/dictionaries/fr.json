@@ -226,26 +226,86 @@
   },
   "signIn": {
     "title": "Se connecter",
-    "intro": "Seul votre pseudonyme est public. Votre nom et votre adresse e-mail ne sont jamais affichés.",
+    "intro": "Seul votre pseudonyme est public. Votre adresse e-mail n'est jamais affichée.",
     "google": "Continuer avec Google",
-    "emailHeading": "Avec un code par e-mail",
+    "or": "ou",
+    "identifierLabel": "E-mail ou pseudonyme",
+    "passwordLabel": "Mot de passe",
+    "showPassword": "Afficher le mot de passe",
+    "submit": "Se connecter",
+    "forgotPassword": "Mot de passe oublié ?",
+    "noAccount": "Pas encore de compte ?",
+    "createAccount": "Créer un compte",
+    "confirmHeading": "Confirmez votre adresse e-mail",
+    "errors": {
+      "invalid": "E-mail, pseudonyme ou mot de passe incorrect.",
+      "tooMany": "Trop d'essais. Réessayez dans 15 minutes, ou choisissez un nouveau mot de passe.",
+      "sendFailed": "Le code n'a pas pu être envoyé. Réessayez dans un instant.",
+      "googleFailed": "La connexion avec Google a échoué. Réessayez."
+    }
+  },
+  "confirmEmail": {
+    "codeLabel": "Code",
+    "codeHint": "Nous avons envoyé un code à 6 chiffres à {email}. Il est valable {minutes} minutes.",
+    "existingHint": "Si cette adresse a déjà un compte, nous y avons envoyé des indications pour vous connecter.",
+    "submit": "Confirmer",
+    "resend": "Renvoyer un code",
+    "resent": "Un nouveau code a été envoyé.",
+    "errors": {
+      "invalidCode": "Ce code est faux ou a expiré.",
+      "tooMany": "Trop d'e-mails envoyés. Réessayez dans une heure.",
+      "sendFailed": "Le code n'a pas pu être envoyé. Réessayez dans un instant."
+    }
+  },
+  "signUp": {
+    "title": "Créer un compte",
+    "intro": "Une seule fois : ensuite vous vous connectez avec votre pseudonyme ou votre e-mail et votre mot de passe.",
+    "haveAccount": "Vous avez déjà un compte ?",
+    "displayNameLabel": "Pseudonyme",
+    "displayNameHint": "Affiché avec vos observations. 3 à 30 caractères. N'utilisez pas votre nom complet.",
     "emailLabel": "Adresse e-mail",
-    "sendCode": "Recevoir un code",
-    "codeLabel": "Code reçu",
-    "codeHint": "Nous avons envoyé un code à 6 chiffres à {email}.",
-    "verify": "Se connecter",
+    "emailHint": "Jamais affichée. Elle sert à confirmer votre compte et à changer de mot de passe.",
+    "passwordLabel": "Mot de passe",
+    "passwordHint": "Au moins 8 caractères. Une phrase facile à retenir convient très bien.",
+    "avatarLegend": "Choisissez un avatar",
+    "submit": "Créer mon compte",
+    "errorSummary": "Corrigez ces points :",
+    "errors": {
+      "tooShort": "Le pseudonyme doit faire au moins 3 caractères.",
+      "tooLong": "Le pseudonyme doit faire 30 caractères au plus.",
+      "invalidCharacters": "Pseudonyme : utilisez seulement des lettres, chiffres, espaces, points, tirets et apostrophes.",
+      "looksLikeEmail": "N'utilisez pas une adresse e-mail comme pseudonyme.",
+      "taken": "Ce pseudonyme est déjà pris.",
+      "invalidEmail": "Saisissez une adresse e-mail valide.",
+      "passwordTooShort": "Le mot de passe doit faire au moins 8 caractères.",
+      "passwordTooLong": "Le mot de passe doit faire 128 caractères au plus.",
+      "chooseAvatar": "Choisissez un avatar.",
+      "tooMany": "Trop d'e-mails envoyés. Réessayez dans une heure."
+    }
+  },
+  "forgotPassword": {
+    "title": "Mot de passe oublié",
+    "intro": "Nous envoyons un code à votre adresse e-mail pour choisir un nouveau mot de passe.",
+    "emailLabel": "Adresse e-mail",
+    "send": "Envoyer un code",
+    "codeHint": "Si un compte utilise {email}, un code à 6 chiffres vient d'y être envoyé. Il est valable {minutes} minutes.",
+    "codeLabel": "Code",
+    "newPasswordLabel": "Nouveau mot de passe",
+    "submit": "Enregistrer le mot de passe",
     "otherEmail": "Utiliser une autre adresse",
     "errors": {
       "invalidEmail": "Saisissez une adresse e-mail valide.",
-      "unavailable": "La connexion par e-mail n'est pas encore disponible. Utilisez Google pour l'instant.",
-      "invalidCode": "Ce code est incorrect ou a expiré.",
-      "googleFailed": "La connexion avec Google a échoué. Réessayez.",
-      "sendFailed": "Le code n'a pas pu être envoyé. Vérifiez l'adresse et réessayez."
+      "tooMany": "Trop d'e-mails envoyés. Réessayez dans une heure.",
+      "sendFailed": "Le code n'a pas pu être envoyé. Réessayez dans un instant.",
+      "invalidCode": "Ce code est faux ou a expiré.",
+      "passwordTooShort": "Le mot de passe doit faire au moins 8 caractères.",
+      "passwordTooLong": "Le mot de passe doit faire 128 caractères au plus."
     }
   },
   "pseudonym": {
     "title": "Choisir un pseudonyme",
-    "intro": "Vos observations sont publiées sous ce nom. N'utilisez pas votre nom complet ni votre adresse e-mail.",
+    "profileTitle": "Votre profil",
+    "intro": "Vos observations sont publiées sous ce pseudonyme, avec cet avatar. N'utilisez pas votre nom complet ni votre adresse e-mail.",
     "label": "Pseudonyme",
     "hint": "De 3 à 30 caractères : lettres, chiffres, espaces, points, tirets.",
     "submit": "Enregistrer",
@@ -254,8 +314,24 @@
       "tooLong": "Le pseudonyme doit faire 30 caractères au maximum.",
       "invalidCharacters": "Utilisez seulement des lettres, chiffres, espaces, points, tirets et apostrophes.",
       "looksLikeEmail": "N'utilisez pas d'adresse e-mail comme pseudonyme.",
-      "taken": "Ce pseudonyme est déjà pris."
-    }
+      "taken": "Ce pseudonyme est déjà pris.",
+      "chooseAvatar": "Choisissez un avatar."
+    },
+    "avatarLegend": "Avatar"
+  },
+  "avatars": {
+    "jasmine": "Jasmin",
+    "olive": "Olivier",
+    "sun": "Soleil",
+    "moon": "Lune",
+    "star": "Étoile",
+    "wave": "Vague",
+    "palm": "Palmier",
+    "fish": "Poisson",
+    "bird": "Oiseaux",
+    "mountain": "Montagne",
+    "cactus": "Figuier de Barbarie",
+    "door": "Porte bleue"
   },
   "newPlace": {
     "title": "Ajouter un lieu",

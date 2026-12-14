@@ -1,57 +1,121 @@
 "use server";
 
+import { APIError } from "better-auth/api";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { z } from "zod";
 import { safeReturnPath, type Locale } from "@/i18n/config";
+import { parseIdentifier } from "@/modules/accounts/credentials";
+import { attemptGuard } from "@/server/accounts/limits";
+import { emailForPseudonym } from "@/server/accounts/repository";
 import { auth } from "@/server/auth";
-import { emailConfigured } from "@/server/email";
+import { db } from "@/server/db/client";
 
-export interface EmailSignInState {
-  step: "email" | "code";
-  email?: string;
-  error?: "invalidEmail" | "unavailable" | "sendFailed" | "invalidCode";
+export interface SignInState {
+  /** What was typed in "Email or pseudonym", kept after an error. */
+  identifier?: string;
+  error?: "invalid" | "tooMany" | "sendFailed";
+  /** The password was right but the email is not confirmed yet. */
+  confirmEmail?: string;
 }
 
-const emailSchema = z.email().max(254);
+/** Better Auth's error code, or undefined for anything that is not its error. */
+function authErrorCode(error: unknown): string | undefined {
+  return error instanceof APIError ? (error.body as { code?: string } | undefined)?.code : undefined;
+}
 
 /**
- * Two-step email sign-in: send a code, then check it. The submit button's
- * `intent` picks the step, so one form state covers both.
+ * Email or pseudonym, plus password. Wrong passwords are limited per account
+ * and per network address, and the message never says which part was wrong
+ * or whether the account exists.
  */
-export async function emailSignIn(
+export async function passwordSignIn(
   lang: Locale,
   next: string,
-  _prev: EmailSignInState,
+  _prev: SignInState,
   form: FormData,
-): Promise<EmailSignInState> {
-  const intent = form.get("intent");
-  const email = emailSchema.safeParse(String(form.get("email") ?? "").trim().toLowerCase());
-  if (intent === "restart") return { step: "email" };
-  if (!email.success) return { step: "email", error: "invalidEmail" };
+): Promise<SignInState> {
+  const raw = String(form.get("identifier") ?? "");
+  const password = String(form.get("password") ?? "");
+  const identifier = parseIdentifier(raw);
+  const email =
+    identifier?.kind === "email"
+      ? identifier.email
+      : identifier
+        ? await emailForPseudonym(db(), identifier.pseudonym)
+        : null;
 
-  if (intent === "send") {
-    try {
-      await auth().api.sendVerificationOTP({ body: { email: email.data, type: "sign-in" } });
-    } catch (error) {
-      console.error(error);
-      const reason = emailConfigured() || process.env.NODE_ENV !== "production" ? "sendFailed" : "unavailable";
-      return { step: "email", email: email.data, error: reason };
-    }
-    return { step: "code", email: email.data };
+  const guard = await attemptGuard("signInFailure", email);
+  if (guard.limited) return { identifier: raw, error: "tooMany" };
+  if (!email || !password) {
+    await guard.record();
+    return { identifier: raw, error: "invalid" };
   }
 
   let displayName: string | null | undefined;
   try {
-    const result = await auth().api.signInEmailOTP({
-      body: { email: email.data, otp: String(form.get("otp") ?? "").trim() },
+    const result = await auth().api.signInEmail({
+      body: { email, password, rememberMe: true },
       headers: await headers(),
     });
     displayName = (result.user as { displayName?: string | null }).displayName;
-  } catch {
-    return { step: "code", email: email.data, error: "invalidCode" };
+  } catch (error) {
+    const code = authErrorCode(error);
+    // Only reported once the password has been checked.
+    if (code === "EMAIL_NOT_VERIFIED") {
+      const sent = await sendConfirmationCode(email);
+      return sent === "ok" ? { confirmEmail: email } : { identifier: raw, error: sent };
+    }
+    if (code === undefined) throw error;
+    await guard.record();
+    return { identifier: raw, error: "invalid" };
   }
   redirect(afterSignIn(lang, next, displayName));
+}
+
+export interface ConfirmEmailState {
+  email: string;
+  error?: "invalidCode" | "tooMany" | "sendFailed";
+  resent?: boolean;
+}
+
+/** Checks the code sent to confirm an email address, then signs the person in. */
+export async function confirmEmail(
+  lang: Locale,
+  next: string,
+  prev: ConfirmEmailState,
+  form: FormData,
+): Promise<ConfirmEmailState> {
+  const { email } = prev;
+  if (form.get("intent") === "resend") {
+    const sent = await sendConfirmationCode(email);
+    return sent === "ok" ? { email, resent: true } : { email, error: sent };
+  }
+  let displayName: string | null | undefined;
+  try {
+    const result = await auth().api.verifyEmailOTP({
+      body: { email, otp: String(form.get("otp") ?? "").trim() },
+      headers: await headers(),
+    });
+    displayName = (result.user as { displayName?: string | null } | undefined)?.displayName;
+  } catch (error) {
+    if (authErrorCode(error) === undefined) throw error;
+    return { email, error: "invalidCode" };
+  }
+  redirect(afterSignIn(lang, next, displayName));
+}
+
+/** Sends a confirmation code, within the email limits. */
+async function sendConfirmationCode(email: string): Promise<"ok" | "tooMany" | "sendFailed"> {
+  const guard = await attemptGuard("emailSent", email);
+  if (guard.limited) return "tooMany";
+  await guard.record();
+  try {
+    await auth().api.sendVerificationOTP({ body: { email, type: "email-verification" } });
+    return "ok";
+  } catch (error) {
+    console.error(error);
+    return "sendFailed";
+  }
 }
 
 export async function signInWithGoogle(lang: Locale, next: string) {
@@ -59,7 +123,7 @@ export async function signInWithGoogle(lang: Locale, next: string) {
   const result = await auth().api.signInSocial({
     body: {
       provider: "google",
-      // New accounts choose a pseudonym before anything else.
+      // New accounts choose a pseudonym and avatar before anything else.
       callbackURL: target,
       newUserCallbackURL: `/${lang}/pseudonym?next=${encodeURIComponent(target)}`,
       errorCallbackURL: `/${lang}/sign-in?error=google`,

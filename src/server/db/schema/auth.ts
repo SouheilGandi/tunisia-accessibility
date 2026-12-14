@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { boolean, index, pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import { boolean, index, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
 // Tables required by Better Auth. Column names follow its core schema.
 // `displayName` is the contributor's public pseudonym (ADR 0007): the
@@ -14,6 +14,8 @@ export const user = pgTable(
   emailVerified: boolean("email_verified").notNull().default(false),
   image: text("image"),
   displayName: text("display_name"),
+  // One of the ready-made avatars in src/modules/accounts/avatars.ts (ADR 0023).
+  avatar: text("avatar"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 },
@@ -71,4 +73,18 @@ export const verification = pgTable(
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("verification_identifier_idx").on(t.identifier)],
+);
+
+// Recent wrong passwords and emails sent, for the limits in
+// src/modules/accounts/limits.ts. Keys are keyed hashes: no email or network
+// address is stored. Rows older than a day are deleted as new ones arrive.
+export const authAttempts = pgTable(
+  "auth_attempts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    kind: text("kind").notNull(),
+    key: text("key").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("auth_attempts_key_idx").on(t.kind, t.key, t.createdAt)],
 );

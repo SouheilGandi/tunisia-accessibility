@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
-import { EmailSignInForm } from "@/components/sign-in-form";
+import { SignInForm } from "@/components/account-forms";
 import { isLocale, safeReturnPath, type Locale } from "@/i18n/config";
 import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
-import { emailSignIn, signInWithGoogle } from "./actions";
+import { getViewer } from "@/server/session";
+import { confirmEmail, passwordSignIn, signInWithGoogle } from "./actions";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/sign-in">): Promise<Metadata> {
   const { lang } = await params;
@@ -39,7 +41,10 @@ async function SignInOptions({
 }) {
   const { next, error } = await searchParams;
   const target = safeReturnPath(lang, next);
+  // Someone already signed in goes straight on.
+  if (await getViewer()) redirect(target);
   const googleEnabled = Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
+  const withNext = (path: string) => `/${lang}/${path}?next=${encodeURIComponent(target)}`;
 
   return (
     <>
@@ -49,21 +54,28 @@ async function SignInOptions({
         </p>
       )}
       {googleEnabled && (
-        <form action={signInWithGoogle.bind(null, lang, target)} className="mt-6">
-          <button
-            type="submit"
-            className="min-h-11 rounded border-2 border-current px-5 text-lg font-medium"
-          >
-            {dict.signIn.google}
-          </button>
-        </form>
+        <>
+          <form action={signInWithGoogle.bind(null, lang, target)} className="mt-6">
+            <button type="submit" className="min-h-11 rounded border-2 border-current px-5 text-lg font-medium">
+              {dict.signIn.google}
+            </button>
+          </form>
+          <p className="mt-4 opacity-80">{dict.signIn.or}</p>
+        </>
       )}
-      <section aria-labelledby="email-heading" className="mt-8">
-        <h2 id="email-heading" className="text-xl font-semibold">
-          {dict.signIn.emailHeading}
-        </h2>
-        <EmailSignInForm action={emailSignIn.bind(null, lang, target)} dict={dict.signIn} />
-      </section>
+      <SignInForm
+        action={passwordSignIn.bind(null, lang, target)}
+        confirmAction={confirmEmail.bind(null, lang, target)}
+        dict={dict.signIn}
+        confirmDict={dict.confirmEmail}
+        forgotHref={withNext("forgot-password")}
+      />
+      <p className="mt-8 text-lg">
+        {dict.signIn.noAccount}{" "}
+        <Link href={withNext("sign-up")} className="tap-target font-medium underline">
+          {dict.signIn.createAccount}
+        </Link>
+      </p>
     </>
   );
 }

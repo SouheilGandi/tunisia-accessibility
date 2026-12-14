@@ -4,6 +4,7 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import { format, formatDate } from "@/i18n/format";
 import type { FeedEntry } from "@/modules/feed/feed";
 import type { PlaceCategory } from "@/modules/places/categories";
+import { Avatar } from "./avatar";
 import { PhotoView } from "./photo-view";
 import { photoUrl } from "./photo-url";
 
@@ -66,7 +67,10 @@ function FeedItem({ lang, labels, entry }: { lang: Locale; labels: FeedLabels; e
         {category}
         {entry.placeAddress ? ` · ${entry.placeAddress}` : ""}
       </p>
-      <p className="mt-1">{format(feed.visitedBy, { date: visited, name: author })}</p>
+      <p className="mt-1 flex items-center gap-2">
+        {entry.authorAvatar && <Avatar id={entry.authorAvatar} />}
+        {format(feed.visitedBy, { date: visited, name: author })}
+      </p>
       {entry.answers.length > 0 && (
         <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
           {entry.answers.map(({ feature, answer, stale }) => (

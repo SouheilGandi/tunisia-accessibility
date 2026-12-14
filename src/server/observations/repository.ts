@@ -15,6 +15,7 @@ export interface PlaceObservation {
   authorId: string | null;
   /** Null when the account was deleted. */
   authorName: string | null;
+  authorAvatar: string | null;
   observedOn: IsoDate;
   answers: Answers;
   note: string | null;
@@ -33,6 +34,7 @@ export async function observationsForPlace(db: Database, placeId: string): Promi
       id: observations.id,
       authorId: observations.authorId,
       authorName: user.displayName,
+      authorAvatar: user.avatar,
       observedOn: observations.observedOn,
       answers: observations.answers,
       note: observations.note,
@@ -85,7 +87,9 @@ export async function feedObservations(
       placeName: places.name,
       placeCategory: places.category,
       placeAddress: places.address,
+      authorId: observations.authorId,
       authorName: user.displayName,
+      authorAvatar: user.avatar,
       observedOn: observations.observedOn,
       answers: observations.answers,
       note: observations.note,

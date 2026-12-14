@@ -9,6 +9,8 @@ export interface Viewer {
   id: string;
   /** Public pseudonym; null until the contributor chooses one. */
   displayName: string | null;
+  /** A ready-made avatar id; null until chosen (see avatarFor). */
+  avatar: string | null;
 }
 
 /**
@@ -26,8 +28,12 @@ export async function readViewer(): Promise<Viewer | null> {
   await io();
   const session = await auth().api.getSession({ headers: requestHeaders });
   if (!session) return null;
-  const { id, displayName } = session.user as { id: string; displayName?: string | null };
-  return { id, displayName: displayName ?? null };
+  const { id, displayName, avatar } = session.user as {
+    id: string;
+    displayName?: string | null;
+    avatar?: string | null;
+  };
+  return { id, displayName: displayName ?? null, avatar: avatar ?? null };
 }
 
 /** For rendering: one session read per request. Must sit behind <Suspense>. */

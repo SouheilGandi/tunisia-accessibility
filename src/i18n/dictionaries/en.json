@@ -226,26 +226,86 @@
   },
   "signIn": {
     "title": "Sign in",
-    "intro": "Only your pseudonym is public. Your name and email address are never shown.",
+    "intro": "Only your pseudonym is public. Your email address is never shown.",
     "google": "Continue with Google",
-    "emailHeading": "With a code by email",
-    "emailLabel": "Email address",
-    "sendCode": "Send me a code",
+    "or": "or",
+    "identifierLabel": "Email or pseudonym",
+    "passwordLabel": "Password",
+    "showPassword": "Show password",
+    "submit": "Sign in",
+    "forgotPassword": "Forgot your password?",
+    "noAccount": "No account yet?",
+    "createAccount": "Create an account",
+    "confirmHeading": "Confirm your email address",
+    "errors": {
+      "invalid": "Wrong email, pseudonym or password.",
+      "tooMany": "Too many attempts. Try again in 15 minutes, or choose a new password.",
+      "sendFailed": "The code could not be sent. Try again in a moment.",
+      "googleFailed": "Google sign-in failed. Please try again."
+    }
+  },
+  "confirmEmail": {
     "codeLabel": "Code",
-    "codeHint": "We sent a 6-digit code to {email}.",
-    "verify": "Sign in",
+    "codeHint": "We sent a 6-digit code to {email}. It is valid for {minutes} minutes.",
+    "existingHint": "If this address already has an account, we sent it instructions to sign in instead.",
+    "submit": "Confirm",
+    "resend": "Send a new code",
+    "resent": "A new code was sent.",
+    "errors": {
+      "invalidCode": "This code is wrong or has expired.",
+      "tooMany": "Too many emails sent. Try again in an hour.",
+      "sendFailed": "The code could not be sent. Try again in a moment."
+    }
+  },
+  "signUp": {
+    "title": "Create an account",
+    "intro": "Just once: after that you sign in with your pseudonym or email and your password.",
+    "haveAccount": "Already have an account?",
+    "displayNameLabel": "Pseudonym",
+    "displayNameHint": "Shown with your observations. 3 to 30 characters. Do not use your full name.",
+    "emailLabel": "Email address",
+    "emailHint": "Never shown. Used to confirm your account and to change your password.",
+    "passwordLabel": "Password",
+    "passwordHint": "At least 8 characters. An easy-to-remember phrase works well.",
+    "avatarLegend": "Choose an avatar",
+    "submit": "Create my account",
+    "errorSummary": "Please fix the following:",
+    "errors": {
+      "tooShort": "The pseudonym must be at least 3 characters.",
+      "tooLong": "The pseudonym must be 30 characters at most.",
+      "invalidCharacters": "Pseudonym: use only letters, numbers, spaces, dots, hyphens and apostrophes.",
+      "looksLikeEmail": "Do not use an email address as a pseudonym.",
+      "taken": "This pseudonym is already taken.",
+      "invalidEmail": "Enter a valid email address.",
+      "passwordTooShort": "The password must be at least 8 characters.",
+      "passwordTooLong": "The password must be 128 characters at most.",
+      "chooseAvatar": "Choose an avatar.",
+      "tooMany": "Too many emails sent. Try again in an hour."
+    }
+  },
+  "forgotPassword": {
+    "title": "Forgot your password",
+    "intro": "We send a code to your email address so you can choose a new password.",
+    "emailLabel": "Email address",
+    "send": "Send a code",
+    "codeHint": "If an account uses {email}, a 6-digit code was just sent to it. It is valid for {minutes} minutes.",
+    "codeLabel": "Code",
+    "newPasswordLabel": "New password",
+    "submit": "Save the password",
     "otherEmail": "Use a different address",
     "errors": {
       "invalidEmail": "Enter a valid email address.",
-      "unavailable": "Email sign-in is not available yet. Please use Google for now.",
+      "tooMany": "Too many emails sent. Try again in an hour.",
+      "sendFailed": "The code could not be sent. Try again in a moment.",
       "invalidCode": "This code is wrong or has expired.",
-      "googleFailed": "Google sign-in failed. Please try again.",
-      "sendFailed": "The code could not be sent. Check the address and try again."
+      "passwordTooShort": "The password must be at least 8 characters.",
+      "passwordTooLong": "The password must be 128 characters at most."
     }
   },
   "pseudonym": {
     "title": "Choose a pseudonym",
-    "intro": "Your observations are published under this name. Do not use your full name or email address.",
+    "profileTitle": "Your profile",
+    "intro": "Your observations are published under this pseudonym, with this avatar. Do not use your full name or email address.",
     "label": "Pseudonym",
     "hint": "3 to 30 characters: letters, numbers, spaces, dots, hyphens.",
     "submit": "Save",
@@ -254,8 +314,24 @@
       "tooLong": "The pseudonym must be 30 characters at most.",
       "invalidCharacters": "Use only letters, numbers, spaces, dots, hyphens and apostrophes.",
       "looksLikeEmail": "Do not use an email address as a pseudonym.",
-      "taken": "This pseudonym is already taken."
-    }
+      "taken": "This pseudonym is already taken.",
+      "chooseAvatar": "Choose an avatar."
+    },
+    "avatarLegend": "Avatar"
+  },
+  "avatars": {
+    "jasmine": "Jasmine",
+    "olive": "Olive tree",
+    "sun": "Sun",
+    "moon": "Moon",
+    "star": "Star",
+    "wave": "Wave",
+    "palm": "Palm tree",
+    "fish": "Fish",
+    "bird": "Birds",
+    "mountain": "Mountain",
+    "cactus": "Prickly pear",
+    "door": "Blue door"
   },
   "newPlace": {
     "title": "Add a place",
