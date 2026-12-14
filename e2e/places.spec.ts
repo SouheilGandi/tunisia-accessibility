@@ -18,6 +18,8 @@ test("search finds a place and opens its page", async ({ page }) => {
   await page.getByLabel("Nom du lieu").fill("pharmacie test");
   await page.getByRole("button", { name: "Rechercher" }).click();
   await expect(page).toHaveURL(/\/fr\/search\?q=pharmacie/);
+  // The box still shows what was searched for.
+  await expect(page.getByLabel("Nom du lieu")).toHaveValue("pharmacie test");
   await expectNoA11yViolations(page);
 
   await page.getByRole("link", { name: /Pharmacie Test Centre/ }).click();
@@ -27,6 +29,18 @@ test("search finds a place and opens its page", async ({ page }) => {
   // observation tests (running in parallel) have already posted here.
   await expect(page.getByText(/Inconnu ne veut pas dire accessible/).first()).toBeVisible();
   await expectNoA11yViolations(page);
+});
+
+test("text typed while the search page is still loading is kept", async ({ page }) => {
+  // On a slow phone people start typing before the page has finished
+  // streaming; the search box must not be swapped out under them.
+  for (let i = 0; i < 5; i++) {
+    await page.goto("/fr/search", { waitUntil: "commit" });
+    const input = page.getByLabel("Nom du lieu");
+    await input.fill(`pharmacie ${i}`);
+    await page.waitForLoadState("networkidle");
+    await expect(input).toHaveValue(`pharmacie ${i}`);
+  }
 });
 
 test("search tolerates missing accents", async ({ page }) => {
