@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { PlaceList } from "@/components/place-list";
+import { SearchQueryInput } from "@/components/search-query-input";
 import { isLocale, type Locale } from "@/i18n/config";
 import { format, getDictionary, type Dictionary } from "@/i18n/dictionaries";
 import { osmUrl } from "@/modules/places/osm";
@@ -25,24 +26,25 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/[
   return (
     <main id="main" className="mx-auto w-full max-w-3xl flex-1 px-4 py-6">
       <h1 className="text-2xl font-bold">{dict.search.title}</h1>
-      <Suspense fallback={<SearchForm dict={dict} lang={lang} />}>
+      {/* Outside <Suspense>: rendered once, so typing is never interrupted. */}
+      <SearchForm dict={dict} lang={lang} />
+      <Suspense>
         <Results lang={lang} dict={dict} searchParams={searchParams} />
       </Suspense>
     </main>
   );
 }
 
-function SearchForm({ dict, lang, value = "" }: { dict: Dictionary; lang: Locale; value?: string }) {
+function SearchForm({ dict, lang }: { dict: Dictionary; lang: Locale }) {
   return (
     <form action={`/${lang}/search`} method="get" role="search" className="mt-4 flex flex-wrap gap-2">
       <label htmlFor="q" className="w-full font-medium">
         {dict.search.label}
       </label>
-      <input
+      <SearchQueryInput
         id="q"
         name="q"
         type="search"
-        defaultValue={value}
         placeholder={dict.search.placeholder}
         minLength={2}
         maxLength={100}
@@ -74,12 +76,7 @@ async function Results({
   const query = normalizeQuery(raw);
 
   if (!query) {
-    return (
-      <>
-        <SearchForm dict={dict} lang={lang} value={raw} />
-        {raw && <p className="mt-4">{dict.search.tooShort}</p>}
-      </>
-    );
+    return raw ? <p className="mt-4">{dict.search.tooShort}</p> : null;
   }
 
   const places = await searchPlaces(query);
@@ -88,7 +85,6 @@ async function Results({
 
   return (
     <>
-      <SearchForm dict={dict} lang={lang} value={raw} />
       <section aria-labelledby="results-heading" className="mt-6" aria-live="polite">
         <h2 id="results-heading" className="text-xl font-semibold">
           {format(dict.search.results, { query })}
