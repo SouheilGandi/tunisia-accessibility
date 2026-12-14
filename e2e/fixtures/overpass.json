@@ -1,0 +1,31 @@
+{
+  "elements": [
+    {
+      "type": "node",
+      "id": 900000001,
+      "lat": 36.7999,
+      "lon": 10.1806,
+      "tags": { "amenity": "pharmacy", "name": "Pharmacie Test Centre", "name:ar": "صيدلية تجربة", "addr:street": "Rue de Test", "addr:city": "Tunis" }
+    },
+    {
+      "type": "way",
+      "id": 900000002,
+      "center": { "lat": 36.8412, "lon": 10.1972 },
+      "tags": { "amenity": "hospital", "name": "Hôpital Test Nord" }
+    },
+    {
+      "type": "node",
+      "id": 900000003,
+      "lat": 36.8065,
+      "lon": 10.1815,
+      "tags": { "amenity": "cafe", "name": "Café Test Médina" }
+    },
+    {
+      "type": "node",
+      "id": 900000004,
+      "lat": 36.81,
+      "lon": 10.18,
+      "tags": { "amenity": "bench" }
+    }
+  ]
+}

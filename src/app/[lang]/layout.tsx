@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { isLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
+import { SiteHeader } from "@/components/site-header";
 import "../globals.css";
 
 export function generateStaticParams() {
@@ -39,6 +40,7 @@ export default async function RootLayout({
         <a href="#main" className="skip-link">
           {dict.nav.skipToContent}
         </a>
+        <SiteHeader lang={lang} dict={dict} />
         {children}
       </body>
     </html>

@@ -9,11 +9,55 @@
     "map": "Carte",
     "search": "Rechercher",
     "language": "Langue",
-    "switchTo": "English"
+    "switchTo": "English",
+    "main": "Navigation principale"
   },
   "home": {
     "heading": "Accessibilité en fauteuil roulant dans le Grand Tunis",
     "intro": "Des observations datées et vécues sur les entrées, rampes, toilettes et ascenseurs. Pas de note globale : chaque détail est affiché avec sa date, y compris ce qui est inconnu.",
     "emptyFeed": "Aucune observation pour le moment. Le fil arrive bientôt."
+  },
+  "categories": {
+    "health": "Santé",
+    "pharmacy": "Pharmacie",
+    "food": "Restaurant ou café",
+    "shopping": "Commerce",
+    "government": "Administration",
+    "education": "Éducation",
+    "finance": "Banque",
+    "transport": "Transport",
+    "culture": "Culture",
+    "worship": "Lieu de culte",
+    "lodging": "Hébergement",
+    "leisure": "Loisirs"
+  },
+  "search": {
+    "title": "Rechercher un lieu",
+    "label": "Nom du lieu",
+    "placeholder": "ex. pharmacie, hôpital Charles Nicolle",
+    "submit": "Rechercher",
+    "tooShort": "Saisissez au moins 2 caractères.",
+    "results": "Résultats pour « {query} »",
+    "none": "Aucun lieu trouvé pour « {query} ».",
+    "external": "Trouvé sur OpenStreetMap, pas encore dans le guide",
+    "externalHint": "Ces lieux n'ont encore aucune observation.",
+    "viewOnOsm": "Voir sur OpenStreetMap",
+    "loading": "Recherche…"
+  },
+  "place": {
+    "accessibility": "Accessibilité",
+    "noObservations": "Aucune observation pour le moment. Inconnu ne veut pas dire accessible.",
+    "showOnMap": "Voir sur la carte",
+    "source": "Données du lieu : © les contributeurs d'OpenStreetMap (ODbL)",
+    "notFound": "Ce lieu est introuvable."
+  },
+  "map": {
+    "title": "Carte",
+    "label": "Carte des lieux. La liste sous la carte contient les mêmes lieux.",
+    "listHeading": "Lieux visibles sur la carte",
+    "listEmpty": "Aucun lieu dans cette zone.",
+    "listTruncated": "Zoomez pour voir plus de lieux.",
+    "open": "Ouvrir la fiche",
+    "loading": "Chargement de la carte…"
   }
 }
