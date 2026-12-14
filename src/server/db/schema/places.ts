@@ -8,6 +8,7 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import { user } from "./auth";
 
 export const places = pgTable(
   "places",
@@ -23,6 +24,10 @@ export const places = pgTable(
     source: text("source").notNull(),
     osmType: text("osm_type"),
     osmId: bigint("osm_id", { mode: "number" }),
+    // Contributor suggestions: who added it, and when a moderator checked it.
+    // Unreviewed suggestions are labelled on the place page.
+    createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },

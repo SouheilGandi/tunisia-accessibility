@@ -10,7 +10,6 @@ import { isLocale, type Locale } from "@/i18n/config";
 import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
 import { todayInTunis } from "@/modules/observations/dates";
 import { earliestObservedOn } from "@/modules/observations/observation";
-import { photosEnabled } from "@/server/photos";
 import { getPlace } from "@/server/places/queries";
 import { getViewer } from "@/server/session";
 import { createObservation } from "../actions";
@@ -97,7 +96,6 @@ async function Observe({ params }: { params: PageProps<"/[lang]/places/[id]/obse
         today={today}
         earliest={earliestObservedOn(today)}
         displayName={viewer.displayName}
-        photosEnabled={photosEnabled()}
       />
     </>
   );

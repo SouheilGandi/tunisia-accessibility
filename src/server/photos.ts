@@ -1,43 +1,33 @@
-import "server-only";
-import { photoStorage } from "@/server/env";
+import { eq } from "drizzle-orm";
+import type { Database } from "@/server/db/client";
+import { photos } from "@/server/db/schema";
 
 /**
- * Observation photos live in a public Supabase Storage bucket (ADR 0011),
- * reached through its REST API so no SDK is needed. When storage is not
- * configured (local development, CI) the photo field is hidden.
+ * Observation photos are stored in Postgres for the pilot (ADR 0019) and
+ * served by /api/photos/[id]. A photo never changes, so it can be cached
+ * forever by browsers and the CDN, which keeps repeat views off the database.
  */
-export function photosEnabled(): boolean {
-  return photoStorage() !== null;
+export const photoUrl = (id: string) => `/api/photos/${id}`;
+
+/** Saves an already stripped JPEG and returns its id. */
+export async function savePhoto(db: Database, bytes: Uint8Array, uploadedBy: string): Promise<string> {
+  const [row] = await db
+    .insert(photos)
+    .values({
+      data: Buffer.from(bytes),
+      contentType: "image/jpeg",
+      byteSize: bytes.byteLength,
+      uploadedBy,
+    })
+    .returning({ id: photos.id });
+  return row.id;
 }
 
-export function photoUrl(path: string): string | null {
-  const storage = photoStorage();
-  if (!storage) return null;
-  return `${storage.url}/storage/v1/object/public/${storage.bucket}/${path}`;
-}
-
-/** Uploads an already stripped JPEG and returns its storage path. */
-export async function uploadPhoto(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
-  const storage = photoStorage();
-  if (!storage) throw new Error("Photo storage is not configured.");
-  const path = `observations/${crypto.randomUUID()}.jpg`;
-  const headers: Record<string, string> = {
-    apikey: storage.key,
-    "Content-Type": "image/jpeg",
-    "Cache-Control": "max-age=31536000",
-    "x-upsert": "false",
-  };
-  // Legacy service_role keys are JWTs and also go in Authorization;
-  // newer sb_secret_ keys are accepted in the apikey header alone.
-  if (storage.key.startsWith("eyJ")) headers.Authorization = `Bearer ${storage.key}`;
-  const response = await fetch(`${storage.url}/storage/v1/object/${storage.bucket}/${path}`, {
-    method: "POST",
-    headers,
-    body: bytes,
-    signal: AbortSignal.timeout(15_000),
-  });
-  if (!response.ok) {
-    throw new Error(`Photo upload failed with status ${response.status}.`);
-  }
-  return path;
+export async function getPhoto(db: Database, id: string) {
+  const [row] = await db
+    .select({ data: photos.data, contentType: photos.contentType })
+    .from(photos)
+    .where(eq(photos.id, id))
+    .limit(1);
+  return row ?? null;
 }

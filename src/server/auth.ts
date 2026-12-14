@@ -4,6 +4,7 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { emailOTP } from "better-auth/plugins";
 import { db } from "@/server/db/client";
+import { sendSignInCode } from "@/server/email";
 import * as schema from "@/server/db/schema";
 import { serverEnv } from "@/server/env";
 
@@ -27,13 +28,8 @@ function createAuth() {
     plugins: [
       emailOTP({
         async sendVerificationOTP({ email, otp }) {
-          if (process.env.NODE_ENV !== "production") {
-            console.info(`[dev] sign-in code for ${email}: ${otp}`);
-            return;
-          }
-          // Choosing an email provider is an open decision; fail loudly
-          // instead of silently dropping sign-in codes.
-          throw new Error("Email delivery is not configured yet.");
+          // Throws when delivery fails, so the form can say so.
+          await sendSignInCode(email, otp);
         },
       }),
       nextCookies(),

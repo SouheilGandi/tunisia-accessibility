@@ -47,7 +47,7 @@ test("map lists the places in view", async ({ page }) => {
   const workerLoaded = page.waitForResponse((r) => workerUrl.test(r.url()) && r.ok());
   await page.goto("/en/map?lat=36.8&lng=10.18");
   await workerLoaded;
-  await expect(page.getByRole("link", { name: /Pharmacie Test Centre/ })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("link", { name: /^Pharmacie Test Centre/ })).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole("heading", { name: "Places visible on the map" })).toBeVisible();
   await expectNoA11yViolations(page);
 });

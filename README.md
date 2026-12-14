@@ -22,7 +22,7 @@ The pilot is the first small, real launch: Greater Tunis (Tunis, Ariana, Ben Aro
 | Data | PostgreSQL + PostGIS via Drizzle ORM, validated with Zod |
 | Sign-in | Better Auth: Google and email code, users in our own database |
 | Maps and search | MapLibre GL JS + OpenFreeMap; own places first, Nominatim fallback |
-| Hosting | Vercel Hobby, Neon, Supabase Storage (all free, no card) |
+| Hosting | Vercel Hobby and Neon, with photos in Postgres; Brevo for sign-in emails (all free, no card) |
 | Quality | Vitest, Playwright with axe accessibility checks, GitHub Actions; target WCAG 2.2 AA |
 
 See [docs/adr/](docs/adr/) for the decisions and their trade-offs, and [GLOSSARY.md](GLOSSARY.md) for domain terms.
@@ -40,7 +40,7 @@ pnpm places:import                # Greater Tunis places from OpenStreetMap
 pnpm dev                          # http://localhost:3000
 ```
 
-In development, email sign-in codes are printed to the server console. Photo upload is hidden until the Supabase Storage settings in `.env.example` are filled in.
+In development, email sign-in codes are printed to the server console unless the Brevo settings in `.env.example` are filled in. `pnpm install` also copies MapLibre's map worker into `public/maplibre/`; without it the map stays blank.
 
 | Command | What it does |
 |---|---|
@@ -65,7 +65,7 @@ e2e/               Playwright tests and fixtures
 
 ## Repository status
 
-Steps 1 to 3 of the build order: the app skeleton, sign-in, locale routing and CI; places imported from OpenStreetMap, place search (own places first, Nominatim fallback), shareable place pages with link previews, and a map with an accessible list of the same places; then observations: the wheelchair checklist form with an optional photo, pseudonyms, "Confirm (I was there too)", and per-feature summaries on place pages that show unknown, conflicting and stale information. Next: the feed and near me. The earlier ASP.NET scaffold is in the git history before this change.
+Steps 1 to 3 of the build order: the app skeleton, sign-in, locale routing and CI; places imported from OpenStreetMap, place search (own places first, Nominatim fallback), shareable place pages with link previews, and a map with an accessible list of the same places; then observations: the wheelchair checklist form with an optional photo, pseudonyms, "Confirm (I was there too)", and per-feature summaries on place pages that show unknown, conflicting and stale information. Contributors can also add places missing from OpenStreetMap, and choose a place on the map to describe it. The map stays hidden on data saver or old phones. Next: the feed and near me. The earlier ASP.NET scaffold is in the git history before this change.
 
 ## License
 

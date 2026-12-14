@@ -46,7 +46,9 @@
     "external": "Trouvé sur OpenStreetMap, pas encore dans le guide",
     "externalHint": "Ces lieux n'ont encore aucune observation.",
     "viewOnOsm": "Voir sur OpenStreetMap",
-    "loading": "Recherche…"
+    "loading": "Recherche…",
+    "missing": "Vous ne trouvez pas le lieu ?",
+    "addPlace": "Ajoutez-le"
   },
   "place": {
     "accessibility": "Accessibilité",
@@ -79,7 +81,9 @@
     "yours": "Votre observation.",
     "signInToConfirm": "Connectez-vous pour confirmer",
     "photoAltFallback": "Photo de {name} sur place, {date}",
-    "loading": "Chargement des observations…"
+    "loading": "Chargement des observations…",
+    "showPhoto": "Afficher la photo ({size} Ko)",
+    "suggested": "Lieu ajouté par un contributeur, pas encore vérifié"
   },
   "map": {
     "title": "Carte",
@@ -88,7 +92,19 @@
     "listEmpty": "Aucun lieu dans cette zone.",
     "listTruncated": "Zoomez pour voir plus de lieux.",
     "open": "Ouvrir la fiche",
-    "loading": "Chargement de la carte…"
+    "loading": "Chargement de la carte…",
+    "showMap": "Afficher la carte",
+    "hideMap": "Masquer la carte (économise les données)",
+    "noMap": "Votre téléphone ne peut pas afficher la carte. Voici la liste des lieux autour du centre.",
+    "lightDataNote": "La carte est masquée pour économiser vos données mobiles (environ 2 Mo).",
+    "selectedHeading": "Lieu choisi :",
+    "pointHeading": "Un lieu manque ici ?",
+    "pointIntro": "Si un lieu n'est pas sur la carte, vous pouvez l'ajouter à cet endroit.",
+    "openPlace": "Voir la fiche",
+    "addObservationFor": "Ajouter une observation : {name}",
+    "addPlaceHere": "Ajouter un lieu ici",
+    "addPlace": "Un lieu manque ? Ajouter un lieu",
+    "close": "Fermer"
   },
   "features": {
     "stepFreeEntrance": {
@@ -171,7 +187,6 @@
       "noteTooLong": "La note est trop longue.",
       "photoAltTooLong": "La description de la photo est trop longue.",
       "photoInvalid": "La photo doit être une image JPEG de moins de 600 Ko. Choisissez-la à nouveau.",
-      "photoUploadFailed": "La photo n'a pas pu être envoyée. Réessayez, ou publiez sans photo.",
       "tooMany": "Vous avez publié beaucoup d'observations aujourd'hui. Réessayez demain."
     }
   },
@@ -190,7 +205,8 @@
       "invalidEmail": "Saisissez une adresse e-mail valide.",
       "unavailable": "La connexion par e-mail n'est pas encore disponible. Utilisez Google pour l'instant.",
       "invalidCode": "Ce code est incorrect ou a expiré.",
-      "googleFailed": "La connexion avec Google a échoué. Réessayez."
+      "googleFailed": "La connexion avec Google a échoué. Réessayez.",
+      "sendFailed": "Le code n'a pas pu être envoyé. Vérifiez l'adresse et réessayez."
     }
   },
   "pseudonym": {
@@ -205,6 +221,46 @@
       "invalidCharacters": "Utilisez seulement des lettres, chiffres, espaces, points, tirets et apostrophes.",
       "looksLikeEmail": "N'utilisez pas d'adresse e-mail comme pseudonyme.",
       "taken": "Ce pseudonyme est déjà pris."
+    }
+  },
+  "newPlace": {
+    "title": "Ajouter un lieu",
+    "intro": "Ajoutez un lieu qui n'est pas encore dans le guide. Il sera marqué comme non vérifié jusqu'à sa relecture.",
+    "signInFirst": "Connectez-vous pour ajouter un lieu. Seul votre pseudonyme sera public.",
+    "nameLabel": "Nom du lieu",
+    "nameHint": "Le nom écrit sur la façade, en français ou en arabe.",
+    "categoryLabel": "Type de lieu",
+    "categoryPlaceholder": "Choisissez un type",
+    "addressLabel": "Adresse ou repère (facultatif)",
+    "addressHint": "Par exemple : avenue Habib Bourguiba, en face de la poste.",
+    "location": {
+      "legend": "Emplacement",
+      "hint": "Placez le repère sur l'entrée du lieu. Votre position sert seulement à remplir ce formulaire.",
+      "useMyPosition": "Utiliser ma position actuelle",
+      "locating": "Recherche de votre position…",
+      "locationFailed": "Votre position n'est pas disponible. Choisissez l'emplacement sur la carte.",
+      "showMap": "Choisir sur la carte",
+      "mapLabel": "Carte : touchez l'emplacement du lieu ou déplacez le repère.",
+      "noMap": "Votre téléphone ne peut pas afficher la carte. Utilisez votre position actuelle sur place.",
+      "chosen": "Emplacement choisi : {lat}, {lng}",
+      "none": "Aucun emplacement choisi."
+    },
+    "publicNotice": "Le lieu sera visible tout de suite, avec la mention « pas encore vérifié ».",
+    "submit": "Ajouter le lieu",
+    "submitting": "Ajout…",
+    "errorsHeading": "Corrigez ces points :",
+    "nearbyHeading": "Ce lieu existe peut-être déjà",
+    "nearbyIntro": "Ces lieux sont très proches. Si c'est l'un d'eux, ajoutez votre observation à sa fiche.",
+    "observeThisOne": "C'est ce lieu : ajouter une observation",
+    "notListed": "Mon lieu n'est pas dans cette liste. Ajoutez-le quand même.",
+    "errors": {
+      "nameTooShort": "Saisissez le nom du lieu.",
+      "nameTooLong": "Le nom est trop long.",
+      "invalidCategory": "Choisissez un type de lieu.",
+      "addressTooLong": "L'adresse est trop longue.",
+      "noLocation": "Choisissez l'emplacement du lieu.",
+      "outsideArea": "Pour l'instant, le guide couvre seulement le Grand Tunis.",
+      "tooMany": "Vous avez ajouté beaucoup de lieux aujourd'hui. Réessayez demain."
     }
   }
 }

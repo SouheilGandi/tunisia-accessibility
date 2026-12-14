@@ -36,6 +36,20 @@
       "when": 1797210477619,
       "tag": "0004_observations",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797213507505,
+      "tag": "0005_photos_in_database",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797213517222,
+      "tag": "0006_place_suggestions",
+      "breakpoints": true
     }
   ]
 }
