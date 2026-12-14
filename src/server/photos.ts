@@ -7,7 +7,7 @@ import { photos } from "@/server/db/schema";
  * served by /api/photos/[id]. A photo never changes, so it can be cached
  * forever by browsers and the CDN, which keeps repeat views off the database.
  */
-export const photoUrl = (id: string) => `/api/photos/${id}`;
+export { photoUrl } from "@/components/photo-url";
 
 /** Saves an already stripped JPEG and returns its id. */
 export async function savePhoto(db: Database, bytes: Uint8Array, uploadedBy: string): Promise<string> {

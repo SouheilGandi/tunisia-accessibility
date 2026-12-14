@@ -65,7 +65,7 @@ e2e/               Playwright tests and fixtures
 
 ## Repository status
 
-Steps 1 to 3 of the build order: the app skeleton, sign-in, locale routing and CI; places imported from OpenStreetMap, place search (own places first, Nominatim fallback), shareable place pages with link previews, and a map with an accessible list of the same places; then observations: the wheelchair checklist form with an optional photo, pseudonyms, "Confirm (I was there too)", and per-feature summaries on place pages that show unknown, conflicting and stale information. Contributors can also add places missing from OpenStreetMap, and choose a place on the map to describe it. The map stays hidden on data saver or old phones. Next: the feed and near me. The earlier ASP.NET scaffold is in the git history before this change.
+Steps 1 to 4 of the build order: the app skeleton, sign-in, locale routing and CI; places imported from OpenStreetMap, place search (own places first, Nominatim fallback), shareable place pages with link previews, and a map with an accessible list of the same places; then observations: the wheelchair checklist form with an optional photo, pseudonyms, "Confirm (I was there too)", and per-feature summaries on place pages that show unknown, conflicting and stale information. Contributors can also add places missing from OpenStreetMap, and choose a place on the map to describe it. The map stays hidden on data saver or old phones. The home page is a feed of observations, newest first, with a "near me" filter from 1 to 10 km that never stores the reader's position (ADR 0022). Next: the moderation queue, FR/EN polish, an offline read cache and an accessibility pass. The earlier ASP.NET scaffold is in the git history before this change.
 
 ## License
 

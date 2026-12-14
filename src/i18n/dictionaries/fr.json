@@ -18,8 +18,42 @@
   },
   "home": {
     "heading": "Accessibilité en fauteuil roulant dans le Grand Tunis",
-    "intro": "Des observations datées et vécues sur les entrées, rampes, toilettes et ascenseurs. Pas de note globale : chaque détail est affiché avec sa date, y compris ce qui est inconnu.",
-    "emptyFeed": "Aucune observation pour le moment. Le fil arrive bientôt."
+    "intro": "Des observations datées et vécues sur les entrées, rampes, toilettes et ascenseurs. Pas de note globale : chaque détail est affiché avec sa date, y compris ce qui est inconnu."
+  },
+  "feed": {
+    "loading": "Chargement des observations…",
+    "empty": "Aucune observation pour le moment. Cherchez un lieu ou ouvrez la carte pour ajouter la première.",
+    "newestFirst": "Les plus récentes en premier.",
+    "visitedBy": "Visite du {date}, par {name}",
+    "formerContributor": "un ancien contributeur",
+    "stale": "peut-être dépassé",
+    "readMore": "Lire la note en entier",
+    "showPhoto": "Afficher la photo ({size} Ko)",
+    "photoAltFallback": "Photo prise sur place par {name}, le {date}",
+    "confirmedOn": "Confirmé sur place par quelqu'un d'autre, dernièrement le {date}",
+    "showMore": "Afficher plus d'observations",
+    "limitReached": "Pour des observations plus anciennes, cherchez un lieu ou utilisez la carte.",
+    "nearMe": {
+      "heading": "Près de moi",
+      "radiusLabel": "Distance",
+      "radiusOption": "{km} km",
+      "submit": "Afficher les observations près de moi",
+      "privacy": "Votre position sert uniquement à cette recherche. Elle n'est jamais enregistrée.",
+      "locating": "Recherche de votre position…",
+      "loading": "Chargement des observations proches…",
+      "results": {
+        "one": "{count} observation à moins de {km} km, la plus récente en premier.",
+        "other": "{count} observations à moins de {km} km, les plus récentes en premier."
+      },
+      "resultsMore": "Les {count} observations les plus récentes à moins de {km} km.",
+      "none": "Aucune observation à moins de {km} km pour le moment. Essayez une distance plus grande.",
+      "denied": "L'accès à votre position a été refusé. Voici toutes les observations.",
+      "unavailable": "Votre position n'a pas pu être trouvée. Voici toutes les observations.",
+      "failed": "La recherche n'a pas abouti. Voici toutes les observations.",
+      "mapLink": "Parcourir la carte",
+      "showAll": "Afficher toutes les observations",
+      "showMore": "Afficher plus d'observations proches"
+    }
   },
   "categories": {
     "health": "Santé",
