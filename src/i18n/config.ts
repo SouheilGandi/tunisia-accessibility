@@ -27,3 +27,17 @@ export function pickLocale(acceptLanguage: string | null | undefined): Locale {
   }
   return defaultLocale;
 }
+
+/**
+ * A same-site path to return to after sign-in, or the locale home. Rejects
+ * other origins ("//evil.example", "/\evil") and paths outside the locale.
+ */
+export function safeReturnPath(locale: Locale, raw: unknown): string {
+  const home = `/${locale}`;
+  if (typeof raw !== "string") return home;
+  const ok =
+    (raw === home || raw.startsWith(`${home}/`) || raw.startsWith(`${home}?`)) &&
+    !/[\\\s]/.test(raw) &&
+    !raw.includes("//");
+  return ok ? raw : home;
+}

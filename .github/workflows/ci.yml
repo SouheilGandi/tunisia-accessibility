@@ -29,6 +29,9 @@ jobs:
     env:
       NEXT_TELEMETRY_DISABLED: 1
       DATABASE_URL: postgres://tunac:ci_only@localhost:5432/tunac
+      # Test-only values: e2e tests sign in by creating sessions directly.
+      BETTER_AUTH_SECRET: ci_only_not_a_secret_0123456789abcdef
+      BETTER_AUTH_URL: http://localhost:3100
     steps:
       - uses: actions/checkout@v5
       - uses: pnpm/action-setup@v4

@@ -1,10 +1,13 @@
-import { boolean, index, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+import { boolean, index, pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 
 // Tables required by Better Auth. Column names follow its core schema.
 // `displayName` is the contributor's public pseudonym (ADR 0007): the
 // sign-in name and email are never shown publicly.
 
-export const user = pgTable("user", {
+export const user = pgTable(
+  "user",
+  {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
   email: text("email").notNull().unique(),
@@ -13,7 +16,10 @@ export const user = pgTable("user", {
   displayName: text("display_name"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
-});
+},
+  // Pseudonyms are unique ignoring case, so one person cannot pass as another.
+  (t) => [uniqueIndex("user_display_name_idx").on(sql`lower(${t.displayName})`)],
+);
 
 export const session = pgTable(
   "session",

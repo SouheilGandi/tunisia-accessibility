@@ -40,7 +40,7 @@ pnpm places:import                # Greater Tunis places from OpenStreetMap
 pnpm dev                          # http://localhost:3000
 ```
 
-In development, email sign-in codes are printed to the server console.
+In development, email sign-in codes are printed to the server console. Photo upload is hidden until the Supabase Storage settings in `.env.example` are filled in.
 
 | Command | What it does |
 |---|---|
@@ -65,7 +65,7 @@ e2e/               Playwright tests and fixtures
 
 ## Repository status
 
-Steps 1 and 2 of the build order: the app skeleton, sign-in, locale routing and CI; then places imported from OpenStreetMap, place search (own places first, Nominatim fallback), shareable place pages with link previews, and a map with an accessible list of the same places. Next: observations. The earlier ASP.NET scaffold is in the git history before this change.
+Steps 1 to 3 of the build order: the app skeleton, sign-in, locale routing and CI; places imported from OpenStreetMap, place search (own places first, Nominatim fallback), shareable place pages with link previews, and a map with an accessible list of the same places; then observations: the wheelchair checklist form with an optional photo, pseudonyms, "Confirm (I was there too)", and per-feature summaries on place pages that show unknown, conflicting and stale information. Next: the feed and near me. The earlier ASP.NET scaffold is in the git history before this change.
 
 ## License
 

@@ -10,7 +10,11 @@
     "search": "Rechercher",
     "language": "Langue",
     "switchTo": "English",
-    "main": "Navigation principale"
+    "main": "Navigation principale",
+    "signIn": "Se connecter",
+    "signOut": "Se déconnecter",
+    "account": "Compte",
+    "signedInAs": "Connecté : {name}"
   },
   "home": {
     "heading": "Accessibilité en fauteuil roulant dans le Grand Tunis",
@@ -49,7 +53,33 @@
     "noObservations": "Aucune observation pour le moment. Inconnu ne veut pas dire accessible.",
     "showOnMap": "Voir sur la carte",
     "source": "Données du lieu : © les contributeurs d'OpenStreetMap (ODbL)",
-    "notFound": "Ce lieu est introuvable."
+    "notFound": "Ce lieu est introuvable.",
+    "addObservation": "Ajouter une observation",
+    "summaryHeading": "Ce que les contributeurs ont constaté",
+    "summaryIntro": "Chaque point est daté. Il n'y a pas de note globale.",
+    "unknown": "Non vérifié pour l'instant. Inconnu ne veut pas dire accessible.",
+    "conflicting": "Les observations récentes ne concordent pas.",
+    "stale": "peut-être dépassé",
+    "seenOn": "vu le {date}",
+    "observationsHeading": "Observations",
+    "observationCount": {
+      "one": "{count} observation, la plus récente le {date}",
+      "other": "{count} observations, la plus récente le {date}"
+    },
+    "visitedOn": "Visite du {date}",
+    "postedBy": "par {name}",
+    "formerContributor": "un ancien contributeur",
+    "notCheckedList": "Non vérifié : {features}",
+    "confirmedBy": {
+      "one": "Confirmé par {count} personne, dernièrement le {date}",
+      "other": "Confirmé par {count} personnes, dernièrement le {date}"
+    },
+    "notConfirmed": "Pas encore confirmé par une autre personne.",
+    "youConfirmed": "Vous avez confirmé cette observation.",
+    "yours": "Votre observation.",
+    "signInToConfirm": "Connectez-vous pour confirmer",
+    "photoAltFallback": "Photo de {name} sur place, {date}",
+    "loading": "Chargement des observations…"
   },
   "map": {
     "title": "Carte",
@@ -59,5 +89,122 @@
     "listTruncated": "Zoomez pour voir plus de lieux.",
     "open": "Ouvrir la fiche",
     "loading": "Chargement de la carte…"
+  },
+  "features": {
+    "stepFreeEntrance": {
+      "label": "Entrée sans marche",
+      "hint": "Au moins une entrée sans marche ni seuil de plus de 2 cm."
+    },
+    "ramp": {
+      "label": "Rampe",
+      "hint": "Une rampe pour franchir les marches, fixe ou amovible."
+    },
+    "doorWidth": {
+      "label": "Largeur de porte",
+      "hint": "Portes d'au moins 80 cm de passage."
+    },
+    "accessibleToilet": {
+      "label": "Toilettes accessibles",
+      "hint": "Toilettes avec la place de tourner et une barre d'appui."
+    },
+    "lift": {
+      "label": "Ascenseur",
+      "hint": "Un ascenseur en état de marche vers les autres étages."
+    },
+    "parking": {
+      "label": "Stationnement",
+      "hint": "Une place réservée et proche de l'entrée."
+    },
+    "pathSurface": {
+      "label": "Cheminement",
+      "hint": "Un sol plat et régulier de la rue à l'entrée et à l'intérieur."
+    }
+  },
+  "answers": {
+    "yes": "Oui",
+    "no": "Non",
+    "partly": "En partie",
+    "notChecked": "Non vérifié"
+  },
+  "confirm": {
+    "summary": "Confirmer (j'y étais aussi)",
+    "hint": "Confirmez seulement si vous êtes allé sur place et avez constaté la même chose.",
+    "dateLabel": "Date de votre visite",
+    "submit": "Confirmer",
+    "done": "Merci, votre confirmation est enregistrée.",
+    "errors": {
+      "ownObservation": "Vous ne pouvez pas confirmer votre propre observation.",
+      "alreadyConfirmed": "Vous avez déjà confirmé cette observation.",
+      "invalidDate": "Saisissez une date valide.",
+      "futureDate": "La date ne peut pas être dans le futur.",
+      "beforeObservation": "Votre visite doit être le jour de l'observation ou après.",
+      "notFound": "Cette observation n'existe plus."
+    }
+  },
+  "observe": {
+    "title": "Ajouter une observation",
+    "signInFirst": "Connectez-vous pour ajouter une observation. Seul votre pseudonyme sera public.",
+    "intro": "Notez ce que vous avez vu vous-même lors d'une visite. Laissez « Non vérifié » pour tout ce que vous n'avez pas regardé.",
+    "dateLabel": "Date de votre visite",
+    "dateHint": "Dans les 12 derniers mois.",
+    "checklistHeading": "Liste de contrôle fauteuil roulant",
+    "noteLabel": "Note (facultatif)",
+    "noteHint": "Par exemple : rampe raide, sonnette à l'entrée, personnel aidant. {max} caractères au maximum.",
+    "photoLabel": "Photo (facultatif)",
+    "photoHint": "Évitez les visages et les plaques d'immatriculation. La position et les données de l'appareil sont supprimées.",
+    "photoAltLabel": "Description de la photo (facultatif)",
+    "photoAltHint": "Ce que montre la photo, pour les personnes qui ne la voient pas.",
+    "photoPreparing": "Préparation de la photo…",
+    "photoReady": "Photo prête ({size} Ko).",
+    "firstHand": "J'étais sur place à cette date et j'ai vu cela moi-même.",
+    "publicNotice": "Votre observation sera publiée tout de suite sous votre pseudonyme « {name} ».",
+    "submit": "Publier l'observation",
+    "submitting": "Publication…",
+    "errorsHeading": "Corrigez ces points :",
+    "errors": {
+      "notFirstHand": "Cochez la case pour confirmer que vous étiez sur place.",
+      "invalidAnswer": "Une réponse de la liste n'est pas valide.",
+      "nothingChecked": "Répondez à au moins un point de la liste.",
+      "invalidDate": "Saisissez une date de visite valide.",
+      "futureDate": "La date de visite ne peut pas être dans le futur.",
+      "tooOld": "La visite doit dater de moins de 12 mois.",
+      "noteTooLong": "La note est trop longue.",
+      "photoAltTooLong": "La description de la photo est trop longue.",
+      "photoInvalid": "La photo doit être une image JPEG de moins de 600 Ko. Choisissez-la à nouveau.",
+      "photoUploadFailed": "La photo n'a pas pu être envoyée. Réessayez, ou publiez sans photo.",
+      "tooMany": "Vous avez publié beaucoup d'observations aujourd'hui. Réessayez demain."
+    }
+  },
+  "signIn": {
+    "title": "Se connecter",
+    "intro": "Seul votre pseudonyme est public. Votre nom et votre adresse e-mail ne sont jamais affichés.",
+    "google": "Continuer avec Google",
+    "emailHeading": "Avec un code par e-mail",
+    "emailLabel": "Adresse e-mail",
+    "sendCode": "Recevoir un code",
+    "codeLabel": "Code reçu",
+    "codeHint": "Nous avons envoyé un code à 6 chiffres à {email}.",
+    "verify": "Se connecter",
+    "otherEmail": "Utiliser une autre adresse",
+    "errors": {
+      "invalidEmail": "Saisissez une adresse e-mail valide.",
+      "unavailable": "La connexion par e-mail n'est pas encore disponible. Utilisez Google pour l'instant.",
+      "invalidCode": "Ce code est incorrect ou a expiré.",
+      "googleFailed": "La connexion avec Google a échoué. Réessayez."
+    }
+  },
+  "pseudonym": {
+    "title": "Choisir un pseudonyme",
+    "intro": "Vos observations sont publiées sous ce nom. N'utilisez pas votre nom complet ni votre adresse e-mail.",
+    "label": "Pseudonyme",
+    "hint": "De 3 à 30 caractères : lettres, chiffres, espaces, points, tirets.",
+    "submit": "Enregistrer",
+    "errors": {
+      "tooShort": "Le pseudonyme doit faire au moins 3 caractères.",
+      "tooLong": "Le pseudonyme doit faire 30 caractères au maximum.",
+      "invalidCharacters": "Utilisez seulement des lettres, chiffres, espaces, points, tirets et apostrophes.",
+      "looksLikeEmail": "N'utilisez pas d'adresse e-mail comme pseudonyme.",
+      "taken": "Ce pseudonyme est déjà pris."
+    }
   }
 }

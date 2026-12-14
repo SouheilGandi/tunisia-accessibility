@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
+import { AccountMenu } from "./account-menu";
 import { LanguageSwitch } from "./language-switch";
 
 export function SiteHeader({ lang, dict }: { lang: Locale; dict: Dictionary }) {
@@ -27,6 +28,11 @@ export function SiteHeader({ lang, dict }: { lang: Locale; dict: Dictionary }) {
               <Link href={`/${lang}/search`} className="tap-target underline">
                 {dict.nav.search}
               </Link>
+            </li>
+            <li>
+              <Suspense>
+                <AccountMenu lang={lang} dict={dict} />
+              </Suspense>
             </li>
             <li>
               <Suspense fallback={<span className="tap-target">{dict.nav.switchTo}</span>}>
