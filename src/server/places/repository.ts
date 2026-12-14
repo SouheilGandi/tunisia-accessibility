@@ -92,6 +92,11 @@ export async function placesInBBox(
     .where(
       sql`${places.location} && ST_MakeEnvelope(${west}, ${south}, ${east}, ${north}, 4326)`,
     )
+    // When there are more than `limit`, keep those nearest the middle of the
+    // view, so the part people look at is complete (uses the GiST index).
+    .orderBy(
+      sql`${places.location} <-> ST_SetSRID(ST_MakePoint(${(west + east) / 2}, ${(south + north) / 2}), 4326)`,
+    )
     .limit(limit);
   return rows.map(toPlace);
 }

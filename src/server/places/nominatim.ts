@@ -12,7 +12,8 @@ export interface NominatimResult {
 }
 
 const userAgent =
-  process.env.NOMINATIM_USER_AGENT ??
+  // An empty value (as in .env.example) also falls back.
+  process.env.NOMINATIM_USER_AGENT ||
   "tunisia-accessibility (+https://github.com/SouheilGandi/tunisia-accessibility)";
 
 // The Nominatim policy allows at most one request per second. This keeps each

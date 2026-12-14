@@ -16,7 +16,8 @@ config({ path: [".env.local", ".env"], quiet: true });
  * needs no sign-in backdoor (production email codes are not wired up yet).
  */
 function createTestAuth() {
-  const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 2 });
+  // The same database as the app under test (see playwright.config.ts).
+  const pool = new Pool({ connectionString: process.env.E2E_DATABASE_URL || process.env.DATABASE_URL, max: 2 });
   return betterAuth({
     secret: process.env.BETTER_AUTH_SECRET,
     baseURL: process.env.BETTER_AUTH_URL,

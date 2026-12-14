@@ -1,8 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-// These tests use the fixture places from e2e/fixtures/overpass.json,
-// imported with: pnpm places:import --file e2e/fixtures/overpass.json
+// These tests use the fixture places from e2e/fixtures/overpass.json, loaded
+// into the test database by e2e/global-setup.ts (locally) or by CI.
 
 async function expectNoA11yViolations(page: Page) {
   const results = await new AxeBuilder({ page })
