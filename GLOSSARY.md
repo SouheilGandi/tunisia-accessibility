@@ -33,6 +33,15 @@ A newly submitted observation that is visible but has not yet been independently
 **Corroborated observation**:
 An observation supported by another contributor's separate, dated experience of the same condition. Corroboration is not an official verification or a guarantee of access.
 
+**Report**:
+A request from anyone, signed in or not, to have a moderator look at an observation or a place. It gives a reason and is never public. Nothing is hidden because of a report alone.
+
+**Moderator**:
+A contributor who reviews reports and contributor-added places, and decides to keep, hide or remove a photo.
+
+**Hidden**:
+Taken off every page by a moderator but kept in the database, so the decision can be undone. Hidden is not deleted.
+
 **Conflicting observations**:
 Observations that describe different conditions. Both remain visible with their dates rather than one overwriting the other.
 

@@ -1,14 +1,16 @@
 /**
- * Limits on password guesses and on emails we send (ADR 0023). Wrong
- * passwords are limited per account and per network address; emails per
- * address and per network, which also protects the free plan's 300 emails a
- * day. Framework-free: the server counts recent attempts, this decides.
+ * Limits on password guesses and on emails we send (ADR 0023), and on
+ * reports (ADR 0026). Wrong passwords are limited per account and per
+ * network address; emails per address and per network, which also protects
+ * the free plan's 300 emails a day; reports per account and per network, so
+ * one person cannot flood the queue. Framework-free: the server counts
+ * recent attempts, this decides.
  */
-export type AttemptKind = "signInFailure" | "emailSent";
+export type AttemptKind = "signInFailure" | "emailSent" | "reportSent";
 
 interface Limit {
   windowMinutes: number;
-  /** Per account (sign-in) or per email address (emails sent). */
+  /** Per account (sign-in, reports) or per email address (emails sent). */
   perTarget: number;
   /** Per network address. */
   perIp: number;
@@ -17,6 +19,7 @@ interface Limit {
 export const attemptLimits: Record<AttemptKind, Limit> = {
   signInFailure: { windowMinutes: 15, perTarget: 5, perIp: 20 },
   emailSent: { windowMinutes: 60, perTarget: 3, perIp: 10 },
+  reportSent: { windowMinutes: 60, perTarget: 10, perIp: 20 },
 };
 
 export function isLimited(

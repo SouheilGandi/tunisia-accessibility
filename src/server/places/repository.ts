@@ -1,4 +1,4 @@
-import { and, count, eq, gt, sql } from "drizzle-orm";
+import { and, count, eq, gt, isNull, sql } from "drizzle-orm";
 import type { BBox } from "@/modules/places/area";
 import type { PlaceCategory } from "@/modules/places/categories";
 import type { OsmPlaceInput } from "@/modules/places/osm";
@@ -63,7 +63,12 @@ const isUuid = (value: string) =>
 
 export async function getPlace(db: Database, id: string): Promise<Place | null> {
   if (!isUuid(id)) return null;
-  const [row] = await db.select(columns).from(places).where(eq(places.id, id)).limit(1);
+  // Hidden places (ADR 0026) are gone for readers: their pages return 404.
+  const [row] = await db
+    .select(columns)
+    .from(places)
+    .where(and(eq(places.id, id), isNull(places.hiddenAt)))
+    .limit(1);
   return row ? toPlace(row) : null;
 }
 
@@ -74,7 +79,10 @@ export async function searchPlaces(db: Database, query: string, limit = 20): Pro
     .select(columns)
     .from(places)
     .where(
-      sql`(${places.name} ILIKE ${pattern} OR ${places.nameAr} ILIKE ${pattern} OR ${places.name} % ${query})`,
+      and(
+        isNull(places.hiddenAt),
+        sql`(${places.name} ILIKE ${pattern} OR ${places.nameAr} ILIKE ${pattern} OR ${places.name} % ${query})`,
+      ),
     )
     .orderBy(sql`similarity(${places.name}, ${query}) DESC`, places.name)
     .limit(limit);
@@ -93,12 +101,16 @@ export async function placesInBBox(
       // names on purpose: in a single-table select Drizzle drops the table
       // from interpolated columns, and "place_id = id" would match nothing.
       observationCount: sql<number>`(
-        select count(*)::int from observations where observations.place_id = places.id
+        select count(*)::int from observations
+        where observations.place_id = places.id and observations.hidden_at is null
       )`,
     })
     .from(places)
     .where(
-      sql`${places.location} && ST_MakeEnvelope(${west}, ${south}, ${east}, ${north}, 4326)`,
+      and(
+        isNull(places.hiddenAt),
+        sql`${places.location} && ST_MakeEnvelope(${west}, ${south}, ${east}, ${north}, 4326)`,
+      ),
     )
     // When there are more than `limit`, keep those nearest the middle of the
     // view, so the part people look at is complete (uses the GiST index).
@@ -156,7 +168,9 @@ export async function nearbyPlaces(
   const rows = await db
     .select(columns)
     .from(places)
-    .where(sql`ST_DWithin(${places.location}::geography, ${point}::geography, ${meters})`)
+    .where(
+      and(isNull(places.hiddenAt), sql`ST_DWithin(${places.location}::geography, ${point}::geography, ${meters})`),
+    )
     .orderBy(sql`${places.location} <-> ${point}`)
     .limit(limit);
   return rows.map(toPlace);

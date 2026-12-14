@@ -64,7 +64,8 @@
     },
     "notConfirmed": "Personne n'a encore confirmé",
     "searchPlaceholder": "Chercher un lieu à Tunis",
-    "searchLabel": "Chercher un lieu"
+    "searchLabel": "Chercher un lieu",
+    "report": "Signaler cette observation"
   },
   "categories": {
     "health": "Santé",
@@ -142,7 +143,8 @@
         "one": "{count} dit non",
         "other": "{count} disent non"
       }
-    }
+    },
+    "reportPlace": "Signaler un problème avec ce lieu"
   },
   "map": {
     "title": "Carte",
@@ -435,5 +437,68 @@
     "choosePseudonym": "Choisir un pseudonyme",
     "languageHeading": "Langue",
     "aboutHeading": "À propos"
+  },
+  "report": {
+    "titleObservation": "Signaler une observation",
+    "titlePlace": "Signaler un problème avec ce lieu",
+    "aboutObservation": "Observation de {name} sur {place}, visite du {date}.",
+    "intro": "Un modérateur examinera votre signalement. Rien n'est retiré avant sa décision. Les signalements ne sont jamais publics.",
+    "reasonLegend": "Quel est le problème ?",
+    "reasons": {
+      "observation": {
+        "incorrect": "Informations fausses, ou pas vues sur place",
+        "privacy": "Un visage, une plaque ou des informations personnelles",
+        "offensive": "Propos insultants ou haineux",
+        "spam": "Publicité ou spam",
+        "other": "Autre chose"
+      },
+      "place": {
+        "incorrect": "Nom, type ou position faux",
+        "duplicate": "Ce lieu existe déjà en double",
+        "closed": "Ce lieu n'existe plus",
+        "spam": "Publicité ou spam",
+        "other": "Autre chose"
+      }
+    },
+    "noteLabel": "Précisions (facultatif)",
+    "noteHint": "Obligatoire si vous choisissez « Autre chose ». {max} caractères au maximum.",
+    "submit": "Envoyer le signalement",
+    "submitting": "Envoi…",
+    "sentHeading": "Merci, c'est envoyé",
+    "sent": "Un modérateur va examiner ce signalement. Rien n'est retiré avant sa décision.",
+    "back": "Retour au lieu",
+    "errorsHeading": "Corrigez ces points",
+    "errors": {
+      "reasonMissing": "Choisissez ce qui ne va pas.",
+      "noteMissing": "Décrivez le problème en quelques mots.",
+      "noteTooLong": "Les précisions sont trop longues.",
+      "notFound": "Cette observation ou ce lieu n'est plus affiché.",
+      "tooMany": "Trop de signalements envoyés en peu de temps. Réessayez dans une heure."
+    }
+  },
+  "moderation": {
+    "title": "File de modération",
+    "intro": "Le plus ancien d'abord. Masquer ne supprime rien : le contenu reste dans la base de données. Retirer une photo la supprime.",
+    "empty": "Rien à examiner pour le moment.",
+    "observationsHeading": "Observations signalées",
+    "placesHeading": "Lieux à vérifier",
+    "reports": {
+      "one": "{count} signalement depuis le {date}",
+      "other": "{count} signalements depuis le {date}"
+    },
+    "byAuthor": "Par {name}, visite du {date}",
+    "reporterNotes": "Précisions données",
+    "addedBy": "Ajouté par {name} le {date}, pas encore vérifié",
+    "imported": "Importé d'OpenStreetMap",
+    "showOnMap": "Voir sur la carte",
+    "keep": "Garder",
+    "keepPlace": "Garder, le lieu est juste",
+    "removePhoto": "Retirer la photo",
+    "hideObservation": "Masquer l'observation",
+    "hidePlace": "Masquer le lieu",
+    "link": {
+      "one": "File de modération ({count} élément)",
+      "other": "File de modération ({count} éléments)"
+    }
   }
 }

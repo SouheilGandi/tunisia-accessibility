@@ -64,7 +64,8 @@
     },
     "notConfirmed": "Nobody has confirmed yet",
     "searchPlaceholder": "Search for a place in Tunis",
-    "searchLabel": "Search for a place"
+    "searchLabel": "Search for a place",
+    "report": "Report this observation"
   },
   "categories": {
     "health": "Health",
@@ -142,7 +143,8 @@
         "one": "{count} says no",
         "other": "{count} say no"
       }
-    }
+    },
+    "reportPlace": "Report a problem with this place"
   },
   "map": {
     "title": "Map",
@@ -435,5 +437,68 @@
     "choosePseudonym": "Choose a pseudonym",
     "languageHeading": "Language",
     "aboutHeading": "About"
+  },
+  "report": {
+    "titleObservation": "Report an observation",
+    "titlePlace": "Report a problem with this place",
+    "aboutObservation": "Observation by {name} of {place}, visited {date}.",
+    "intro": "A moderator will look at your report. Nothing is removed before they decide. Reports are never public.",
+    "reasonLegend": "What is wrong?",
+    "reasons": {
+      "observation": {
+        "incorrect": "Wrong, or not seen first-hand",
+        "privacy": "A face, a number plate or personal details",
+        "offensive": "Insulting or hateful",
+        "spam": "Advertising or spam",
+        "other": "Something else"
+      },
+      "place": {
+        "incorrect": "Wrong name, type or position",
+        "duplicate": "This place is listed twice",
+        "closed": "This place no longer exists",
+        "spam": "Advertising or spam",
+        "other": "Something else"
+      }
+    },
+    "noteLabel": "Details (optional)",
+    "noteHint": "Needed if you choose “Something else”. {max} characters at most.",
+    "submit": "Send the report",
+    "submitting": "Sending…",
+    "sentHeading": "Thank you, it was sent",
+    "sent": "A moderator will look at this report. Nothing is removed before they decide.",
+    "back": "Back to the place",
+    "errorsHeading": "Please fix the following",
+    "errors": {
+      "reasonMissing": "Choose what is wrong.",
+      "noteMissing": "Describe the problem in a few words.",
+      "noteTooLong": "The details are too long.",
+      "notFound": "This observation or place is no longer shown.",
+      "tooMany": "Too many reports sent in a short time. Try again in an hour."
+    }
+  },
+  "moderation": {
+    "title": "Moderation queue",
+    "intro": "Oldest first. Hiding deletes nothing: the content stays in the database. Removing a photo deletes it.",
+    "empty": "Nothing to look at right now.",
+    "observationsHeading": "Reported observations",
+    "placesHeading": "Places to check",
+    "reports": {
+      "one": "{count} report since {date}",
+      "other": "{count} reports since {date}"
+    },
+    "byAuthor": "By {name}, visited {date}",
+    "reporterNotes": "Details given",
+    "addedBy": "Added by {name} on {date}, not yet reviewed",
+    "imported": "Imported from OpenStreetMap",
+    "showOnMap": "Show on the map",
+    "keep": "Keep",
+    "keepPlace": "Keep, the place is right",
+    "removePhoto": "Remove the photo",
+    "hideObservation": "Hide the observation",
+    "hidePlace": "Hide the place",
+    "link": {
+      "one": "Moderation queue ({count} item)",
+      "other": "Moderation queue ({count} items)"
+    }
   }
 }

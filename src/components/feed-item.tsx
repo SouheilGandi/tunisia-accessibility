@@ -1,4 +1,5 @@
 import { CheckCheck, Clock, UserRound } from "lucide-react";
+import { ReportLink } from "./report-link";
 import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
@@ -69,10 +70,11 @@ function FeedItem({ lang, labels, entry }: { lang: Locale; labels: FeedLabels; e
             <UserRound size={20} />
           </span>
         )}
-        <p className="min-w-0">
+        <p className="min-w-0 flex-1">
           <span className="block text-body-m font-semibold">{author}</span>
           <span className="block text-caption text-muted">{format(feed.visitedOn, { date: visited })}</span>
         </p>
+        <ReportLink href={`/${lang}/report?observation=${entry.id}`} label={feed.report} />
       </div>
 
       <div>

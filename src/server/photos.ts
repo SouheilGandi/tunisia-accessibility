@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import type { Database } from "@/server/db/client";
 import { photos } from "@/server/db/schema";
 
@@ -23,11 +23,21 @@ export async function savePhoto(db: Database, bytes: Uint8Array, uploadedBy: str
   return row.id;
 }
 
+/** A photo, unless the observation it belongs to was hidden by a moderator (ADR 0026). */
 export async function getPhoto(db: Database, id: string) {
   const [row] = await db
     .select({ data: photos.data, contentType: photos.contentType })
     .from(photos)
-    .where(eq(photos.id, id))
+    .where(
+      and(
+        eq(photos.id, id),
+        // Plain names: Drizzle may drop table names in a single-table query.
+        sql`not exists (
+          select 1 from observations
+          where observations.photo_id = photos.id and observations.hidden_at is not null
+        )`,
+      ),
+    )
     .limit(1);
   return row ?? null;
 }

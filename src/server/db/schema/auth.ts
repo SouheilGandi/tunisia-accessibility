@@ -16,6 +16,9 @@ export const user = pgTable(
   displayName: text("display_name"),
   // One of the ready-made avatars in src/modules/accounts/avatars.ts (ADR 0023).
   avatar: text("avatar"),
+  // Can open the moderation queue (ADR 0026). Set with `pnpm moderator`,
+  // never through the auth API: it is not one of Better Auth's fields.
+  isModerator: boolean("is_moderator").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 },
