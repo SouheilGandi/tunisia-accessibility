@@ -23,7 +23,9 @@ test("search finds a place and opens its page", async ({ page }) => {
   await page.getByRole("link", { name: /Pharmacie Test Centre/ }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Pharmacie Test Centre");
   await expect(page.getByText("صيدلية تجربة")).toHaveAttribute("dir", "rtl");
-  await expect(page.getByText(/Inconnu ne veut pas dire accessible/)).toBeVisible();
+  // Shown once with no observations, or once per unchecked feature when the
+  // observation tests (running in parallel) have already posted here.
+  await expect(page.getByText(/Inconnu ne veut pas dire accessible/).first()).toBeVisible();
   await expectNoA11yViolations(page);
 });
 
