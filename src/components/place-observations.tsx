@@ -24,6 +24,7 @@ import { Avatar } from "./avatar";
 import { ConfirmForm } from "./confirm-form";
 import { StaleLabel } from "./feed-item";
 import { PhotoView } from "./photo-view";
+import { ReportLink } from "./report-link";
 
 const facts = (o: PlaceObservation): ObservationFacts => ({
   id: o.id,
@@ -217,12 +218,13 @@ function ObservationCard({
             <UserRound size={20} />
           </span>
         )}
-        <h3 id={headingId} className="min-w-0 font-body">
+        <h3 id={headingId} className="min-w-0 flex-1 font-body">
           <span className="block text-body-m font-semibold">{author}</span>
           <span className="block text-caption font-normal text-muted">
             {format(dict.place.visitedOn, { date: visited })}
           </span>
         </h3>
+        <ReportLink href={`/${lang}/report?observation=${observation.id}`} label={dict.feed.report} />
       </div>
 
       {isObservationStale(facts(observation), now) && <StaleLabel text={dict.feed.staleLabel} />}

@@ -1,3 +1,4 @@
+import { Flag } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -107,13 +108,21 @@ function PlaceView({
         <PlaceObservations lang={lang} dict={dict} placeId={place.id} />
       </Suspense>
 
-      {place.source === "osm" && place.osmType && place.osmId && (
-        <p className="band px-5 py-5 text-caption text-muted">
-          <a href={osmUrl(place.osmType, place.osmId)} rel="noopener" className="link-inline">
-            {dict.place.source}
-          </a>
+      <div className="band space-y-1 px-5 py-4">
+        {place.source === "osm" && place.osmType && place.osmId && (
+          <p className="text-caption text-muted">
+            <a href={osmUrl(place.osmType, place.osmId)} rel="noopener" className="link-inline">
+              {dict.place.source}
+            </a>
+          </p>
+        )}
+        <p>
+          <Link href={`/${lang}/report?place=${place.id}`} prefetch={false} className="tap-target gap-2 text-body-m text-ink-soft">
+            <Flag size={18} strokeWidth={2} aria-hidden="true" />
+            <span className="link-inline">{dict.place.reportPlace}</span>
+          </Link>
         </p>
-      )}
+      </div>
 
       <ActionBar>
         <Link href={`/${lang}/places/${place.id}/observe`} className="btn btn-mint w-full">

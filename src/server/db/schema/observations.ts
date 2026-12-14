@@ -47,6 +47,9 @@ export const observations = pgTable(
     note: text("note"),
     photoId: uuid("photo_id").references(() => photos.id, { onDelete: "set null" }),
     photoAlt: text("photo_alt"),
+    // Set by a moderator (ADR 0026). Hidden observations are kept but never
+    // shown or counted; clearing it brings one back.
+    hiddenAt: timestamp("hidden_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [

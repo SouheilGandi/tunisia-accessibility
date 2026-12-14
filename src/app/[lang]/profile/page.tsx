@@ -1,4 +1,4 @@
-import { LogOut } from "lucide-react";
+import { LogOut, ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -7,8 +7,10 @@ import { signOut } from "@/app/[lang]/sign-in/actions";
 import { Avatar } from "@/components/avatar";
 import { LanguageSwitch } from "@/components/language-switch";
 import { isLocale, type Locale } from "@/i18n/config";
-import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
+import { getDictionary, plural, type Dictionary } from "@/i18n/dictionaries";
 import { avatarFor } from "@/modules/accounts/avatars";
+import { db } from "@/server/db/client";
+import { isModerator, queueSize } from "@/server/moderation/repository";
 import { getViewer } from "@/server/session";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/profile">): Promise<Metadata> {
@@ -78,6 +80,12 @@ async function Account({ lang, dict }: { lang: Locale; dict: Dictionary }) {
       <Link href={`/${lang}/pseudonym?next=/${lang}/profile`} className="btn btn-secondary w-full">
         {viewer.displayName ? dict.profile.edit : dict.profile.choosePseudonym}
       </Link>
+      {(await isModerator(db(), viewer.id)) && (
+        <Link href={`/${lang}/moderation`} className="btn btn-secondary w-full">
+          <ShieldCheck size={20} strokeWidth={2} aria-hidden="true" />
+          {plural(lang, dict.moderation.link, await queueSize(db()))}
+        </Link>
+      )}
       <form action={signOut.bind(null, lang)}>
         <button type="submit" className="btn btn-secondary w-full">
           <LogOut size={20} strokeWidth={2} aria-hidden="true" />

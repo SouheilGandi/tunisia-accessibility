@@ -1,4 +1,4 @@
-import { and, count, desc, eq, gt, inArray, sql } from "drizzle-orm";
+import { and, count, desc, eq, gt, inArray, isNull, sql } from "drizzle-orm";
 import type { FeedObservation } from "@/modules/feed/feed";
 import type { IsoDate } from "@/modules/observations/dates";
 import { normalizeAnswers, type Answers } from "@/modules/observations/observation";
@@ -46,7 +46,8 @@ export async function observationsForPlace(db: Database, placeId: string): Promi
     .from(observations)
     .leftJoin(user, eq(user.id, observations.authorId))
     .leftJoin(photos, eq(photos.id, observations.photoId))
-    .where(eq(observations.placeId, placeId))
+    // Hidden by a moderator (ADR 0026): kept, never shown or counted.
+    .where(and(eq(observations.placeId, placeId), isNull(observations.hiddenAt)))
     .orderBy(desc(observations.observedOn), desc(observations.createdAt));
   if (rows.length === 0) return [];
 
@@ -110,9 +111,13 @@ export async function feedObservations(
     .leftJoin(user, eq(user.id, observations.authorId))
     .leftJoin(photos, eq(photos.id, observations.photoId))
     .where(
-      near && point
-        ? sql`ST_DWithin(${places.location}::geography, ${point}::geography, ${near.meters})`
-        : undefined,
+      and(
+        isNull(observations.hiddenAt),
+        isNull(places.hiddenAt),
+        near && point
+          ? sql`ST_DWithin(${places.location}::geography, ${point}::geography, ${near.meters})`
+          : undefined,
+      ),
     )
     .orderBy(desc(observations.createdAt), desc(observations.id))
     .limit(limit);
@@ -167,7 +172,7 @@ export async function getObservationForConfirmation(
       )`,
     })
     .from(observations)
-    .where(eq(observations.id, observationId))
+    .where(and(eq(observations.id, observationId), isNull(observations.hiddenAt)))
     .limit(1);
   return row ?? null;
 }

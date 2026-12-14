@@ -28,6 +28,9 @@ export const places = pgTable(
     // Unreviewed suggestions are labelled on the place page.
     createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
     reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+    // Set by a moderator for spam, duplicates and places that are gone
+    // (ADR 0026). Hidden places, and their observations, are not shown.
+    hiddenAt: timestamp("hidden_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },

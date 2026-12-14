@@ -15,9 +15,16 @@ config({ path: [".env.local", ".env"], quiet: true });
  * It creates users and signed session cookies directly, so the app itself
  * needs no sign-in backdoor (production email codes are not wired up yet).
  */
+let pool: Pool | undefined;
+
+/** The same database as the app under test (see playwright.config.ts). */
+function testPool() {
+  pool ??= new Pool({ connectionString: process.env.E2E_DATABASE_URL || process.env.DATABASE_URL, max: 2 });
+  return pool;
+}
+
 function createTestAuth() {
-  // The same database as the app under test (see playwright.config.ts).
-  const pool = new Pool({ connectionString: process.env.E2E_DATABASE_URL || process.env.DATABASE_URL, max: 2 });
+  const pool = testPool();
   return betterAuth({
     secret: process.env.BETTER_AUTH_SECRET,
     baseURL: process.env.BETTER_AUTH_URL,
@@ -45,4 +52,9 @@ export async function signInAs(context: BrowserContext, displayName: string | nu
   const cookies = await test.getCookies({ userId: user.id, domain: "localhost" });
   await context.addCookies(cookies);
   return user;
+}
+
+/** Gives a test account the moderator role, as `pnpm moderator add` would. */
+export async function makeModerator(userId: string) {
+  await testPool().query('update "user" set is_moderator = true where id = $1', [userId]);
 }
