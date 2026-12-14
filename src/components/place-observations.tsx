@@ -1,3 +1,4 @@
+import { UserRound } from "lucide-react";
 import { io } from "next/cache";
 import Link from "next/link";
 import type { Locale } from "@/i18n/config";
@@ -6,14 +7,22 @@ import { format, formatDate, formatList, plural } from "@/i18n/format";
 import { confirmObservation } from "@/app/[lang]/places/[id]/actions";
 import { accessibilityFeatures } from "@/modules/observations/features";
 import { todayInTunis } from "@/modules/observations/dates";
-import { checkedFeatures } from "@/modules/observations/observation";
-import { isObservationStale, summarizeFeatures, type ObservationFacts } from "@/modules/observations/summary";
+import {
+  answerCounts,
+  featureState,
+  isObservationStale,
+  summarizeFeatures,
+  type FeatureSummary,
+  type ObservationFacts,
+} from "@/modules/observations/summary";
 import { observationsForPlace, type PlaceObservation } from "@/server/observations/queries";
 import { photoUrl } from "@/server/photos";
 import { getViewer, type Viewer } from "@/server/session";
 import { avatarFor } from "@/modules/accounts/avatars";
+import { AccessBox, AccessStrip, accessLabels } from "./access-strip";
 import { Avatar } from "./avatar";
 import { ConfirmForm } from "./confirm-form";
+import { StaleLabel } from "./feed-item";
 import { PhotoView } from "./photo-view";
 
 const facts = (o: PlaceObservation): ObservationFacts => ({
@@ -41,59 +50,134 @@ export async function PlaceObservations({
   // Staleness depends on today, so it is computed per request.
   await io();
   const now = new Date();
+  const labels = accessLabels(dict);
 
   if (observations.length === 0) {
-    return <p className="mt-2">{dict.place.noObservations}</p>;
+    return (
+      <section aria-labelledby="summary-heading" className="bg-mint-soft px-5 py-5">
+        <h2 id="summary-heading" className="text-title-s font-semibold">
+          {dict.place.noObservations}
+        </h2>
+        <div className="mt-3.5">
+          <AccessStrip
+            items={accessibilityFeatures.map((feature) => ({ feature, state: "unknown" }))}
+            labels={labels}
+            label={dict.access.summaryLabel}
+          />
+        </div>
+      </section>
+    );
   }
 
   const summary = summarizeFeatures(observations.map(facts), now);
+  // Most recent visit first.
+  const latest = observations[0];
   return (
     <>
-      <p className="mt-1 opacity-80">{dict.place.summaryIntro}</p>
-      <h3 className="mt-4 text-lg font-semibold">{dict.place.summaryHeading}</h3>
-      <ul className="mt-2 divide-y divide-black/10 dark:divide-white/15">
-        {summary.map(({ feature, reports, conflicting }) => (
-          <li key={feature} className="py-2">
-            <span className="font-semibold">{dict.features[feature].label}</span>
-            {reports.length === 0 ? (
-              <span className="block">{dict.place.unknown}</span>
-            ) : (
-              <>
-                {conflicting && <span className="block font-medium">⚠ {dict.place.conflicting}</span>}
-                <ul className="mt-1">
-                  {reports.map((report) => (
-                    <li key={report.observationId}>
-                      <a href={`#observation-${report.observationId}`} className="underline">
-                        {dict.answers[report.answer]}
-                      </a>
-                      {", "}
-                      {format(dict.place.seenOn, { date: formatDate(lang, report.lastSeenOn) })}
-                      {report.stale && <StaleLabel text={dict.place.stale} />}
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
-          </li>
-        ))}
-      </ul>
+      <section aria-labelledby="summary-heading" className="bg-mint-soft px-5 py-5">
+        <h2 id="summary-heading" className="text-title-s font-semibold">
+          {plural(lang, dict.place.summaryTitle, observations.length)}
+        </h2>
+        <div className="mt-3.5">
+          <AccessStrip
+            items={summary.map((item) => ({ feature: item.feature, state: featureState(item) }))}
+            labels={labels}
+            label={dict.access.summaryLabel}
+          />
+        </div>
+        <p className="mt-3.5 text-caption text-ink-soft">
+          {format(dict.place.latest, {
+            date: formatDate(lang, latest.observedOn),
+            name: latest.authorName ?? dict.place.formerContributor,
+          })}
+        </p>
+      </section>
 
-      <h3 className="mt-6 text-lg font-semibold">{dict.place.observationsHeading}</h3>
-      <ol className="mt-2 space-y-4">
-        {observations.map((observation) => (
-          <li key={observation.id}>
-            <ObservationCard
-              lang={lang}
-              dict={dict}
-              placeId={placeId}
-              observation={observation}
-              viewer={viewer}
-              now={now}
-            />
-          </li>
-        ))}
-      </ol>
+      <section aria-labelledby="details-heading" className="px-5">
+        <h2 id="details-heading" className="sr-only">
+          {dict.place.detailsHeading}
+        </h2>
+        <ul>
+          {summary.map((item) => (
+            <FeatureDetail key={item.feature} lang={lang} dict={dict} placeId={placeId} item={item} />
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="observations-heading" className="band mt-6">
+        <h2 id="observations-heading" className="px-5 pt-5 text-title-m font-semibold">
+          {dict.place.observationsHeading}
+        </h2>
+        <ol>
+          {observations.map((observation) => (
+            <li key={observation.id} className="band first:border-t-0">
+              <ObservationCard
+                lang={lang}
+                dict={dict}
+                placeId={placeId}
+                observation={observation}
+                viewer={viewer}
+                now={now}
+              />
+            </li>
+          ))}
+        </ol>
+      </section>
     </>
+  );
+}
+
+/** One checklist item for the place: its state, the latest answer and the counts. */
+function FeatureDetail({
+  lang,
+  dict,
+  placeId,
+  item,
+}: {
+  lang: Locale;
+  dict: Dictionary;
+  placeId: string;
+  item: FeatureSummary;
+}) {
+  const state = featureState(item);
+  const newest = item.reports[0];
+  const counts = answerCounts(item.reports).map(({ answer, count }) =>
+    plural(lang, dict.place.says[answer], count),
+  );
+  return (
+    <li className="flex gap-3.5 border-b border-line py-3.5">
+      <AccessBox state={state} className="mt-0.5 size-9 rounded-md" glyphSize={20} />
+      <div className="min-w-0 space-y-0.5">
+        <h3 className="text-title-s font-semibold">{dict.features[item.feature].label}</h3>
+        {state === "unknown" ? (
+          <>
+            <p className="text-body-m">{dict.place.unknown}</p>
+            <p className="text-caption">
+              <Link href={`/${lang}/places/${placeId}/observe`} className="link">
+                {dict.place.addThisItem}
+              </Link>
+            </p>
+          </>
+        ) : (
+          <>
+            <p className="text-body-m">
+              {state === "mixed"
+                ? dict.place.conflicting
+                : format(dict.place.latestAnswer, {
+                    answer: dict.answers[newest.answer],
+                    date: formatDate(lang, newest.lastSeenOn),
+                  })}
+            </p>
+            <p className="text-caption text-muted">{formatList(lang, counts)}</p>
+            {newest.stale && (
+              <div className="pt-1.5">
+                <StaleLabel text={dict.feed.staleLabel} />
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </li>
   );
 }
 
@@ -114,8 +198,6 @@ function ObservationCard({
 }) {
   const author = observation.authorName ?? dict.place.formerContributor;
   const visited = formatDate(lang, observation.observedOn);
-  const checked = checkedFeatures(observation.answers);
-  const notChecked = accessibilityFeatures.filter((f) => !checked.includes(f));
   const latestConfirmation = observation.confirmations[0]?.confirmedOn;
   const isAuthor = viewer?.id === observation.authorId;
   const hasConfirmed = observation.confirmations.some((c) => c.userId === viewer?.id);
@@ -125,40 +207,32 @@ function ObservationCard({
     <article
       id={`observation-${observation.id}`}
       aria-labelledby={headingId}
-      className="scroll-mt-4 rounded border border-black/20 p-4 dark:border-white/25"
+      className="scroll-mt-4 space-y-3.5 px-5 pt-4.5 pb-5"
     >
-      <h4 id={headingId} className="font-semibold">
-        {format(dict.place.visitedOn, { date: visited })}{" "}
-        <span className="font-normal">
-          {observation.authorId && (
-            <>
-              <Avatar id={avatarFor(observation.authorAvatar, observation.authorId)} />{" "}
-            </>
-          )}
-          {format(dict.place.postedBy, { name: author })}
-        </span>
-      </h4>
-      <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-        {checked.map((feature) => (
-          <div key={feature} className="contents">
-            <dt>{dict.features[feature].label}</dt>
-            <dd className="font-medium">
-              {dict.answers[observation.answers[feature]]}
-              {isObservationStale(feature, facts(observation), now) && (
-                <StaleLabel text={dict.place.stale} />
-              )}
-            </dd>
-          </div>
-        ))}
-      </dl>
-      {notChecked.length > 0 && (
-        <p className="mt-2 text-sm opacity-80">
-          {format(dict.place.notCheckedList, {
-            features: formatList(lang, notChecked.map((f) => dict.features[f].label)),
-          })}
-        </p>
-      )}
-      {observation.note && <p className="mt-2 whitespace-pre-line">{observation.note}</p>}
+      <div className="flex items-center gap-3">
+        {observation.authorId ? (
+          <Avatar id={avatarFor(observation.authorAvatar, observation.authorId)} size={40} />
+        ) : (
+          <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-full bg-mist text-muted">
+            <UserRound size={20} />
+          </span>
+        )}
+        <h3 id={headingId} className="min-w-0 font-body">
+          <span className="block text-body-m font-semibold">{author}</span>
+          <span className="block text-caption font-normal text-muted">
+            {format(dict.place.visitedOn, { date: visited })}
+          </span>
+        </h3>
+      </div>
+
+      {isObservationStale(facts(observation), now) && <StaleLabel text={dict.feed.staleLabel} />}
+
+      <AccessStrip
+        items={accessibilityFeatures.map((feature) => ({ feature, state: observation.answers[feature] }))}
+        labels={accessLabels(dict)}
+        label={dict.access.observationLabel}
+      />
+
       {observation.photoId && (
         <PhotoView
           src={photoUrl(observation.photoId)}
@@ -167,7 +241,9 @@ function ObservationCard({
           showLabel={dict.place.showPhoto}
         />
       )}
-      <p className="mt-3 text-sm">
+      {observation.note && <p className="whitespace-pre-line">{observation.note}</p>}
+
+      <p className="text-caption text-muted">
         {latestConfirmation
           ? plural(lang, dict.place.confirmedBy, observation.confirmations.length, {
               date: formatDate(lang, latestConfirmation),
@@ -177,14 +253,14 @@ function ObservationCard({
       {!viewer && (
         <Link
           href={`/${lang}/sign-in?next=${encodeURIComponent(`/${lang}/places/${placeId}#observation-${observation.id}`)}`}
-          className="tap-target underline"
+          className="btn btn-secondary btn-small"
         >
           {dict.place.signInToConfirm}
         </Link>
       )}
-      {viewer && isAuthor && <p className="mt-2 text-sm">{dict.place.yours}</p>}
+      {viewer && isAuthor && <p className="text-body-m">{dict.place.yours}</p>}
       {viewer && !isAuthor && hasConfirmed && (
-        <p role="status" className="mt-2 text-sm font-medium">
+        <p role="status" className="text-body-m font-semibold">
           {dict.place.youConfirmed}
         </p>
       )}
@@ -197,13 +273,5 @@ function ObservationCard({
         />
       )}
     </article>
-  );
-}
-
-function StaleLabel({ text }: { text: string }) {
-  return (
-    <span className="ms-2 inline-block rounded border border-current px-1.5 text-sm font-medium">
-      {text}
-    </span>
   );
 }

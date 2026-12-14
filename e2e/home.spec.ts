@@ -20,13 +20,16 @@ test.describe("English browser", () => {
   });
 });
 
-test("switches to English", async ({ page }) => {
+test("switches to English from the profile tab", async ({ page }) => {
   await page.goto("/fr");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Fil");
+  const tabs = page.getByRole("navigation", { name: "Navigation principale" });
+  await expect(tabs.getByRole("link", { name: "Fil", exact: true })).toHaveAttribute("aria-current", "page");
+  await tabs.getByRole("link", { name: "Profil" }).click();
   await page.getByRole("link", { name: "English" }).click();
-  await expect(page).toHaveURL(/\/en$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Wheelchair accessibility in Greater Tunis",
-  );
+  await expect(page).toHaveURL(/\/en\/profile$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Profile");
+  await expect(page.getByText("Wheelchair accessibility in Greater Tunis")).toBeVisible();
 });
 
 test("search engines are kept out until the pilot, link previews are not", async ({ request }) => {

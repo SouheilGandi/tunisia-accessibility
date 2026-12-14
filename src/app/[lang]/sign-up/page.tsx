@@ -21,9 +21,9 @@ export default async function SignUpPage({ params, searchParams }: PageProps<"/[
   if (!isLocale(lang)) notFound();
   const dict = await getDictionary(lang);
   return (
-    <main id="main" className="mx-auto w-full max-w-3xl flex-1 px-4 py-6">
-      <h1 className="text-2xl font-bold">{dict.signUp.title}</h1>
-      <p className="mt-3 text-lg">{dict.signUp.intro}</p>
+    <main id="main" className="mx-auto w-full max-w-xl flex-1 px-5 pt-4 pb-8">
+      <h1 className="text-title-l font-semibold">{dict.signUp.title}</h1>
+      <p className="mt-3 text-body-l text-ink-soft">{dict.signUp.intro}</p>
       <Suspense>
         <Form lang={lang} dict={dict} searchParams={searchParams} />
       </Suspense>
@@ -47,7 +47,7 @@ async function Form({
     <>
       <p className="mt-2">
         {dict.signUp.haveAccount}{" "}
-        <Link href={`/${lang}/sign-in?next=${encodeURIComponent(target)}`} className="tap-target underline">
+        <Link href={`/${lang}/sign-in?next=${encodeURIComponent(target)}`} className="tap-target link">
           {dict.signIn.submit}
         </Link>
       </p>

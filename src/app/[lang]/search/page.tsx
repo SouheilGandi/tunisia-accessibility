@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { PlaceList } from "@/components/place-list";
-import { SearchQueryInput } from "@/components/search-query-input";
+import { SearchField } from "@/components/search-field";
 import { isLocale, type Locale } from "@/i18n/config";
 import { format, getDictionary, type Dictionary } from "@/i18n/dictionaries";
 import { osmUrl } from "@/modules/places/osm";
@@ -24,41 +24,27 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/[
   const dict = await getDictionary(lang);
 
   return (
-    <main id="main" className="mx-auto w-full max-w-3xl flex-1 px-4 py-6">
-      <h1 className="text-2xl font-bold">{dict.search.title}</h1>
+    <main id="main" className="mx-auto w-full max-w-xl flex-1 px-5 pt-4">
+      <h1 className="text-display font-bold">{dict.search.title}</h1>
       {/* Outside <Suspense>: rendered once, so typing is never interrupted. */}
-      <SearchForm dict={dict} lang={lang} />
+      <div className="mt-4">
+        <SearchField
+          action={`/${lang}/search`}
+          id="q"
+          label={dict.search.label}
+          placeholder={dict.search.placeholder}
+          prefill
+          inputProps={{ minLength: 2, maxLength: 100, required: true }}
+        >
+          <button type="submit" className="btn btn-primary">
+            {dict.search.submit}
+          </button>
+        </SearchField>
+      </div>
       <Suspense>
         <Results lang={lang} dict={dict} searchParams={searchParams} />
       </Suspense>
     </main>
-  );
-}
-
-function SearchForm({ dict, lang }: { dict: Dictionary; lang: Locale }) {
-  return (
-    <form action={`/${lang}/search`} method="get" role="search" className="mt-4 flex flex-wrap gap-2">
-      <label htmlFor="q" className="w-full font-medium">
-        {dict.search.label}
-      </label>
-      <SearchQueryInput
-        id="q"
-        name="q"
-        type="search"
-        placeholder={dict.search.placeholder}
-        minLength={2}
-        maxLength={100}
-        required
-        enterKeyHint="search"
-        className="min-h-11 flex-1 rounded border border-black/40 px-3 text-lg dark:border-white/40"
-      />
-      <button
-        type="submit"
-        className="min-h-11 rounded bg-[#0b5394] px-5 text-lg font-medium text-white"
-      >
-        {dict.search.submit}
-      </button>
-    </form>
   );
 }
 
@@ -86,7 +72,7 @@ async function Results({
   return (
     <>
       <section aria-labelledby="results-heading" className="mt-6" aria-live="polite">
-        <h2 id="results-heading" className="text-xl font-semibold">
+        <h2 id="results-heading" className="text-title-m font-semibold">
           {format(dict.search.results, { query })}
         </h2>
         {places.length > 0 && <PlaceList places={places} lang={lang} dict={dict} />}
@@ -95,27 +81,20 @@ async function Results({
         )}
         <p className="mt-6">
           {dict.search.missing}{" "}
-          <Link
-            href={`/${lang}/places/new?name=${encodeURIComponent(query)}`}
-            className="tap-target font-medium underline"
-          >
+          <Link href={`/${lang}/places/new?name=${encodeURIComponent(query)}`} className="tap-target link">
             {dict.search.addPlace}
           </Link>
         </p>
         {external.length > 0 && (
           <>
-            <h3 className="mt-4 text-lg font-semibold">{dict.search.external}</h3>
-            <p className="text-sm opacity-80">{dict.search.externalHint}</p>
-            <ul className="mt-2 divide-y divide-black/10 dark:divide-white/15">
+            <h3 className="mt-6 text-title-s font-semibold">{dict.search.external}</h3>
+            <p className="hint">{dict.search.externalHint}</p>
+            <ul className="mt-2">
               {external.map((item) => (
-                <li key={`${item.osmType}/${item.osmId}`} className="py-3">
-                  <span className="block text-lg font-medium">{item.name}</span>
-                  <span className="block text-sm opacity-80">{item.displayName}</span>
-                  <a
-                    href={osmUrl(item.osmType, item.osmId)}
-                    className="tap-target underline"
-                    rel="noopener"
-                  >
+                <li key={`${item.osmType}/${item.osmId}`} className="border-b border-line py-3">
+                  <span className="block text-title-s font-semibold">{item.name}</span>
+                  <span className="block text-body-m text-muted">{item.displayName}</span>
+                  <a href={osmUrl(item.osmType, item.osmId)} className="tap-target link" rel="noopener">
                     {dict.search.viewOnOsm}
                   </a>
                 </li>

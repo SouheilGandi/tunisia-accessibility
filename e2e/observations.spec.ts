@@ -46,15 +46,15 @@ test("a new contributor picks a pseudonym, then posts an observation", async ({ 
   await expectNoA11yViolations(page);
 
   // Submitting without the first-hand box shows an error summary.
-  await page.getByRole("group", { name: "Rampe" }).getByLabel("Oui").check();
+  await page.getByRole("group", { name: "Entrée sans marche" }).getByLabel("Oui").check();
   await page.getByRole("button", { name: "Publier l'observation" }).click();
   const summary = page.getByRole("alert").filter({ hasText: "Corrigez ces points" });
   await expect(summary).toContainText("Cochez la case");
   await expect(summary).toBeFocused();
   // The answer survives the failed submission.
-  await expect(page.getByRole("group", { name: "Rampe" }).getByLabel("Oui")).toBeChecked();
+  await expect(page.getByRole("group", { name: "Entrée sans marche" }).getByLabel("Oui")).toBeChecked();
 
-  await page.getByRole("group", { name: "Ascenseur" }).getByLabel("Non", { exact: true }).check();
+  await page.getByRole("group", { name: "Toilettes adaptées" }).getByLabel("Non", { exact: true }).check();
   await page.getByLabel("Note (facultatif)").fill("Rampe un peu raide à l'entrée.");
   await page.getByLabel(/J'étais sur place/).check();
   await page.getByRole("button", { name: "Publier l'observation" }).click();
@@ -62,8 +62,12 @@ test("a new contributor picks a pseudonym, then posts an observation", async ({ 
   await expect(page).toHaveURL(/\/fr\/places\/[^/]+#observation-/);
   const card = page.locator("article[id^=observation-]").filter({ hasText: pseudonym });
   await expect(card).toContainText("Rampe un peu raide");
-  await expect(card.getByRole("definition").first()).toHaveText("Oui");
-  await expect(card).toContainText("Non vérifié : Entrée sans marche");
+  // Every checklist item is listed, unchecked ones included.
+  const answers = card.getByRole("list", { name: "Réponses de cette observation" });
+  await expect(answers.getByRole("listitem")).toHaveCount(5);
+  await expect(answers).toContainText("Entrée sans marche : Oui");
+  await expect(answers).toContainText("Toilettes adaptées : Non");
+  await expect(answers).toContainText("Place de parking réservée : Pas vérifié");
   await expect(card).toContainText("Votre observation.");
   await expectNoA11yViolations(page);
 });
@@ -88,7 +92,7 @@ test("another contributor confirms an observation with their own date", async ({
   await visitor.goto(placeUrl);
   const card = visitor.locator("article[id^=observation-]").filter({ hasText: pseudonym });
   await expect(card).toContainText("Pas encore confirmé");
-  await card.getByText("Confirmer (j'y étais aussi)").click();
+  await card.getByText("J'y étais aussi").click();
   await expectNoA11yViolations(visitor);
   await card.getByRole("button", { name: "Confirmer" }).click();
   // The page refreshes with the confirmation recorded.
@@ -99,4 +103,17 @@ test("another contributor confirms an observation with their own date", async ({
   await expect(refreshed).toContainText(/Confirmé par 1 personne/);
   await expect(refreshed).toContainText("Vous avez confirmé cette observation.");
   await visitorContext.close();
+});
+
+test("the Add tab leads to choosing a place, then its checklist", async ({ page }) => {
+  await page.goto("/fr");
+  await page.getByRole("navigation", { name: "Navigation principale" }).getByRole("link", { name: "Ajouter" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ajouter une observation");
+  await page.getByLabel("Nom du lieu visité").fill("pharmacie test");
+  await page.getByRole("button", { name: "Rechercher" }).click();
+  await expect(page.getByRole("link", { name: /Pharmacie Test Centre/ })).toBeVisible();
+  await expectNoA11yViolations(page);
+  await page.getByRole("link", { name: /Pharmacie Test Centre/ }).click();
+  await expect(page).toHaveURL(/\/fr\/places\/[^/]+\/observe$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nouvelle observation");
 });

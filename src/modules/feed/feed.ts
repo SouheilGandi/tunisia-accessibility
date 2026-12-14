@@ -4,8 +4,8 @@
  */
 import { avatarFor, type AvatarId } from "../accounts/avatars";
 import type { IsoDate } from "../observations/dates";
-import type { AccessibilityFeature, FeatureAnswer } from "../observations/features";
-import { checkedFeatures, type Answers } from "../observations/observation";
+import { accessibilityFeatures, type AccessibilityFeature, type FeatureAnswer } from "../observations/features";
+import type { Answers } from "../observations/observation";
 import { isObservationStale } from "../observations/summary";
 
 /** Observations loaded at a time; "Show more" adds this many. */
@@ -91,15 +91,19 @@ export interface FeedObservation {
   photoAlt: string | null;
   /** The latest "I was there too" date, if anyone confirmed it. */
   latestConfirmedOn: IsoDate | null;
+  /** How many other people confirmed it. */
+  confirmationCount: number;
 }
 
 export interface FeedItemAnswer {
   feature: AccessibilityFeature;
-  answer: Exclude<FeatureAnswer, "notChecked">;
-  stale: boolean;
+  answer: FeatureAnswer;
 }
 
-/** What one feed item shows. Unchecked features are left out, not shown as fine. */
+/**
+ * What one feed item shows. Every checklist item is listed, so an unchecked
+ * one shows as unknown rather than being left out or shown as fine.
+ */
 export interface FeedEntry {
   id: string;
   placeId: string;
@@ -111,9 +115,12 @@ export interface FeedEntry {
   authorAvatar: AvatarId | null;
   observedOn: IsoDate;
   answers: FeedItemAnswer[];
+  /** Last seen (visit or latest confirmation) over 12 months ago. */
+  stale: boolean;
   note: { text: string; truncated: boolean } | null;
   photo: { id: string; size: number | null; alt: string | null } | null;
   latestConfirmedOn: IsoDate | null;
+  confirmationCount: number;
 }
 
 export function toFeedEntry(observation: FeedObservation, now: Date): FeedEntry {
@@ -130,15 +137,13 @@ export function toFeedEntry(observation: FeedObservation, now: Date): FeedEntry 
     authorName: observation.authorName,
     authorAvatar: observation.authorId ? avatarFor(observation.authorAvatar, observation.authorId) : null,
     observedOn: observation.observedOn,
-    answers: checkedFeatures(observation.answers).map((feature) => ({
-      feature,
-      answer: observation.answers[feature] as FeedItemAnswer["answer"],
-      stale: isObservationStale(feature, facts, now),
-    })),
+    answers: accessibilityFeatures.map((feature) => ({ feature, answer: observation.answers[feature] })),
+    stale: isObservationStale(facts, now),
     note: observation.note ? truncateNote(observation.note) : null,
     photo: observation.photoId
       ? { id: observation.photoId, size: observation.photoSize, alt: observation.photoAlt }
       : null,
     latestConfirmedOn: observation.latestConfirmedOn,
+    confirmationCount: observation.confirmationCount,
   };
 }

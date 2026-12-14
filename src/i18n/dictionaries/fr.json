@@ -7,37 +7,36 @@
     "skipToContent": "Aller au contenu",
     "feed": "Fil",
     "map": "Carte",
-    "search": "Rechercher",
-    "language": "Langue",
+    "search": "Chercher",
     "switchTo": "English",
     "main": "Navigation principale",
     "signIn": "Se connecter",
     "signOut": "Se déconnecter",
     "account": "Compte",
-    "signedInAs": "Connecté : {name}"
+    "add": "Ajouter",
+    "profile": "Profil",
+    "back": "Retour",
+    "share": "Partager",
+    "shareCopied": "Lien copié.",
+    "close": "Fermer",
+    "area": "Grand Tunis"
   },
   "home": {
     "heading": "Accessibilité en fauteuil roulant dans le Grand Tunis",
-    "intro": "Des observations datées et vécues sur les entrées, rampes, toilettes et ascenseurs. Pas de note globale : chaque détail est affiché avec sa date, y compris ce qui est inconnu."
+    "intro": "Des observations datées et vécues sur l'entrée, les portes, la circulation à l'intérieur, les toilettes et le parking. Pas de note globale : chaque détail est affiché avec sa date, y compris ce qui est inconnu."
   },
   "feed": {
     "loading": "Chargement des observations…",
     "empty": "Aucune observation pour le moment. Cherchez un lieu ou ouvrez la carte pour ajouter la première.",
-    "newestFirst": "Les plus récentes en premier.",
-    "visitedBy": "Visite du {date}, par {name}",
     "formerContributor": "un ancien contributeur",
-    "stale": "peut-être dépassé",
     "readMore": "Lire la note en entier",
     "showPhoto": "Afficher la photo ({size} Ko)",
     "photoAltFallback": "Photo prise sur place par {name}, le {date}",
-    "confirmedOn": "Confirmé sur place par quelqu'un d'autre, dernièrement le {date}",
     "showMore": "Afficher plus d'observations",
     "limitReached": "Pour des observations plus anciennes, cherchez un lieu ou utilisez la carte.",
     "nearMe": {
-      "heading": "Près de moi",
       "radiusLabel": "Distance",
       "radiusOption": "{km} km",
-      "submit": "Afficher les observations près de moi",
       "privacy": "Votre position sert uniquement à cette recherche. Elle n'est jamais enregistrée.",
       "locating": "Recherche de votre position…",
       "loading": "Chargement des observations proches…",
@@ -51,9 +50,21 @@
       "unavailable": "Votre position n'a pas pu être trouvée. Voici toutes les observations.",
       "failed": "La recherche n'a pas abouti. Voici toutes les observations.",
       "mapLink": "Parcourir la carte",
-      "showAll": "Afficher toutes les observations",
-      "showMore": "Afficher plus d'observations proches"
-    }
+      "showMore": "Afficher plus d'observations proches",
+      "chip": "Près de moi"
+    },
+    "recent": "Récent",
+    "filterLabel": "Quelles observations afficher",
+    "visitedOn": "Visite du {date}",
+    "staleLabel": "Plus de 12 mois : peut-être dépassé",
+    "confirmAction": "J'y étais aussi",
+    "confirmedBy": {
+      "one": "{count} personne confirme, dernièrement le {date}",
+      "other": "{count} personnes confirment, dernièrement le {date}"
+    },
+    "notConfirmed": "Personne n'a encore confirmé",
+    "searchPlaceholder": "Chercher un lieu à Tunis",
+    "searchLabel": "Chercher un lieu"
   },
   "categories": {
     "health": "Santé",
@@ -70,7 +81,7 @@
     "leisure": "Loisirs"
   },
   "search": {
-    "title": "Rechercher un lieu",
+    "title": "Chercher un lieu",
     "label": "Nom du lieu",
     "placeholder": "ex. pharmacie, hôpital Charles Nicolle",
     "submit": "Rechercher",
@@ -80,32 +91,24 @@
     "external": "Trouvé sur OpenStreetMap, pas encore dans le guide",
     "externalHint": "Ces lieux n'ont encore aucune observation.",
     "viewOnOsm": "Voir sur OpenStreetMap",
-    "loading": "Recherche…",
     "missing": "Vous ne trouvez pas le lieu ?",
     "addPlace": "Ajoutez-le"
   },
   "place": {
-    "accessibility": "Accessibilité",
     "noObservations": "Aucune observation pour le moment. Inconnu ne veut pas dire accessible.",
     "showOnMap": "Voir sur la carte",
     "source": "Données du lieu : © les contributeurs d'OpenStreetMap (ODbL)",
     "notFound": "Ce lieu est introuvable.",
     "addObservation": "Ajouter une observation",
-    "summaryHeading": "Ce que les contributeurs ont constaté",
-    "summaryIntro": "Chaque point est daté. Il n'y a pas de note globale.",
-    "unknown": "Non vérifié pour l'instant. Inconnu ne veut pas dire accessible.",
-    "conflicting": "Les observations récentes ne concordent pas.",
-    "stale": "peut-être dépassé",
-    "seenOn": "vu le {date}",
+    "unknown": "Personne n'a encore vérifié. Inconnu ne veut pas dire accessible.",
+    "conflicting": "Avis partagés : les observations récentes ne disent pas la même chose.",
     "observationsHeading": "Observations",
     "observationCount": {
       "one": "{count} observation, la plus récente le {date}",
       "other": "{count} observations, la plus récente le {date}"
     },
     "visitedOn": "Visite du {date}",
-    "postedBy": "par {name}",
     "formerContributor": "un ancien contributeur",
-    "notCheckedList": "Non vérifié : {features}",
     "confirmedBy": {
       "one": "Confirmé par {count} personne, dernièrement le {date}",
       "other": "Confirmé par {count} personnes, dernièrement le {date}"
@@ -117,7 +120,29 @@
     "photoAltFallback": "Photo de {name} sur place, {date}",
     "loading": "Chargement des observations…",
     "showPhoto": "Afficher la photo ({size} Ko)",
-    "suggested": "Lieu ajouté par un contributeur, pas encore vérifié"
+    "suggested": "Lieu ajouté par un contributeur, pas encore vérifié",
+    "summaryTitle": {
+      "one": "Ce que dit {count} observation",
+      "other": "Ce que disent {count} observations"
+    },
+    "latest": "La plus récente : {date}, par {name}",
+    "detailsHeading": "Point par point",
+    "addThisItem": "Déjà sur place ? Ajoutez ce point.",
+    "latestAnswer": "{answer}, vu sur place le {date}",
+    "says": {
+      "yes": {
+        "one": "{count} dit oui",
+        "other": "{count} disent oui"
+      },
+      "partly": {
+        "one": "{count} dit en partie",
+        "other": "{count} disent en partie"
+      },
+      "no": {
+        "one": "{count} dit non",
+        "other": "{count} disent non"
+      }
+    }
   },
   "map": {
     "title": "Carte",
@@ -125,7 +150,6 @@
     "listHeading": "Lieux visibles sur la carte",
     "listEmpty": "Aucun lieu dans cette zone.",
     "listTruncated": "Zoomez pour voir plus de lieux.",
-    "open": "Ouvrir la fiche",
     "loading": "Chargement de la carte…",
     "showMap": "Afficher la carte",
     "hideMap": "Masquer la carte (économise les données)",
@@ -134,50 +158,62 @@
     "selectedHeading": "Lieu choisi :",
     "pointHeading": "Un lieu manque ici ?",
     "pointIntro": "Si un lieu n'est pas sur la carte, vous pouvez l'ajouter à cet endroit.",
-    "openPlace": "Voir la fiche",
+    "openPlace": "Voir le lieu",
     "addObservationFor": "Ajouter une observation : {name}",
     "addPlaceHere": "Ajouter un lieu ici",
     "addPlace": "Un lieu manque ? Ajouter un lieu",
-    "close": "Fermer"
+    "close": "Fermer",
+    "filterLabel": "Quels lieux afficher",
+    "allPlaces": "Tous les lieux",
+    "withObservations": "Avec observations",
+    "locate": "Me localiser sur la carte",
+    "locateFailed": "Votre position n'a pas pu être trouvée.",
+    "placeSummary": {
+      "one": "{category}, {count} observation, la plus récente le {date}",
+      "other": "{category}, {count} observations, la plus récente le {date}"
+    },
+    "placeNoObservations": "{category}, pas encore d'observation",
+    "observationCount": {
+      "one": "{count} observation",
+      "other": "{count} observations"
+    },
+    "noObservationYet": "Pas encore d'observation"
   },
   "features": {
     "stepFreeEntrance": {
       "label": "Entrée sans marche",
-      "hint": "Au moins une entrée sans marche ni seuil de plus de 2 cm."
-    },
-    "ramp": {
-      "label": "Rampe",
-      "hint": "Une rampe pour franchir les marches, fixe ou amovible."
+      "short": "Entrée",
+      "hint": "Au moins une entrée sans marche ni seuil de plus de 2 cm, ou une rampe pour franchir les marches."
     },
     "doorWidth": {
-      "label": "Largeur de porte",
+      "label": "Porte d'au moins 80 cm",
+      "short": "Porte",
       "hint": "Portes d'au moins 80 cm de passage."
     },
+    "interiorCirculation": {
+      "label": "Circulation à l'intérieur",
+      "short": "Intérieur",
+      "hint": "Des passages assez larges, et un ascenseur ou une rampe en état de marche pour atteindre les espaces ouverts au public."
+    },
     "accessibleToilet": {
-      "label": "Toilettes accessibles",
+      "label": "Toilettes adaptées",
+      "short": "WC",
       "hint": "Toilettes avec la place de tourner et une barre d'appui."
     },
-    "lift": {
-      "label": "Ascenseur",
-      "hint": "Un ascenseur en état de marche vers les autres étages."
-    },
     "parking": {
-      "label": "Stationnement",
+      "label": "Place de parking réservée",
+      "short": "Parking",
       "hint": "Une place réservée et proche de l'entrée."
-    },
-    "pathSurface": {
-      "label": "Cheminement",
-      "hint": "Un sol plat et régulier de la rue à l'entrée et à l'intérieur."
     }
   },
   "answers": {
     "yes": "Oui",
     "no": "Non",
     "partly": "En partie",
-    "notChecked": "Non vérifié"
+    "notChecked": "Pas vérifié"
   },
   "confirm": {
-    "summary": "Confirmer (j'y étais aussi)",
+    "summary": "J'y étais aussi",
     "hint": "Confirmez seulement si vous êtes allé sur place et avez constaté la même chose.",
     "dateLabel": "Date de votre visite",
     "submit": "Confirmer",
@@ -192,16 +228,16 @@
     }
   },
   "observe": {
-    "title": "Ajouter une observation",
+    "title": "Nouvelle observation",
     "signInFirst": "Connectez-vous pour ajouter une observation. Seul votre pseudonyme sera public.",
-    "intro": "Notez ce que vous avez vu vous-même lors d'une visite. Laissez « Non vérifié » pour tout ce que vous n'avez pas regardé.",
+    "intro": "Répondez seulement à ce que vous avez vu. « Pas vérifié » est une réponse utile.",
     "dateLabel": "Date de votre visite",
     "dateHint": "Dans les 12 derniers mois.",
-    "checklistHeading": "Liste de contrôle fauteuil roulant",
+    "checklistHeading": "C'était accessible en fauteuil ?",
     "noteLabel": "Note (facultatif)",
     "noteHint": "Par exemple : rampe raide, sonnette à l'entrée, personnel aidant. {max} caractères au maximum.",
     "photoLabel": "Photo (facultatif)",
-    "photoHint": "Évitez les visages et les plaques d'immatriculation. La position et les données de l'appareil sont supprimées.",
+    "photoHint": "La position GPS de la photo est effacée avant l'envoi. Évitez les visages et les plaques d'immatriculation.",
     "photoAltLabel": "Description de la photo (facultatif)",
     "photoAltHint": "Ce que montre la photo, pour les personnes qui ne la voient pas.",
     "photoPreparing": "Préparation de la photo…",
@@ -222,7 +258,13 @@
       "photoAltTooLong": "La description de la photo est trop longue.",
       "photoInvalid": "La photo doit être une image JPEG de moins de 600 Ko. Choisissez-la à nouveau.",
       "tooMany": "Vous avez publié beaucoup d'observations aujourd'hui. Réessayez demain."
-    }
+    },
+    "placeLabel": "Lieu",
+    "changePlace": "Changer",
+    "changePlaceLabel": "Changer de lieu",
+    "photoAdd": "Ajouter une photo",
+    "photoChange": "Changer de photo",
+    "notePlaceholder": "Ex. : la rampe se trouve à gauche de l'entrée principale."
   },
   "signIn": {
     "title": "Se connecter",
@@ -372,5 +414,26 @@
       "outsideArea": "Pour l'instant, le guide couvre seulement le Grand Tunis.",
       "tooMany": "Vous avez ajouté beaucoup de lieux aujourd'hui. Réessayez demain."
     }
+  },
+  "access": {
+    "unknown": "Inconnu",
+    "mixed": "Avis partagés",
+    "observationLabel": "Réponses de cette observation",
+    "summaryLabel": "Ce que disent les observations, point par point",
+    "item": "{feature} : {state}"
+  },
+  "choosePlace": {
+    "title": "Ajouter une observation",
+    "intro": "Quel lieu avez-vous visité ? Cherchez-le par son nom, puis répondez à la liste.",
+    "searchLabel": "Nom du lieu visité",
+    "mapLink": "Choisir le lieu sur la carte"
+  },
+  "profile": {
+    "title": "Profil",
+    "signedOutIntro": "Connectez-vous pour ajouter des observations et confirmer celles des autres. Seul votre pseudonyme est public.",
+    "edit": "Modifier le pseudonyme et l'avatar",
+    "choosePseudonym": "Choisir un pseudonyme",
+    "languageHeading": "Langue",
+    "aboutHeading": "À propos"
   }
 }

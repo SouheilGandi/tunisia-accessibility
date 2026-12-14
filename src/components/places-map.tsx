@@ -1,20 +1,35 @@
 "use client";
 
+import { Navigation, X } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import type { GeoJSONSource, Map as MapLibreMap } from "maplibre-gl";
+import type {
+  ExpressionSpecification,
+  GeoJSONSource,
+  Map as MapLibreMap,
+  Marker,
+  SymbolLayerSpecification,
+} from "maplibre-gl";
+import type { Locale } from "@/i18n/config";
+import { format, formatDate, plural } from "@/i18n/format";
 import { greaterTunisCenter } from "@/modules/places/area";
+import type { AccessibilityFeature } from "@/modules/observations/features";
+import { AccessStrip, type AccessLabels, type AccessState } from "./access-strip";
 import { loadMapLibre, mapStyleUrl } from "./maplibre";
 import { prefersLightData, supportsWebGL } from "./network";
+import { SearchField } from "./search-field";
 
 interface Feature {
   id: string;
   geometry: { coordinates: [number, number] };
-  properties: { id: string; name: string; category: string };
+  properties: { id: string; name: string; category: string; observations: number };
 }
 
-interface Strings {
+type Forms = { one: string; other: string };
+
+export interface MapStrings {
+  title: string;
   label: string;
   listHeading: string;
   listEmpty: string;
@@ -34,16 +49,44 @@ interface Strings {
   addPlaceHere: string;
   addPlace: string;
   close: string;
+  filterLabel: string;
+  allPlaces: string;
+  withObservations: string;
+  locate: string;
+  locateFailed: string;
+  placeSummary: Forms;
+  placeNoObservations: string;
+  observationCount: Forms;
+  noObservationYet: string;
+  searchLabel: string;
+  searchPlaceholder: string;
   categories: Record<string, string>;
+  access: AccessLabels;
+}
+
+interface PlaceSummary {
+  observationCount: number;
+  latestObservedOn: string | null;
+  states: { feature: AccessibilityFeature; state: AccessState }[];
 }
 
 type Selection =
-  | { kind: "place"; id: string; name: string; category: string }
+  | { kind: "place"; id: string; name: string; category: string; summary: PlaceSummary | null }
   | { kind: "point"; lng: number; lat: number };
 
 type MapMode = "pending" | "shown" | "hidden" | "unsupported";
 
 const storageKey = "map-visible";
+const noneSelected: ExpressionSpecification = ["==", ["get", "id"], ""];
+const observed: ExpressionSpecification = [">", ["get", "observations"], 0];
+/** Observation counts drawn on the pins, in the style's Noto Sans. */
+const countLayout: SymbolLayerSpecification["layout"] = {
+  "text-field": ["to-string", ["get", "observations"]],
+  "text-font": ["Noto Sans Bold"],
+  "text-size": 13,
+  "text-allow-overlap": true,
+  "text-ignore-placement": true,
+};
 
 function coordinate(value: string | null, min: number, max: number): number | null {
   if (value === null) return null;
@@ -75,13 +118,32 @@ function savePreference(visible: boolean) {
   }
 }
 
-export function PlacesMap({ lang, strings }: { lang: string; strings: Strings }) {
+/** The design's colours, read from CSS so pins follow light and dark mode. */
+function pinColors() {
+  const css = getComputedStyle(document.documentElement);
+  const read = (name: string) => css.getPropertyValue(name).trim();
+  return {
+    paper: read("--paper"),
+    ink: read("--ink"),
+    mint: read("--mint"),
+    onStatus: read("--on-status"),
+    lineStrong: read("--line-strong"),
+  };
+}
+
+export function PlacesMap({ lang, strings }: { lang: Locale; strings: MapStrings }) {
   const container = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<MapLibreMap | null>(null);
+  const positionMarker = useRef<Marker | null>(null);
   const searchParams = useSearchParams();
   const [features, setFeatures] = useState<Feature[] | null>(null);
   const [truncated, setTruncated] = useState(false);
   const [mode, setMode] = useState<MapMode>("pending");
   const [selection, setSelection] = useState<Selection | null>(null);
+  const [onlyObserved, setOnlyObserved] = useState(false);
+  // Read when the map finishes loading, which may come after a tap on a chip.
+  const onlyObservedRef = useRef(onlyObserved);
+  const [locateFailed, setLocateFailed] = useState(false);
 
   const lat = coordinate(searchParams.get("lat"), -90, 90);
   const lng = coordinate(searchParams.get("lng"), -180, 180);
@@ -113,6 +175,32 @@ export function PlacesMap({ lang, strings }: { lang: string; strings: Strings })
     return () => controller.abort();
   }, [mode, focus?.lat, focus?.lng]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // The sheet's access strip comes from the place's own summary.
+  const selectedId = selection?.kind === "place" ? selection.id : null;
+  useEffect(() => {
+    if (!selectedId) return;
+    const controller = new AbortController();
+    fetch(`/api/places/${selectedId}/summary`, { signal: controller.signal })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((summary: PlaceSummary | null) => {
+        if (!summary) return;
+        setSelection((current) =>
+          current?.kind === "place" && current.id === selectedId ? { ...current, summary } : current,
+        );
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [selectedId]);
+
+  // "With observations" hides the empty pins; the list below follows.
+  useEffect(() => {
+    onlyObservedRef.current = onlyObserved;
+    const map = mapRef.current;
+    if (map?.getLayer("places-none")) {
+      map.setLayoutProperty("places-none", "visibility", onlyObserved ? "none" : "visible");
+    }
+  }, [onlyObserved]);
+
   useEffect(() => {
     if (mode !== "shown" || !container.current) return;
     let map: MapLibreMap | undefined;
@@ -124,14 +212,14 @@ export function PlacesMap({ lang, strings }: { lang: string; strings: Strings })
       if (cancelled || !container.current) return;
       map = new maplibre.Map({
         container: container.current,
-        style: mapStyleUrl,
+        style: mapStyleUrl(),
         center: focus ?? greaterTunisCenter,
         zoom: focus ? 16 : 12,
+        // A small (i) button, so the credits never cover the locate button.
+        attributionControl: { compact: true },
       });
-      map.addControl(new maplibre.NavigationControl(), "top-right");
-      // Shows the position on the map only; it is never sent to the server.
-      map.addControl(new maplibre.GeolocateControl({ trackUserLocation: false }), "top-right");
-      if (focus) new maplibre.Marker().setLngLat(focus).addTo(map);
+      mapRef.current = map;
+      if (focus) new maplibre.Marker({ color: pinColors().ink }).setLngLat(focus).addTo(map);
 
       // The list must work even if the tile service is down (ADR 0013), so
       // fetching does not wait for the style.
@@ -157,6 +245,7 @@ export function PlacesMap({ lang, strings }: { lang: string; strings: Strings })
 
       map.on("load", () => {
         if (!map) return;
+        const color = pinColors();
         map.addSource("places", {
           type: "geojson",
           data: (latest as Parameters<GeoJSONSource["setData"]>[0] | undefined) ?? {
@@ -164,54 +253,92 @@ export function PlacesMap({ lang, strings }: { lang: string; strings: Strings })
             features: [],
           },
         });
+        // Places nobody has described yet: small, pale pins.
         map.addLayer({
-          id: "places",
+          id: "places-none",
           type: "circle",
           source: "places",
+          filter: ["==", ["get", "observations"], 0],
+          layout: { visibility: onlyObservedRef.current ? "none" : "visible" },
           paint: {
-            // Big enough to tap with a thumb.
-            "circle-radius": 9,
-            "circle-color": "#0b5394",
-            "circle-stroke-width": 2,
-            "circle-stroke-color": "#ffffff",
+            // Hundreds of places across the city: dots when zoomed out.
+            "circle-radius": ["interpolate", ["linear"], ["zoom"], 11, 3, 14, 6, 16, 11],
+            "circle-color": color.paper,
+            "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 11, 1, 14, 2],
+            "circle-stroke-color": color.lineStrong,
           },
+        });
+        // Described places: ink pins with how many observations they have.
+        map.addLayer({
+          id: "places-observed",
+          type: "circle",
+          source: "places",
+          filter: observed,
+          paint: {
+            "circle-radius": 16,
+            "circle-color": color.ink,
+            "circle-stroke-width": 2,
+            "circle-stroke-color": color.paper,
+          },
+        });
+        map.addLayer({
+          id: "places-count",
+          type: "symbol",
+          source: "places",
+          filter: observed,
+          layout: countLayout,
+          paint: { "text-color": color.paper },
         });
         map.addLayer({
           id: "places-selected",
           type: "circle",
           source: "places",
-          filter: ["==", ["get", "id"], ""],
+          filter: noneSelected,
           paint: {
-            "circle-radius": 13,
-            "circle-color": "#b3261e",
+            "circle-radius": 20,
+            "circle-color": color.mint,
             "circle-stroke-width": 3,
-            "circle-stroke-color": "#ffffff",
+            "circle-stroke-color": color.paper,
           },
         });
-        map.on("mouseenter", "places", () => map && (map.getCanvas().style.cursor = "pointer"));
-        map.on("mouseleave", "places", () => map && (map.getCanvas().style.cursor = ""));
+        map.addLayer({
+          id: "places-selected-count",
+          type: "symbol",
+          source: "places",
+          filter: ["all", noneSelected, observed],
+          layout: countLayout,
+          paint: { "text-color": color.onStatus },
+        });
+        for (const layer of ["places-none", "places-observed"]) {
+          map.on("mouseenter", layer, () => map && (map.getCanvas().style.cursor = "pointer"));
+          map.on("mouseleave", layer, () => map && (map.getCanvas().style.cursor = ""));
+        }
       });
 
       // A tap on a place selects it; a tap elsewhere offers to add a place.
       map.on("click", (event) => {
         if (!map) return;
-        const hits = map.getLayer("places")
+        const layers = ["places-selected", "places-observed", "places-none"].filter((id) => map?.getLayer(id));
+        const hits = layers.length
           ? map.queryRenderedFeatures(
               [
                 [event.point.x - 8, event.point.y - 8],
                 [event.point.x + 8, event.point.y + 8],
               ],
-              { layers: ["places"] },
+              { layers },
             )
           : [];
         const hit = hits[0]?.properties as Feature["properties"] | undefined;
-        if (hit) {
-          map.setFilter("places-selected", ["==", ["get", "id"], hit.id]);
-          setSelection({ kind: "place", id: hit.id, name: hit.name, category: hit.category });
-        } else {
-          if (map.getLayer("places-selected")) map.setFilter("places-selected", ["==", ["get", "id"], ""]);
-          setSelection({ kind: "point", lng: event.lngLat.lng, lat: event.lngLat.lat });
+        const selected: ExpressionSpecification = hit ? ["==", ["get", "id"], hit.id] : noneSelected;
+        if (map.getLayer("places-selected")) {
+          map.setFilter("places-selected", selected);
+          map.setFilter("places-selected-count", ["all", selected, observed]);
         }
+        setSelection(
+          hit
+            ? { kind: "place", id: hit.id, name: hit.name, category: hit.category, summary: null }
+            : { kind: "point", lng: event.lngLat.lng, lat: event.lngLat.lat },
+        );
       });
       map.on("moveend", () => void load());
       void load();
@@ -220,11 +347,30 @@ export function PlacesMap({ lang, strings }: { lang: string; strings: Strings })
     return () => {
       cancelled = true;
       controller?.abort();
+      mapRef.current = null;
       map?.remove();
     };
     // The map is created once per focus point.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, focus?.lat, focus?.lng]);
+
+  /** Moves the map to the reader's position; it is never sent anywhere. */
+  function locate() {
+    setLocateFailed(false);
+    navigator.geolocation.getCurrentPosition(
+      async ({ coords }) => {
+        const map = mapRef.current;
+        if (!map) return;
+        const at: [number, number] = [coords.longitude, coords.latitude];
+        const maplibre = await loadMapLibre();
+        positionMarker.current?.remove();
+        positionMarker.current = new maplibre.Marker({ color: pinColors().mint }).setLngLat(at).addTo(map);
+        map.easeTo({ center: at, zoom: 15 });
+      },
+      () => setLocateFailed(true),
+      { enableHighAccuracy: true, timeout: 15_000, maximumAge: 60_000 },
+    );
+  }
 
   function toggleMap(visible: boolean) {
     savePreference(visible);
@@ -232,101 +378,116 @@ export function PlacesMap({ lang, strings }: { lang: string; strings: Strings })
     setMode(visible ? "shown" : "hidden");
   }
 
+  const shown = features?.filter((f) => !onlyObserved || f.properties.observations > 0) ?? null;
+
+  const filters = (
+    <div role="group" aria-label={strings.filterLabel} className="flex flex-wrap gap-2">
+      <button type="button" onClick={() => setOnlyObserved(false)} aria-pressed={!onlyObserved} className="chip">
+        {strings.allPlaces}
+      </button>
+      <button type="button" onClick={() => setOnlyObserved(true)} aria-pressed={onlyObserved} className="chip">
+        {strings.withObservations}
+      </button>
+    </div>
+  );
+
+  const search = (
+    <SearchField
+      action={`/${lang}/search`}
+      id="map-search"
+      label={strings.searchLabel}
+      placeholder={strings.searchPlaceholder}
+      outlined
+    />
+  );
+
   return (
     <>
-      {mode === "unsupported" && <p className="mb-3">{strings.noMap}</p>}
-      {mode === "hidden" && (
-        <div className="mb-3">
-          <p className="text-sm opacity-80">{strings.lightDataNote}</p>
-          <button type="button" onClick={() => toggleMap(true)} className="tap-target font-medium underline">
-            {strings.showMap}
-          </button>
-        </div>
-      )}
-      {mode === "shown" && (
-        <>
+      <h1 className={mode === "shown" || mode === "pending" ? "sr-only" : "px-5 pt-4 text-display font-bold"}>
+        {strings.title}
+      </h1>
+
+      {mode === "shown" ? (
+        <div className="relative">
           <div
             ref={container}
             role="region"
             aria-label={strings.label}
-            className="h-[60vh] min-h-72 w-full rounded border border-black/10 dark:border-white/15"
+            className="h-[calc(100dvh-var(--spacing-bar))] min-h-96 w-full"
           />
-          <button type="button" onClick={() => toggleMap(false)} className="tap-target underline">
-            {strings.hideMap}
-          </button>
-        </>
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-10 space-y-2.5 px-5 pt-3 [&>*]:pointer-events-auto">
+            {search}
+            {filters}
+          </div>
+          {/* Only rendered in the browser (the map is never server-rendered). */}
+          {!selection && "geolocation" in navigator && (
+            <button
+              type="button"
+              onClick={locate}
+              aria-label={strings.locate}
+              className="absolute end-5 bottom-12 z-10 flex size-13 items-center justify-center rounded-full border-[1.5px] border-ink bg-paper text-ink"
+            >
+              <Navigation size={22} strokeWidth={2} aria-hidden="true" />
+            </button>
+          )}
+          <p role="status" className="sr-only">
+            {locateFailed ? strings.locateFailed : ""}
+          </p>
+          {/* Announced when a place or point is chosen on the map. */}
+          <div aria-live="polite" className="absolute inset-x-0 bottom-0 z-10">
+            {selection && <Sheet lang={lang} strings={strings} selection={selection} onClose={() => setSelection(null)} />}
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-4 px-5 pt-4">
+          {mode === "unsupported" && <p>{strings.noMap}</p>}
+          {mode === "hidden" && (
+            <div>
+              <p className="hint">{strings.lightDataNote}</p>
+              <button type="button" onClick={() => toggleMap(true)} className="btn btn-secondary mt-2">
+                {strings.showMap}
+              </button>
+            </div>
+          )}
+          {mode !== "pending" && search}
+          {mode !== "pending" && filters}
+        </div>
       )}
 
-      {/* Announced when a place or point is chosen on the map. */}
-      <div aria-live="polite">
-        {selection && (
-          <section
-            aria-labelledby="map-selection-heading"
-            className="mt-3 rounded border-2 border-[#0b5394] p-4 dark:border-[#8ab4f8]"
-          >
-            {selection.kind === "place" ? (
-              <>
-                <h2 id="map-selection-heading" className="text-lg font-semibold">
-                  <span className="sr-only">{strings.selectedHeading} </span>
-                  {selection.name}
-                </h2>
-                <p className="text-sm opacity-80">{strings.categories[selection.category]}</p>
-                <div className="mt-2 flex flex-wrap gap-3">
-                  <Link
-                    href={`/${lang}/places/${selection.id}/observe`}
-                    className="inline-flex min-h-11 items-center rounded bg-[#0b5394] px-4 font-medium text-white"
-                  >
-                    {strings.addObservation}
-                  </Link>
-                  <Link href={`/${lang}/places/${selection.id}`} className="tap-target underline">
-                    {strings.openPlace}
-                  </Link>
-                </div>
-              </>
-            ) : (
-              <>
-                <h2 id="map-selection-heading" className="text-lg font-semibold">
-                  {strings.pointHeading}
-                </h2>
-                <p className="mt-1">{strings.pointIntro}</p>
-                <Link
-                  href={`/${lang}/places/new?lat=${selection.lat.toFixed(6)}&lng=${selection.lng.toFixed(6)}`}
-                  className="mt-2 inline-flex min-h-11 items-center rounded bg-[#0b5394] px-4 font-medium text-white"
-                >
-                  {strings.addPlaceHere}
-                </Link>
-              </>
-            )}
-            <button type="button" onClick={() => setSelection(null)} className="tap-target ms-3 underline">
-              {strings.close}
+      <section aria-labelledby="map-list-heading" className="px-5 pt-6">
+        <div className="flex flex-wrap items-center justify-between gap-x-4">
+          <h2 id="map-list-heading" className="text-title-m font-semibold">
+            {strings.listHeading}
+          </h2>
+          {mode === "shown" && (
+            <button type="button" onClick={() => toggleMap(false)} className="tap-target link">
+              {strings.hideMap}
             </button>
-          </section>
-        )}
-      </div>
-
-      <section aria-labelledby="map-list-heading" className="mt-6">
-        <h2 id="map-list-heading" className="text-xl font-semibold">
-          {strings.listHeading}
-        </h2>
-        <div aria-live="polite">
-          {features === null && <p className="mt-2">{strings.loading}</p>}
-          {features?.length === 0 && <p className="mt-2">{strings.listEmpty}</p>}
-          {truncated && <p className="mt-2">{strings.listTruncated}</p>}
+          )}
         </div>
-        {features && features.length > 0 && (
-          <ul className="divide-y divide-black/10 dark:divide-white/15">
-            {features.map((f) => (
-              <li key={f.properties.id} className="py-3">
-                <Link href={`/${lang}/places/${f.properties.id}`} className="block min-h-11 hover:underline">
-                  <span className="block text-lg font-medium">{f.properties.name}</span>
-                  <span className="block text-sm opacity-80">
+        <div aria-live="polite">
+          {shown === null && <p className="mt-2">{strings.loading}</p>}
+          {shown?.length === 0 && <p className="mt-2">{strings.listEmpty}</p>}
+          {truncated && <p className="hint mt-2">{strings.listTruncated}</p>}
+        </div>
+        {shown && shown.length > 0 && (
+          <ul className="mt-2">
+            {shown.map((f) => (
+              <li key={f.properties.id} className="border-b border-line py-3">
+                <Link href={`/${lang}/places/${f.properties.id}`} className="block min-h-11">
+                  <span className="block text-title-s font-semibold">{f.properties.name}</span>
+                  <span className="block text-body-m text-muted">
                     {strings.categories[f.properties.category]}
+                    {" · "}
+                    {f.properties.observations > 0
+                      ? plural(lang, strings.observationCount, f.properties.observations)
+                      : strings.noObservationYet}
                   </span>
                 </Link>
                 <Link
                   href={`/${lang}/places/${f.properties.id}/observe`}
-                  aria-label={strings.addObservationFor.replace("{name}", f.properties.name)}
-                  className="tap-target text-sm underline"
+                  aria-label={format(strings.addObservationFor, { name: f.properties.name })}
+                  className="tap-target link text-body-m"
                 >
                   {strings.addObservation}
                 </Link>
@@ -334,12 +495,90 @@ export function PlacesMap({ lang, strings }: { lang: string; strings: Strings })
             ))}
           </ul>
         )}
-        <p className="mt-4">
-          <Link href={`/${lang}/places/new`} className="tap-target font-medium underline">
+        <p className="py-4">
+          <Link href={`/${lang}/places/new`} className="tap-target link">
             {strings.addPlace}
           </Link>
         </p>
       </section>
     </>
+  );
+}
+
+/** The bottom sheet for a chosen place or spot, with 24 px top corners. */
+function Sheet({
+  lang,
+  strings,
+  selection,
+  onClose,
+}: {
+  lang: Locale;
+  strings: MapStrings;
+  selection: Selection;
+  onClose: () => void;
+}) {
+  return (
+    <section
+      aria-labelledby="map-selection-heading"
+      className="relative rounded-t-3xl bg-paper px-5 pt-7 pb-5 shadow-[0_-1px_0_var(--line)]"
+    >
+      <span aria-hidden="true" className="absolute top-2.5 left-1/2 h-1.25 w-10 -translate-x-1/2 rounded-full bg-line-strong" />
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label={strings.close}
+        className="absolute end-2 top-2 flex size-12 items-center justify-center rounded-full"
+      >
+        <X size={22} strokeWidth={2} aria-hidden="true" />
+      </button>
+      {selection.kind === "place" ? (
+        <div className="space-y-3.5">
+          <div className="pe-10">
+            <h2 id="map-selection-heading" className="text-title-m font-semibold">
+              <span className="sr-only">{strings.selectedHeading} </span>
+              {selection.name}
+            </h2>
+            <p className="text-body-m text-muted">
+              {selection.summary === null
+                ? strings.categories[selection.category]
+                : selection.summary.latestObservedOn
+                  ? plural(lang, strings.placeSummary, selection.summary.observationCount, {
+                      category: strings.categories[selection.category],
+                      date: formatDate(lang, selection.summary.latestObservedOn),
+                    })
+                  : format(strings.placeNoObservations, { category: strings.categories[selection.category] })}
+            </p>
+          </div>
+          {selection.summary && (
+            <AccessStrip
+              items={selection.summary.states}
+              labels={strings.access}
+              label={strings.access.access.summaryLabel}
+            />
+          )}
+          <Link href={`/${lang}/places/${selection.id}`} className="btn btn-primary w-full">
+            {strings.openPlace}
+          </Link>
+          <p className="text-center">
+            <Link href={`/${lang}/places/${selection.id}/observe`} className="tap-target link">
+              {strings.addObservation}
+            </Link>
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          <h2 id="map-selection-heading" className="pe-10 text-title-m font-semibold">
+            {strings.pointHeading}
+          </h2>
+          <p className="text-body-m">{strings.pointIntro}</p>
+          <Link
+            href={`/${lang}/places/new?lat=${selection.lat.toFixed(6)}&lng=${selection.lng.toFixed(6)}`}
+            className="btn btn-primary w-full"
+          >
+            {strings.addPlaceHere}
+          </Link>
+        </div>
+      )}
+    </section>
   );
 }

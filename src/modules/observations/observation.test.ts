@@ -4,7 +4,7 @@ import { validateObservation, type ObservationDraft } from "./observation";
 
 const today = "2026-12-14";
 const draft = (overrides: Partial<ObservationDraft> = {}): ObservationDraft => ({
-  answers: { ramp: "yes" },
+  answers: { doorWidth: "yes" },
   observedOn: "2026-12-10",
   note: "",
   firstHand: true,
@@ -17,17 +17,15 @@ describe("validateObservation", () => {
     const result = validateObservation(draft(), today);
     expect(result.ok && result.value.answers).toEqual({
       stepFreeEntrance: "notChecked",
-      ramp: "yes",
-      doorWidth: "notChecked",
+      doorWidth: "yes",
+      interiorCirculation: "notChecked",
       accessibleToilet: "notChecked",
-      lift: "notChecked",
       parking: "notChecked",
-      pathSurface: "notChecked",
     });
   });
 
   it("requires at least one checked feature", () => {
-    const result = validateObservation(draft({ answers: { lift: "notChecked" } }), today);
+    const result = validateObservation(draft({ answers: { parking: "notChecked" } }), today);
     expect(result).toEqual({ ok: false, errors: ["nothingChecked"] });
   });
 
@@ -37,7 +35,7 @@ describe("validateObservation", () => {
   });
 
   it("rejects unknown answers", () => {
-    const result = validateObservation(draft({ answers: { ramp: "maybe" } }), today);
+    const result = validateObservation(draft({ answers: { doorWidth: "maybe" } }), today);
     expect(result).toEqual({ ok: false, errors: ["invalidAnswer"] });
   });
 

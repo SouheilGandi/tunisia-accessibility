@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { accessLabels } from "@/components/access-strip";
 import { PlacesMap } from "@/components/places-map";
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
@@ -18,12 +19,12 @@ export default async function MapPage({ params }: PageProps<"/[lang]/map">) {
   const dict = await getDictionary(lang);
 
   return (
-    <main id="main" className="mx-auto w-full max-w-3xl flex-1 px-4 py-6">
-      <h1 className="mb-4 text-2xl font-bold">{dict.map.title}</h1>
-      <Suspense fallback={<p>{dict.map.loading}</p>}>
+    <main id="main" className="mx-auto w-full max-w-xl flex-1">
+      <Suspense fallback={<p className="px-5 pt-4">{dict.map.loading}</p>}>
         <PlacesMap
           lang={lang}
           strings={{
+            title: dict.map.title,
             label: dict.map.label,
             listHeading: dict.map.listHeading,
             listEmpty: dict.map.listEmpty,
@@ -42,7 +43,19 @@ export default async function MapPage({ params }: PageProps<"/[lang]/map">) {
             addPlaceHere: dict.map.addPlaceHere,
             addPlace: dict.map.addPlace,
             close: dict.map.close,
+            filterLabel: dict.map.filterLabel,
+            allPlaces: dict.map.allPlaces,
+            withObservations: dict.map.withObservations,
+            locate: dict.map.locate,
+            locateFailed: dict.map.locateFailed,
+            placeSummary: dict.map.placeSummary,
+            placeNoObservations: dict.map.placeNoObservations,
+            observationCount: dict.map.observationCount,
+            noObservationYet: dict.map.noObservationYet,
+            searchLabel: dict.feed.searchLabel,
+            searchPlaceholder: dict.feed.searchPlaceholder,
             categories: dict.categories,
+            access: accessLabels(dict),
           }}
         />
       </Suspense>

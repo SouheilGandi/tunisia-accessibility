@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: accepted; the account moved from the header to the Profil tab in [0025-visual-design.md](0025-visual-design.md)
 ---
 
 # Accounts with a password, pseudonym sign-in and Google; email codes only once

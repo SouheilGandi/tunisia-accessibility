@@ -2,6 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import type { BBox } from "@/modules/places/area";
 import { db } from "@/server/db/client";
+import { observationTags } from "@/server/observations/queries";
 import * as repo from "./repository";
 
 export type { Place } from "./repository";
@@ -23,6 +24,7 @@ export async function searchPlaces(query: string) {
 export async function placesInBBox(bbox: BBox) {
   "use cache";
   cacheLife("minutes");
-  cacheTag("places");
+  // Pins carry observation counts, so new observations refresh them too.
+  cacheTag("places", observationTags.all);
   return repo.placesInBBox(db(), bbox);
 }

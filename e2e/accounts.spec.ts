@@ -26,12 +26,18 @@ async function signUp(page: Page, account: { pseudonym: string; email: string; p
   await page.getByRole("button", { name: "Confirmer" }).click();
 }
 
-const signedInAs = (page: Page, pseudonym: string) =>
-  page.getByRole("link", { name: `Connecté : ${pseudonym}` });
+/** The Profil tab shows the pseudonym of whoever is signed in. */
+async function expectSignedInAs(page: Page, pseudonym: string) {
+  await page.getByRole("navigation", { name: "Navigation principale" }).getByRole("link", { name: "Profil" }).click();
+  await expect(page.getByRole("main").getByText(pseudonym, { exact: true })).toBeVisible();
+}
 
 async function signOut(page: Page) {
+  await page.goto("/fr/profile");
   await page.getByRole("button", { name: "Se déconnecter" }).click();
-  await expect(page.getByRole("link", { name: "Se connecter" })).toBeVisible();
+  await expect(page).toHaveURL(/\/fr$/);
+  await page.goto("/fr/profile");
+  await expect(page.getByRole("main").getByRole("link", { name: "Se connecter" })).toBeVisible();
 }
 
 async function signIn(page: Page, identifier: string, password: string) {
@@ -48,13 +54,14 @@ test("sign up once with a code, then sign in with pseudonym or email and a passw
   await expectNoA11yViolations(page);
   await signUp(page, account);
   await expect(page).toHaveURL(/\/fr$/);
-  await expect(signedInAs(page, account.pseudonym)).toBeVisible();
-  // The chosen avatar is shown next to the pseudonym.
-  await expect(signedInAs(page, account.pseudonym).locator("img")).toHaveAttribute("src", "/avatars/moon.svg");
+  await expectSignedInAs(page, account.pseudonym);
+  // The chosen avatar is shown with the pseudonym.
+  await expect(page.getByRole("main").locator('img[src="/avatars/moon.svg"]')).toBeVisible();
+  await expectNoA11yViolations(page);
 
   await signOut(page);
   await signIn(page, account.pseudonym.toUpperCase(), account.password);
-  await expect(signedInAs(page, account.pseudonym)).toBeVisible();
+  await expectSignedInAs(page, account.pseudonym);
   // No new code was needed to sign in.
   expect(await emailCount(account.email)).toBe(1);
 
@@ -64,7 +71,7 @@ test("sign up once with a code, then sign in with pseudonym or email and a passw
   await expectNoA11yViolations(page);
   await page.getByLabel("Mot de passe", { exact: true }).fill(account.password);
   await page.getByRole("button", { name: "Se connecter" }).click();
-  await expect(signedInAs(page, account.pseudonym)).toBeVisible();
+  await expectSignedInAs(page, account.pseudonym);
 });
 
 test("signed-in visitors skip the sign-in and sign-up pages", async ({ page, context }) => {
@@ -110,7 +117,7 @@ test("signing up with an address that has an account reveals nothing on screen",
 test("a forgotten password is replaced with a code by email", async ({ page }) => {
   const account = { pseudonym: uniquePseudonym("Ines"), email: uniqueEmail(), password: "premier mot de passe" };
   await signUp(page, account);
-  await expect(signedInAs(page, account.pseudonym)).toBeVisible();
+  await expectSignedInAs(page, account.pseudonym);
   await signOut(page);
 
   await page.goto("/fr/sign-in");
@@ -124,17 +131,17 @@ test("a forgotten password is replaced with a code by email", async ({ page }) =
   await page.getByLabel("Code").fill(codeIn(reset));
   await page.getByLabel("Nouveau mot de passe").fill("second mot de passe");
   await page.getByRole("button", { name: "Enregistrer le mot de passe" }).click();
-  await expect(signedInAs(page, account.pseudonym)).toBeVisible();
+  await expectSignedInAs(page, account.pseudonym);
 
   await signOut(page);
   await signIn(page, account.email, "second mot de passe");
-  await expect(signedInAs(page, account.pseudonym)).toBeVisible();
+  await expectSignedInAs(page, account.pseudonym);
 });
 
 test("five wrong passwords pause sign-in for that account", async ({ page }) => {
   const account = { pseudonym: uniquePseudonym("Sami"), email: uniqueEmail(), password: "le bon mot de passe" };
   await signUp(page, account);
-  await expect(signedInAs(page, account.pseudonym)).toBeVisible();
+  await expectSignedInAs(page, account.pseudonym);
   await signOut(page);
 
   for (let i = 0; i < 5; i++) {

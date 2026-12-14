@@ -14,11 +14,9 @@ import { Avatar } from "./avatar";
 
 type Action<S> = (state: S, form: FormData) => Promise<S>;
 
-const inputClass =
-  "mt-1 min-h-11 w-full max-w-sm rounded border border-black/40 px-3 text-lg dark:border-white/40 dark:bg-transparent";
-const buttonClass =
-  "min-h-11 rounded bg-[#0b5394] px-5 text-lg font-medium text-white disabled:opacity-70";
-const errorClass = "font-medium text-[#b3261e] dark:text-[#f2b8b5]";
+const inputClass = "field mt-2";
+const buttonClass = "btn btn-primary w-full";
+const errorClass = "font-semibold text-danger";
 
 /** Codes are valid this long; matches src/server/email.ts. */
 const codeMinutes = 10;
@@ -57,11 +55,11 @@ function PasswordField({
   const [visible, setVisible] = useState(false);
   return (
     <div>
-      <label htmlFor={id} className="block font-medium">
+      <label htmlFor={id} className="label">
         {label}
       </label>
       {hint && (
-        <p id={`${id}-hint`} className="text-sm opacity-80">
+        <p id={`${id}-hint`} className="hint">
           {hint}
         </p>
       )}
@@ -79,7 +77,7 @@ function PasswordField({
       />
       <FieldError id={`${id}-error`} message={error} />
       <label className="tap-target mt-1 inline-flex items-center gap-2">
-        <input type="checkbox" checked={visible} onChange={(e) => setVisible(e.target.checked)} className="size-5" />
+        <input type="checkbox" checked={visible} onChange={(e) => setVisible(e.target.checked)} className="size-5 accent-[var(--ink)]" />
         {showLabel}
       </label>
     </div>
@@ -107,7 +105,7 @@ export function AvatarPicker({
         {avatarIds.map((avatar) => (
           <label
             key={avatar}
-            className="flex min-h-11 cursor-pointer items-center gap-2 rounded border border-black/20 p-2 has-checked:border-2 has-checked:border-[#0b5394] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 dark:border-white/25 dark:has-checked:border-[#9ec5f8]"
+            className="flex min-h-12 cursor-pointer items-center gap-2 rounded-md border-[1.5px] border-line p-2 has-[:checked]:border-mint has-[:checked]:bg-mint-soft has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink"
           >
             <input
               id={`avatar-${avatar}`}
@@ -116,10 +114,10 @@ export function AvatarPicker({
               value={avatar}
               defaultChecked={avatar === defaultValue}
               required
-              className="size-5 shrink-0"
+              className="size-5 shrink-0 accent-[var(--ink)]"
             />
             <Avatar id={avatar} size={36} />
-            <span className="min-w-0 text-sm break-words">{names[avatar]}</span>
+            <span className="min-w-0 text-body-m break-words">{names[avatar]}</span>
           </label>
         ))}
       </div>
@@ -143,10 +141,10 @@ export function ConfirmEmailForm({
   return (
     <form action={formAction} className="mt-4 space-y-3">
       <div>
-        <label htmlFor="otp" className="block font-medium">
+        <label htmlFor="otp" className="label">
           {dict.codeLabel}
         </label>
-        <p id="otp-hint" className="text-sm opacity-80">
+        <p id="otp-hint" className="hint">
           {format(dict.codeHint, { email, minutes: codeMinutes })}
           {maybeExisting && ` ${dict.existingHint}`}
         </p>
@@ -176,7 +174,7 @@ export function ConfirmEmailForm({
         <button type="submit" name="intent" value="confirm" disabled={pending} className={buttonClass}>
           {dict.submit}
         </button>
-        <button type="submit" name="intent" value="resend" formNoValidate disabled={pending} className="tap-target underline">
+        <button type="submit" name="intent" value="resend" formNoValidate disabled={pending} className="tap-target link">
           {dict.resend}
         </button>
       </div>
@@ -201,7 +199,7 @@ export function SignInForm({
   if (state.confirmEmail) {
     return (
       <section aria-labelledby="confirm-heading" className="mt-4">
-        <h2 id="confirm-heading" className="text-xl font-semibold">
+        <h2 id="confirm-heading" className="text-title-m font-semibold">
           {dict.confirmHeading}
         </h2>
         <ConfirmEmailForm action={confirmAction} email={state.confirmEmail} dict={confirmDict} />
@@ -212,7 +210,7 @@ export function SignInForm({
   return (
     <form action={formAction} className="mt-4 space-y-3">
       <div>
-        <label htmlFor="identifier" className="block font-medium">
+        <label htmlFor="identifier" className="label">
           {dict.identifierLabel}
         </label>
         <input
@@ -245,7 +243,7 @@ export function SignInForm({
         <button type="submit" disabled={pending} className={buttonClass}>
           {dict.submit}
         </button>
-        <Link href={forgotHref} className="tap-target underline">
+        <Link href={forgotHref} className="tap-target link">
           {dict.forgotPassword}
         </Link>
       </div>
@@ -303,7 +301,7 @@ export function SignUpForm({
           ref={summaryRef}
           tabIndex={-1}
           role="alert"
-          className="rounded border-2 border-[#b3261e] p-4 dark:border-[#f2b8b5]"
+          className="rounded border-2 border-danger p-4"
         >
           <p className="font-semibold">{dict.errorSummary}</p>
           <ul className="mt-2 list-disc ps-5">
@@ -312,7 +310,7 @@ export function SignUpForm({
                 {e.field === "form" ? (
                   dict.errors[e.error]
                 ) : (
-                  <a href={`#${fieldIds[e.field]}`} className="underline">
+                  <a href={`#${fieldIds[e.field]}`} className="link link-inline">
                     {dict.errors[e.error]}
                   </a>
                 )}
@@ -322,10 +320,10 @@ export function SignUpForm({
         </div>
       )}
       <div>
-        <label htmlFor="displayName" className="block font-medium">
+        <label htmlFor="displayName" className="label">
           {dict.displayNameLabel}
         </label>
-        <p id="displayName-hint" className="text-sm opacity-80">
+        <p id="displayName-hint" className="hint">
           {dict.displayNameHint}
         </p>
         <input
@@ -345,10 +343,10 @@ export function SignUpForm({
         <FieldError id="displayName-error" message={messageFor("displayName")} />
       </div>
       <div>
-        <label htmlFor="email" className="block font-medium">
+        <label htmlFor="email" className="label">
           {dict.emailLabel}
         </label>
-        <p id="email-hint" className="text-sm opacity-80">
+        <p id="email-hint" className="hint">
           {dict.emailHint}
         </p>
         <input
@@ -404,10 +402,10 @@ export function ResetPasswordForm({
     return (
       <form action={formAction} className="mt-4 space-y-3">
         <div>
-          <label htmlFor="otp" className="block font-medium">
+          <label htmlFor="otp" className="label">
             {dict.codeLabel}
           </label>
-          <p id="otp-hint" className="text-sm opacity-80">
+          <p id="otp-hint" className="hint">
             {format(dict.codeHint, { email: state.email, minutes: codeMinutes })}
           </p>
           <input
@@ -441,7 +439,7 @@ export function ResetPasswordForm({
           <button type="submit" name="intent" value="save" disabled={pending} className={buttonClass}>
             {dict.submit}
           </button>
-          <button type="submit" name="intent" value="restart" formNoValidate className="tap-target underline">
+          <button type="submit" name="intent" value="restart" formNoValidate className="tap-target link">
             {dict.otherEmail}
           </button>
         </div>
@@ -452,7 +450,7 @@ export function ResetPasswordForm({
   return (
     <form action={formAction} className="mt-4 space-y-3">
       <div>
-        <label htmlFor="email" className="block font-medium">
+        <label htmlFor="email" className="label">
           {dict.emailLabel}
         </label>
         <input

@@ -10,8 +10,7 @@ import { LocationPicker } from "./location-picker";
 
 type Action = (state: PlaceSuggestionState, form: FormData) => Promise<PlaceSuggestionState>;
 
-const inputClass =
-  "mt-1 min-h-11 w-full rounded border border-black/40 px-3 text-lg dark:border-white/40 dark:bg-transparent";
+const inputClass = "field mt-2";
 
 export function PlaceSuggestionForm({
   action,
@@ -49,9 +48,9 @@ export function PlaceSuggestionForm({
           ref={summary}
           tabIndex={-1}
           role="alert"
-          className="rounded border-2 border-[#b3261e] p-4 dark:border-[#f2b8b5]"
+          className="rounded border-2 border-danger p-4"
         >
-          <h2 className="text-lg font-semibold">{t.errorsHeading}</h2>
+          <h2 className="text-title-s font-semibold">{t.errorsHeading}</h2>
           <ul className="mt-2 list-disc ps-6">
             {state.errors.map((error) => (
               <li key={error} id={error === locationError ? "location-error" : undefined}>
@@ -63,32 +62,32 @@ export function PlaceSuggestionForm({
       )}
 
       {state.nearby && state.errors.length === 0 && (
-        <div ref={summary} tabIndex={-1} role="alert" className="rounded border-2 border-current p-4">
-          <h2 className="text-lg font-semibold">{t.nearbyHeading}</h2>
+        <div ref={summary} tabIndex={-1} role="alert" className="rounded border-2 border-ink p-4">
+          <h2 className="text-title-s font-semibold">{t.nearbyHeading}</h2>
           <p className="mt-1">{t.nearbyIntro}</p>
-          <ul className="mt-2 divide-y divide-black/10 dark:divide-white/15">
+          <ul className="mt-2 divide-y divide-line">
             {state.nearby.map((place) => (
               <li key={place.id} className="py-2">
-                <span className="block font-medium">{place.name}</span>
-                <span className="block text-sm opacity-80">{dict.categories[place.category]}</span>
-                <Link href={`/${lang}/places/${place.id}/observe`} className="tap-target underline">
+                <span className="label">{place.name}</span>
+                <span className="hint block">{dict.categories[place.category]}</span>
+                <Link href={`/${lang}/places/${place.id}/observe`} className="tap-target link">
                   {t.observeThisOne}
                 </Link>
               </li>
             ))}
           </ul>
           <label className="tap-target mt-2 items-start gap-3">
-            <input type="checkbox" name="notListed" className="mt-1 size-5 shrink-0" />
+            <input type="checkbox" name="notListed" className="mt-1 size-5 shrink-0 accent-[var(--ink)]" />
             <span>{t.notListed}</span>
           </label>
         </div>
       )}
 
       <div>
-        <label htmlFor="name" className="block font-medium">
+        <label htmlFor="name" className="label">
           {t.nameLabel}
         </label>
-        <p id="name-hint" className="text-sm opacity-80">
+        <p id="name-hint" className="hint">
           {t.nameHint}
         </p>
         <input
@@ -105,7 +104,7 @@ export function PlaceSuggestionForm({
       </div>
 
       <div>
-        <label htmlFor="category" className="block font-medium">
+        <label htmlFor="category" className="label">
           {t.categoryLabel}
         </label>
         <select id="category" name="category" required defaultValue="" className={inputClass}>
@@ -121,10 +120,10 @@ export function PlaceSuggestionForm({
       </div>
 
       <div>
-        <label htmlFor="address" className="block font-medium">
+        <label htmlFor="address" className="label">
           {t.addressLabel}
         </label>
-        <p id="address-hint" className="text-sm opacity-80">
+        <p id="address-hint" className="hint">
           {t.addressHint}
         </p>
         <input
@@ -149,7 +148,7 @@ export function PlaceSuggestionForm({
       <button
         type="submit"
         disabled={pending}
-        className="min-h-11 rounded bg-[#0b5394] px-5 text-lg font-medium text-white disabled:opacity-70"
+        className="btn btn-primary w-full"
       >
         {pending ? t.submitting : t.submit}
       </button>

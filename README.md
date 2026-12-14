@@ -19,6 +19,7 @@ The pilot is the first small, real launch: Greater Tunis (Tunis, Ariana, Ben Aro
 |---|---|
 | App | One Next.js app (installable PWA) serving pages and the HTTP API |
 | Domain logic | Framework-free TypeScript modules in `src/modules` |
+| Interface | Tailwind CSS with the Figma design's colours (light and dark), self-hosted fonts, lucide icons (ADR 0025) |
 | Data | PostgreSQL + PostGIS via Drizzle ORM, validated with Zod |
 | Sign-in | Better Auth: Google and email code, users in our own database |
 | Maps and search | MapLibre GL JS + OpenFreeMap; own places first, Nominatim fallback |
@@ -65,7 +66,7 @@ e2e/               Playwright tests and fixtures
 
 ## Repository status
 
-Steps 1 to 4 of the build order: the app skeleton, sign-in, locale routing and CI; places imported from OpenStreetMap, place search (own places first, Nominatim fallback), shareable place pages with link previews, and a map with an accessible list of the same places; then observations: the wheelchair checklist form with an optional photo, pseudonyms, "Confirm (I was there too)", and per-feature summaries on place pages that show unknown, conflicting and stale information. Contributors can also add places missing from OpenStreetMap, and choose a place on the map to describe it. The map stays hidden on data saver or old phones. The home page is a feed of observations, newest first, with a "near me" filter from 1 to 10 km that never stores the reader's position (ADR 0022). The OpenStreetMap import has been run against live data: about 4,500 places in Greater Tunis. Search engines are kept out by `robots.txt` until the pilot opens (`ALLOW_INDEXING`); link preview bots are let in. Next: the moderation queue, FR/EN polish, an offline read cache and an accessibility pass. The earlier ASP.NET scaffold is in the git history before this change.
+Steps 1 to 4 of the build order: the app skeleton, sign-in, locale routing and CI; places imported from OpenStreetMap, place search (own places first, Nominatim fallback), shareable place pages with link previews, and a map with an accessible list of the same places; then observations: the wheelchair checklist form with an optional photo, pseudonyms, "Confirm (I was there too)", and per-feature summaries on place pages that show unknown, conflicting and stale information. Contributors can also add places missing from OpenStreetMap, and choose a place on the map to describe it. The map stays hidden on data saver or old phones. The home page is a feed of observations, newest first, with a "near me" filter from 1 to 10 km that never stores the reader's position (ADR 0022). The interface follows the Figma design: a tab bar (feed, map, add, search, profile), five-item access strips that are never a single score, map pins with observation counts, and light and dark modes (ADRs 0024 and 0025). The OpenStreetMap import has been run against live data: about 4,500 places in Greater Tunis. Search engines are kept out by `robots.txt` until the pilot opens (`ALLOW_INDEXING`); link preview bots are let in. Next: the moderation queue, FR/EN polish, an offline read cache and an accessibility pass. The earlier ASP.NET scaffold is in the git history before this change.
 
 ## License
 

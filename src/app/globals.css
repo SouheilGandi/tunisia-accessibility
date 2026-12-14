@@ -1,22 +1,85 @@
 @import "tailwindcss";
 
+/*
+ * Design foundations from the Figma file "Accessibility guide Tunis – PWA
+ * design" (ADR 0025). Light values are the design's; dark values keep the
+ * same roles and pass the same contrast checks (text at least 4.5:1).
+ * Status colours (mint, saffron, brick) stay the same in both modes, and are
+ * always paired with a glyph and a word, never used alone.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #1a1a1a;
-  --focus: #0b5394;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --paper: #ffffff;
+  --ink: #1d1f22;
+  --ink-soft: #43464e;
+  --muted: #696c74;
+  --mist: #f1f1f2;
+  --line: #e0e0e1;
+  --line-strong: #8d8f9a;
+  --pine: #17733a;
+  --mint: #5ece7b;
+  --mint-soft: #ddf5e4;
+  --saffron: #ecc713;
+  --brick: #d12727;
+  /* Error text and borders: brick in light, a lighter red on dark. */
+  --danger: #d12727;
+  /* Glyphs and text on mint and saffron: dark in both modes. */
+  --on-status: #1d1f22;
+  color-scheme: light dark;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #101214;
-    --foreground: #f2f2f2;
-    --focus: #8ab4f8;
+    --paper: #141618;
+    --ink: #f1f1f2;
+    --ink-soft: #c9cbd0;
+    --muted: #a2a5ad;
+    --mist: #24272b;
+    --line: #34373c;
+    --line-strong: #80838d;
+    --pine: #74d691;
+    --mint-soft: #183823;
+    --danger: #ff8a85;
   }
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: var(--muted);
+  --color-mist: var(--mist);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-pine: var(--pine);
+  --color-mint: var(--mint);
+  --color-mint-soft: var(--mint-soft);
+  --color-saffron: var(--saffron);
+  --color-brick: var(--brick);
+  --color-danger: var(--danger);
+  --color-on-status: var(--on-status);
+
+  --font-heading: var(--font-readex), system-ui, sans-serif;
+  --font-body: var(--font-atkinson), system-ui, sans-serif;
+
+  /* Type scale in rem, so it follows the reader's font size. */
+  --text-display: 2.125rem;
+  --text-display--line-height: 2.5rem;
+  --text-title-l: 1.625rem;
+  --text-title-l--line-height: 2rem;
+  --text-title-m: 1.25rem;
+  --text-title-m--line-height: 1.625rem;
+  --text-title-s: 1.0625rem;
+  --text-title-s--line-height: 1.375rem;
+  --text-body-l: 1.0625rem;
+  --text-body-l--line-height: 1.625rem;
+  --text-body-m: 0.9375rem;
+  --text-body-m--line-height: 1.375rem;
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.125rem;
+  --text-caption--letter-spacing: 0.1px;
+
+  /* Space left for the fixed tab bar and action bar. */
+  --spacing-bar: 5.5rem;
 }
 
 html {
@@ -25,23 +88,152 @@ html {
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--text-body-l);
+  line-height: var(--text-body-l--line-height);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-heading);
 }
 
 /* Visible focus for keyboard and switch users. */
 :focus-visible {
-  outline: 3px solid var(--focus);
+  outline: 3px solid var(--ink);
   outline-offset: 2px;
 }
 
-/* WCAG 2.2 target size: keep interactive targets at least 44px. */
+@layer components {
+  /* 52 px buttons with crisp 4 px corners. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-block-size: 3.25rem;
+    padding-inline: 1.5rem;
+    border-radius: 4px;
+    border: 1.5px solid transparent;
+    font-weight: 700;
+    font-size: 1rem;
+    line-height: 1.25rem;
+    letter-spacing: 0.1px;
+    text-align: center;
+  }
+  .btn:disabled,
+  .btn[aria-disabled="true"] {
+    opacity: 0.6;
+  }
+  .btn-primary {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .btn-secondary {
+    background: var(--paper);
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+  /* The one action per screen that adds information. */
+  .btn-mint {
+    background: var(--mint);
+    color: var(--on-status);
+  }
+  .btn-small {
+    min-block-size: 2.75rem;
+    padding-inline: 1rem;
+    font-size: var(--text-body-m);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    padding-inline: 1.125rem;
+    border-radius: 999px;
+    border: 1.5px solid var(--line);
+    background: var(--paper);
+    color: var(--ink);
+    font-weight: 600;
+    font-size: var(--text-body-m);
+  }
+  .chip[aria-pressed="true"],
+  .chip[aria-current="page"] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+  }
+
+  .field {
+    display: block;
+    inline-size: 100%;
+    min-block-size: 3.5rem;
+    padding-inline: 1rem;
+    border-radius: 4px;
+    border: 1.5px solid var(--line-strong);
+    background: var(--paper);
+    color: var(--ink);
+    font-size: var(--text-body-l);
+  }
+  .field::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+  /* The design's calendar icon sits at the start, so the browser's own
+     picker button is stretched, invisible, over the field: a tap anywhere
+     opens the picker, and the keyboard still edits the date directly. */
+  .field-date {
+    position: relative;
+  }
+  .field-date::-webkit-calendar-picker-indicator {
+    position: absolute;
+    inset: 0;
+    inline-size: auto;
+    block-size: auto;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .label {
+    display: block;
+    font-weight: 600;
+    font-size: var(--text-body-m);
+    line-height: var(--text-body-m--line-height);
+    color: var(--ink-soft);
+  }
+  .hint {
+    font-size: var(--text-caption);
+    line-height: var(--text-caption--line-height);
+    letter-spacing: 0.1px;
+    color: var(--muted);
+  }
+
+  /* Standalone green links, like "Changer". */
+  .link {
+    color: var(--pine);
+    font-weight: 700;
+  }
+  .link-inline {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  /* Blocks are separated by mist bands, like a newspaper column. */
+  .band {
+    border-block-start: 8px solid var(--mist);
+  }
+}
+
+/* WCAG 2.2 target size; the design asks for 48 px. */
 .tap-target {
   display: inline-flex;
   align-items: center;
-  min-block-size: 44px;
-  min-inline-size: 44px;
+  min-block-size: 3rem;
+  min-inline-size: 3rem;
 }
 
 .skip-link {
@@ -49,9 +241,9 @@ body {
   inset-inline-start: 0.5rem;
   inset-block-start: -100px;
   padding: 0.75rem 1rem;
-  background: var(--background);
-  color: var(--foreground);
-  z-index: 50;
+  background: var(--paper);
+  color: var(--ink);
+  z-index: 60;
 }
 .skip-link:focus {
   inset-block-start: 0.5rem;

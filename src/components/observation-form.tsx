@@ -1,17 +1,25 @@
 "use client";
 
+import { Calendar, Camera } from "lucide-react";
+import Link from "next/link";
 import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent } from "react";
 import type { ObservationFormState } from "@/app/[lang]/places/[id]/actions";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { format } from "@/i18n/format";
-import { accessibilityFeatures, featureAnswers } from "@/modules/observations/features";
+import { accessibilityFeatures, featureAnswers, type FeatureAnswer } from "@/modules/observations/features";
 import { maxNoteLength, maxPhotoAltLength } from "@/modules/observations/observation";
+import { AccessGlyph } from "./access-strip";
 import { compressPhoto } from "./compress-photo";
 
 type Action = (state: ObservationFormState, form: FormData) => Promise<ObservationFormState>;
 
-const inputClass =
-  "min-h-11 w-full rounded border border-black/40 px-3 text-lg dark:border-white/40 dark:bg-transparent";
+/** Answer cards: the selected one takes its status colour and glyph. */
+const answerClass: Record<FeatureAnswer, string> = {
+  yes: "has-[:checked]:border-mint has-[:checked]:bg-mint has-[:checked]:text-on-status",
+  partly: "has-[:checked]:border-saffron has-[:checked]:bg-saffron has-[:checked]:text-on-status",
+  no: "has-[:checked]:border-brick has-[:checked]:bg-brick has-[:checked]:text-white",
+  notChecked: "has-[:checked]:border-ink-soft has-[:checked]:bg-ink-soft has-[:checked]:text-paper",
+};
 
 export function ObservationForm({
   action,
@@ -19,12 +27,16 @@ export function ObservationForm({
   today,
   earliest,
   displayName,
+  placeName,
+  changePlaceHref,
 }: {
   action: Action;
   dict: Pick<Dictionary, "observe" | "features" | "answers">;
   today: string;
   earliest: string;
   displayName: string;
+  placeName: string;
+  changePlaceHref: string;
 }) {
   const [state, formAction, pending] = useActionState(action, { errors: [] });
   const summaryRef = useRef<HTMLDivElement>(null);
@@ -64,15 +76,10 @@ export function ObservationForm({
   const busy = pending || photoStatus === "preparing";
 
   return (
-    <form action={formAction} onSubmit={onSubmit} className="mt-6 space-y-6" noValidate>
+    <form action={formAction} onSubmit={onSubmit} className="space-y-7 px-5 pt-3 pb-8" noValidate>
       {state.errors.length > 0 && (
-        <div
-          ref={summaryRef}
-          tabIndex={-1}
-          role="alert"
-          className="rounded border-2 border-[#b3261e] p-4 dark:border-[#f2b8b5]"
-        >
-          <h2 className="text-lg font-semibold">{t.errorsHeading}</h2>
+        <div ref={summaryRef} tabIndex={-1} role="alert" className="rounded border-2 border-danger p-4">
+          <h2 className="text-title-s font-semibold">{t.errorsHeading}</h2>
           <ul className="mt-2 list-disc ps-6">
             {state.errors.map((error) => (
               <li key={error}>{t.errors[error]}</li>
@@ -82,64 +89,132 @@ export function ObservationForm({
       )}
 
       <div>
-        <label htmlFor="observedOn" className="block font-medium">
-          {t.dateLabel}
-        </label>
-        <p id="observedOn-hint" className="text-sm opacity-80">
-          {t.dateHint}
+        <p id="place-label" className="label">
+          {t.placeLabel}
         </p>
-        <input
-          id="observedOn"
-          name="observedOn"
-          type="date"
-          defaultValue={today}
-          min={earliest}
-          max={today}
-          required
-          aria-describedby="observedOn-hint"
-          className={`${inputClass} mt-1 max-w-60`}
-        />
+        <div aria-labelledby="place-label" role="group" className="field mt-2 flex items-center justify-between gap-3">
+          <span className="min-w-0 truncate">{placeName}</span>
+          <Link href={changePlaceHref} aria-label={t.changePlaceLabel} className="tap-target link justify-end">
+            {t.changePlace}
+          </Link>
+        </div>
       </div>
 
-      <section aria-labelledby="checklist-heading">
-        <h2 id="checklist-heading" className="text-xl font-semibold">
-          {t.checklistHeading}
-        </h2>
-        <div className="mt-3 space-y-4">
-          {accessibilityFeatures.map((feature) => (
-            <fieldset
-              key={feature}
-              aria-describedby={`${feature}-hint`}
-              className="rounded border border-black/20 p-3 dark:border-white/25"
-            >
-              <legend className="px-1 font-semibold">{dict.features[feature].label}</legend>
-              <p id={`${feature}-hint`} className="text-sm opacity-80">
-                {dict.features[feature].hint}
-              </p>
-              <div className="mt-1 flex flex-wrap gap-x-5">
-                {featureAnswers.map((answer) => (
-                  <label key={answer} className="tap-target gap-2">
-                    <input
-                      type="radio"
-                      name={`answer.${feature}`}
-                      value={answer}
-                      defaultChecked={answer === "notChecked"}
-                      className="size-5"
-                    />
-                    {dict.answers[answer]}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-          ))}
+      <div>
+        <label htmlFor="observedOn" className="label">
+          {t.dateLabel}
+        </label>
+        <p id="observedOn-hint" className="hint">
+          {t.dateHint}
+        </p>
+        <div className="relative mt-2 flex items-center">
+          <Calendar size={22} strokeWidth={2} aria-hidden="true" className="pointer-events-none absolute start-4 text-ink" />
+          <input
+            id="observedOn"
+            name="observedOn"
+            type="date"
+            defaultValue={today}
+            min={earliest}
+            max={today}
+            required
+            aria-describedby="observedOn-hint"
+            className="field field-date ps-12"
+          />
         </div>
+      </div>
+
+      <section aria-labelledby="checklist-heading" className="space-y-7">
+        <div>
+          <h2 id="checklist-heading" className="text-title-m font-semibold">
+            {t.checklistHeading}
+          </h2>
+          <p className="mt-1 text-body-m text-muted">{t.intro}</p>
+        </div>
+        {accessibilityFeatures.map((feature) => (
+          <fieldset key={feature} aria-describedby={`${feature}-hint`}>
+            <legend className="text-title-s font-semibold">{dict.features[feature].label}</legend>
+            <p id={`${feature}-hint`} className="hint mt-0.5">
+              {dict.features[feature].hint}
+            </p>
+            <div className="mt-2.5 grid grid-cols-4 gap-1.5">
+              {featureAnswers.map((answer) => (
+                <label
+                  key={answer}
+                  className={`relative flex min-h-15 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-md border-[1.5px] border-line bg-paper px-1 text-center text-caption font-bold text-ink-soft has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink ${answerClass[answer]}`}
+                >
+                  <input
+                    type="radio"
+                    name={`answer.${feature}`}
+                    value={answer}
+                    defaultChecked={answer === "notChecked"}
+                    // Transparent over the whole card: taps, and touch
+                    // exploration by screen readers, land on the radio itself.
+                    className="peer absolute inset-0 m-0 size-full cursor-pointer appearance-none opacity-0"
+                  />
+                  <span aria-hidden="true" className="hidden peer-checked:block">
+                    <AccessGlyph state={answer} size={18} />
+                  </span>
+                  {dict.answers[answer]}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        ))}
       </section>
 
       <div>
-        <label htmlFor="note" className="block font-medium">
+        <p id="photo-label" className="label">
+          {t.photoLabel}
+        </p>
+        <label
+          htmlFor="photo"
+          className="mt-2 flex min-h-28 cursor-pointer flex-col items-center justify-center gap-2 rounded-md border-[1.5px] border-dashed border-line-strong bg-mist px-4 text-center has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink"
+        >
+          <input
+            id="photo"
+            name="photo"
+            type="file"
+            accept="image/*"
+            aria-labelledby="photo-label"
+            aria-describedby="photo-hint photo-status"
+            onChange={(e) => onPhotoChange(e.currentTarget.files?.[0])}
+            className="sr-only"
+          />
+          <Camera size={26} strokeWidth={2} aria-hidden="true" />
+          <span className="text-body-m font-semibold">{photoStatus === "ready" ? t.photoChange : t.photoAdd}</span>
+        </label>
+        <p id="photo-hint" className="hint mt-2">
+          {t.photoHint}
+        </p>
+        <p id="photo-status" role="status" className="text-body-m font-semibold not-empty:mt-2">
+          {photoStatus === "preparing" && t.photoPreparing}
+          {photoStatus === "ready" && format(t.photoReady, { size: photoSize })}
+          {photoStatus === "failed" && t.errors.photoInvalid}
+        </p>
+        {/* A description only matters once there is a photo to describe. */}
+        <div className={photoStatus === "ready" ? "mt-4" : "hidden"}>
+          <label htmlFor="photoAlt" className="label">
+            {t.photoAltLabel}
+          </label>
+          <p id="photoAlt-hint" className="hint">
+            {t.photoAltHint}
+          </p>
+          <input
+            id="photoAlt"
+            name="photoAlt"
+            type="text"
+            maxLength={maxPhotoAltLength}
+            aria-describedby="photoAlt-hint"
+            className="field mt-2"
+          />
+        </div>
+      </div>
+
+      <div>
+        <label htmlFor="note" className="label">
           {t.noteLabel}
         </label>
-        <p id="note-hint" className="text-sm opacity-80">
+        <p id="note-hint" className="hint">
           {format(t.noteHint, { max: maxNoteLength })}
         </p>
         <textarea
@@ -147,65 +222,20 @@ export function ObservationForm({
           name="note"
           rows={4}
           maxLength={maxNoteLength}
+          placeholder={t.notePlaceholder}
           aria-describedby="note-hint"
-          className={`${inputClass} mt-1 py-2`}
+          className="field mt-2 min-h-30 py-3.5"
         />
       </div>
 
-      <div className="space-y-4">
-          <div>
-            <label htmlFor="photo" className="block font-medium">
-              {t.photoLabel}
-            </label>
-            <p id="photo-hint" className="text-sm opacity-80">
-              {t.photoHint}
-            </p>
-            <input
-              id="photo"
-              name="photo"
-              type="file"
-              accept="image/*"
-              aria-describedby="photo-hint photo-status"
-              onChange={(e) => onPhotoChange(e.currentTarget.files?.[0])}
-              className="mt-1 min-h-11 w-full text-lg"
-            />
-            <p id="photo-status" role="status" className="text-sm">
-              {photoStatus === "preparing" && t.photoPreparing}
-              {photoStatus === "ready" && format(t.photoReady, { size: photoSize })}
-              {photoStatus === "failed" && t.errors.photoInvalid}
-            </p>
-          </div>
-          <div>
-            <label htmlFor="photoAlt" className="block font-medium">
-              {t.photoAltLabel}
-            </label>
-            <p id="photoAlt-hint" className="text-sm opacity-80">
-              {t.photoAltHint}
-            </p>
-            <input
-              id="photoAlt"
-              name="photoAlt"
-              type="text"
-              maxLength={maxPhotoAltLength}
-              aria-describedby="photoAlt-hint"
-              className={`${inputClass} mt-1`}
-            />
-          </div>
-      </div>
-
-      <label className="tap-target items-start gap-3">
-        <input type="checkbox" name="firstHand" required className="mt-1 size-5 shrink-0" />
+      <label className="flex cursor-pointer items-start gap-3">
+        <input type="checkbox" name="firstHand" required className="mt-0.5 size-6 shrink-0 accent-[var(--ink)]" />
         <span>{t.firstHand}</span>
       </label>
 
-      <p>{format(t.publicNotice, { name: displayName })}</p>
+      <p className="hint">{format(t.publicNotice, { name: displayName })}</p>
 
-      <button
-        type="submit"
-        disabled={busy}
-        aria-disabled={busy}
-        className="min-h-11 rounded bg-[#0b5394] px-5 text-lg font-medium text-white disabled:opacity-70"
-      >
+      <button type="submit" disabled={busy} aria-disabled={busy} className="btn btn-primary w-full">
         {pending ? t.submitting : t.submit}
       </button>
     </form>

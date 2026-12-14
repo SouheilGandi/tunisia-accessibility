@@ -100,6 +100,10 @@ export async function feedObservations(
         select max(${confirmations.confirmedOn})::text from ${confirmations}
         where ${confirmations.observationId} = ${observations.id}
       )`,
+      confirmationCount: sql<number>`(
+        select count(*)::int from ${confirmations}
+        where ${confirmations.observationId} = ${observations.id}
+      )`,
     })
     .from(observations)
     .innerJoin(places, eq(places.id, observations.placeId))
