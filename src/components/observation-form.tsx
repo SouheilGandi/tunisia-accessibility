@@ -19,14 +19,12 @@ export function ObservationForm({
   today,
   earliest,
   displayName,
-  photosEnabled,
 }: {
   action: Action;
   dict: Pick<Dictionary, "observe" | "features" | "answers">;
   today: string;
   earliest: string;
   displayName: string;
-  photosEnabled: boolean;
 }) {
   const [state, formAction, pending] = useActionState(action, { errors: [] });
   const summaryRef = useRef<HTMLDivElement>(null);
@@ -154,8 +152,7 @@ export function ObservationForm({
         />
       </div>
 
-      {photosEnabled && (
-        <div className="space-y-4">
+      <div className="space-y-4">
           <div>
             <label htmlFor="photo" className="block font-medium">
               {t.photoLabel}
@@ -194,8 +191,7 @@ export function ObservationForm({
               className={`${inputClass} mt-1`}
             />
           </div>
-        </div>
-      )}
+      </div>
 
       <label className="tap-target items-start gap-3">
         <input type="checkbox" name="firstHand" required className="mt-1 size-5 shrink-0" />

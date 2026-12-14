@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { PlaceList } from "@/components/place-list";
@@ -96,6 +97,15 @@ async function Results({
         {places.length === 0 && external.length === 0 && (
           <p className="mt-2">{format(dict.search.none, { query })}</p>
         )}
+        <p className="mt-6">
+          {dict.search.missing}{" "}
+          <Link
+            href={`/${lang}/places/new?name=${encodeURIComponent(query)}`}
+            className="tap-target font-medium underline"
+          >
+            {dict.search.addPlace}
+          </Link>
+        </p>
         {external.length > 0 && (
           <>
             <h3 className="mt-4 text-lg font-semibold">{dict.search.external}</h3>

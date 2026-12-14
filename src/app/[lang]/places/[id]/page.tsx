@@ -82,6 +82,11 @@ function PlaceView({
           {place.nameAr}
         </p>
       )}
+      {place.suggested && (
+        <p className="mt-2 inline-block rounded border border-current px-2 py-1 font-medium">
+          {dict.place.suggested}
+        </p>
+      )}
       <p className="mt-2 text-lg">
         {dict.categories[place.category]}
         {place.address ? ` · ${place.address}` : ""}
