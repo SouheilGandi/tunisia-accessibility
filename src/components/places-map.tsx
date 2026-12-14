@@ -50,6 +50,8 @@ export function PlacesMap({ lang, strings }: { lang: string; strings: Strings })
     (async () => {
       const maplibre = await import("maplibre-gl");
       if (cancelled || !container.current) return;
+      // Copied to public/ on install by scripts/copy-maplibre-worker.mjs.
+      maplibre.setWorkerUrl(`/maplibre/maplibre-gl-worker-${maplibre.getVersion()}.mjs`);
       map = new maplibre.Map({
         container: container.current,
         style: styleUrl,
