@@ -1,6 +1,13 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 
-export const mapStyleUrl = "https://tiles.openfreemap.org/styles/liberty";
+/**
+ * OpenFreeMap's quiet basemaps (free, no key): "positron" in light mode and
+ * "dark" in dark mode, so pins and the sheet stand out as in the design.
+ */
+export function mapStyleUrl(): string {
+  const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+  return `https://tiles.openfreemap.org/styles/${dark ? "dark" : "positron"}`;
+}
 
 /**
  * Loads MapLibre GL only when a map is actually shown (about 1.6 MB with its

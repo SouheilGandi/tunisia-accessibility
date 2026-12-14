@@ -1,3 +1,4 @@
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
@@ -7,21 +8,27 @@ export function PlaceList({
   places,
   lang,
   dict,
+  hrefFor = (place) => `/${lang}/places/${place.id}`,
 }: {
   places: Place[];
   lang: Locale;
   dict: Dictionary;
+  /** Where each place leads; its page by default. */
+  hrefFor?: (place: Place) => string;
 }) {
   return (
-    <ul className="divide-y divide-black/10 dark:divide-white/15">
+    <ul>
       {places.map((place) => (
-        <li key={place.id} className="py-3">
-          <Link href={`/${lang}/places/${place.id}`} className="block min-h-11 underline-offset-4 hover:underline">
-            <span className="block text-lg font-medium">{place.name}</span>
-            <span className="block text-sm opacity-80">
-              {dict.categories[place.category]}
-              {place.address ? ` · ${place.address}` : ""}
+        <li key={place.id} className="border-b border-line">
+          <Link href={hrefFor(place)} className="flex min-h-12 items-center gap-3 py-3">
+            <span className="min-w-0 flex-1">
+              <span className="block text-title-s font-semibold">{place.name}</span>
+              <span className="block text-body-m text-muted">
+                {dict.categories[place.category]}
+                {place.address ? ` · ${place.address}` : ""}
+              </span>
             </span>
+            <ChevronRight size={20} strokeWidth={2} aria-hidden="true" className="shrink-0 text-muted rtl:rotate-180" />
           </Link>
         </li>
       ))}

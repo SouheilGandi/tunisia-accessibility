@@ -20,9 +20,9 @@ export default async function SignInPage({ params, searchParams }: PageProps<"/[
   if (!isLocale(lang)) notFound();
   const dict = await getDictionary(lang);
   return (
-    <main id="main" className="mx-auto w-full max-w-3xl flex-1 px-4 py-6">
-      <h1 className="text-2xl font-bold">{dict.signIn.title}</h1>
-      <p className="mt-3 text-lg">{dict.signIn.intro}</p>
+    <main id="main" className="mx-auto w-full max-w-xl flex-1 px-5 pt-4 pb-8">
+      <h1 className="text-title-l font-semibold">{dict.signIn.title}</h1>
+      <p className="mt-3 text-body-l text-ink-soft">{dict.signIn.intro}</p>
       <Suspense>
         <SignInOptions lang={lang} dict={dict} searchParams={searchParams} />
       </Suspense>
@@ -49,18 +49,18 @@ async function SignInOptions({
   return (
     <>
       {error === "google" && (
-        <p role="alert" className="mt-4 font-medium text-[#b3261e] dark:text-[#f2b8b5]">
+        <p role="alert" className="mt-4 font-semibold text-danger">
           {dict.signIn.errors.googleFailed}
         </p>
       )}
       {googleEnabled && (
         <>
           <form action={signInWithGoogle.bind(null, lang, target)} className="mt-6">
-            <button type="submit" className="min-h-11 rounded border-2 border-current px-5 text-lg font-medium">
+            <button type="submit" className="btn btn-secondary w-full">
               {dict.signIn.google}
             </button>
           </form>
-          <p className="mt-4 opacity-80">{dict.signIn.or}</p>
+          <p className="mt-4 text-body-m text-muted">{dict.signIn.or}</p>
         </>
       )}
       <SignInForm
@@ -70,9 +70,9 @@ async function SignInOptions({
         confirmDict={dict.confirmEmail}
         forgotHref={withNext("forgot-password")}
       />
-      <p className="mt-8 text-lg">
+      <p className="mt-8 text-body-l">
         {dict.signIn.noAccount}{" "}
-        <Link href={withNext("sign-up")} className="tap-target font-medium underline">
+        <Link href={withNext("sign-up")} className="tap-target link">
           {dict.signIn.createAccount}
         </Link>
       </p>

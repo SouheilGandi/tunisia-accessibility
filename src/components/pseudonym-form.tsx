@@ -26,10 +26,10 @@ export function PseudonymForm({
   return (
     <form action={formAction} className="mt-6 space-y-5">
       <div>
-        <label htmlFor="displayName" className="block font-medium">
+        <label htmlFor="displayName" className="label">
           {dict.label}
         </label>
-        <p id="displayName-hint" className="text-sm opacity-80">
+        <p id="displayName-hint" className="hint">
           {dict.hint}
         </p>
         <input
@@ -45,11 +45,11 @@ export function PseudonymForm({
           required
           aria-describedby={pseudonymError ? "displayName-hint displayName-error" : "displayName-hint"}
           aria-invalid={Boolean(pseudonymError)}
-          className="mt-1 min-h-11 w-full max-w-sm rounded border border-black/40 px-3 text-lg dark:border-white/40 dark:bg-transparent"
+          className="field mt-2"
         />
       </div>
       {pseudonymError && (
-        <p id="displayName-error" role="alert" className="font-medium text-[#b3261e] dark:text-[#f2b8b5]">
+        <p id="displayName-error" role="alert" className="font-semibold text-danger">
           {pseudonymError}
         </p>
       )}
@@ -63,7 +63,7 @@ export function PseudonymForm({
       <button
         type="submit"
         disabled={pending}
-        className="min-h-11 rounded bg-[#0b5394] px-5 text-lg font-medium text-white disabled:opacity-70"
+        className="btn btn-primary w-full"
       >
         {dict.submit}
       </button>

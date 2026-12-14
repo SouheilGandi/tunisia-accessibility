@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: accepted; checklist items and the lift rule refined by [0024-five-item-checklist.md](0024-five-item-checklist.md)
 ---
 
 # Record observations as a dated wheelchair checklist with confirmations and staleness

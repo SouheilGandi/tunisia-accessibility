@@ -27,17 +27,38 @@ export interface FeatureSummary {
   conflicting: boolean;
 }
 
+/**
+ * How one checklist item is drawn: an observation's own answer, or for a
+ * place, "unknown" when nobody checked it and "mixed" when current reports
+ * disagree. Never combined across items into a score.
+ */
+export type AccessState = FeatureAnswer | "unknown" | "mixed";
+
+/** A place's state for one item: the latest report, unless they disagree. */
+export function featureState(summary: FeatureSummary): AccessState {
+  if (summary.reports.length === 0) return "unknown";
+  if (summary.conflicting) return "mixed";
+  return summary.reports[0].answer;
+}
+
+/** How many reports gave each answer, for "2 say yes, 1 says partly". */
+export function answerCounts(reports: FeatureReport[]): { answer: FeatureReport["answer"]; count: number }[] {
+  const order: FeatureReport["answer"][] = ["yes", "partly", "no"];
+  return order
+    .map((answer) => ({ answer, count: reports.filter((r) => r.answer === answer).length }))
+    .filter(({ count }) => count > 0);
+}
+
 /** A confirmation is a fresh first-hand visit, so it renews the date. */
 export function lastSeenOn(observation: Pick<ObservationFacts, "observedOn" | "confirmedOn">) {
   return observation.confirmedOn.reduce(laterDate, observation.observedOn);
 }
 
 export function isObservationStale(
-  feature: AccessibilityFeature,
   observation: Pick<ObservationFacts, "observedOn" | "confirmedOn">,
   now: Date,
 ) {
-  return isStale(feature, startOfDate(lastSeenOn(observation)), now);
+  return isStale(startOfDate(lastSeenOn(observation)), now);
 }
 
 /**
@@ -56,7 +77,7 @@ export function summarizeFeatures(
         observationId: o.id,
         answer: o.answers[feature] as FeatureReport["answer"],
         lastSeenOn: lastSeenOn(o),
-        stale: isObservationStale(feature, o, now),
+        stale: isObservationStale(o, now),
       }))
       .sort((a, b) => (a.lastSeenOn < b.lastSeenOn ? 1 : a.lastSeenOn > b.lastSeenOn ? -1 : 0));
     const currentAnswers = new Set(reports.filter((r) => !r.stale).map((r) => r.answer));

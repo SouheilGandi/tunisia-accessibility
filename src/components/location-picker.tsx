@@ -57,12 +57,14 @@ export function LocationPicker({
       const start = position ?? greaterTunisCenter;
       const instance = new maplibre.Map({
         container: container.current,
-        style: mapStyleUrl,
+        style: mapStyleUrl(),
         center: start,
         zoom: position ? 17 : 12,
       });
       instance.addControl(new maplibre.NavigationControl({ showCompass: false }), "top-right");
-      const pin = new maplibre.Marker({ draggable: true, color: "#0b5394" });
+      // The design's ink, read from CSS so the pin follows light and dark mode.
+      const ink = getComputedStyle(document.documentElement).getPropertyValue("--ink").trim();
+      const pin = new maplibre.Marker({ draggable: true, color: ink || undefined });
       if (position) pin.setLngLat(position).addTo(instance);
       pin.on("dragend", () => {
         const { lng, lat } = pin.getLngLat();
@@ -105,10 +107,10 @@ export function LocationPicker({
   return (
     <fieldset
       aria-describedby={errorId ? `location-hint ${errorId}` : "location-hint"}
-      className="rounded border border-black/20 p-3 dark:border-white/25"
+      className="rounded-md border-[1.5px] border-line p-3"
     >
       <legend className="px-1 font-semibold">{strings.legend}</legend>
-      <p id="location-hint" className="text-sm opacity-80">
+      <p id="location-hint" className="hint">
         {strings.hint}
       </p>
       <input type="hidden" name="lat" value={position ? position.lat.toFixed(6) : ""} />
@@ -118,23 +120,23 @@ export function LocationPicker({
           type="button"
           onClick={locateMe}
           disabled={locating === "busy"}
-          className="tap-target font-medium underline"
+          className="tap-target link"
         >
           {locating === "busy" ? strings.locating : strings.useMyPosition}
         </button>
         {mapState === "hidden" && (
-          <button type="button" onClick={() => setMapState("shown")} className="tap-target underline">
+          <button type="button" onClick={() => setMapState("shown")} className="tap-target link">
             {strings.showMap}
           </button>
         )}
       </div>
-      {mapState === "unsupported" && <p className="mt-1 text-sm">{strings.noMap}</p>}
+      {mapState === "unsupported" && <p className="mt-1 text-body-m">{strings.noMap}</p>}
       {mapState === "shown" && (
         <div
           ref={container}
           role="region"
           aria-label={strings.mapLabel}
-          className="mt-2 h-72 w-full rounded border border-black/10 dark:border-white/15"
+          className="mt-2 h-72 w-full rounded-md border border-line"
         />
       )}
       <p role="status" className="mt-2">

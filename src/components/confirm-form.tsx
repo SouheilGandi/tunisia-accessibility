@@ -1,5 +1,6 @@
 "use client";
 
+import { CheckCheck } from "lucide-react";
 import { useActionState, useId } from "react";
 import type { ConfirmState } from "@/app/[lang]/places/[id]/actions";
 import type { Dictionary } from "@/i18n/dictionaries";
@@ -23,20 +24,23 @@ export function ConfirmForm({
 
   if (state.done) {
     return (
-      <p role="status" className="mt-3 font-medium">
+      <p role="status" className="text-body-m font-semibold">
         {dict.done}
       </p>
     );
   }
 
   return (
-    <details className="mt-3" open={Boolean(state.error)}>
-      <summary className="tap-target cursor-pointer font-medium underline">{dict.summary}</summary>
-      <form action={formAction} className="mt-2 space-y-2">
-        <p id={`${id}-hint`} className="text-sm opacity-80">
+    <details className="group" open={Boolean(state.error)}>
+      <summary className="btn btn-secondary btn-small cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+        <CheckCheck size={20} strokeWidth={2} aria-hidden="true" />
+        {dict.summary}
+      </summary>
+      <form action={formAction} className="mt-3 space-y-2">
+        <p id={`${id}-hint`} className="hint">
           {dict.hint}
         </p>
-        <label htmlFor={`${id}-date`} className="block font-medium">
+        <label htmlFor={`${id}-date`} className="label">
           {dict.dateLabel}
         </label>
         <div className="flex flex-wrap gap-2">
@@ -50,18 +54,14 @@ export function ConfirmForm({
             required
             aria-describedby={state.error ? `${id}-hint ${id}-error` : `${id}-hint`}
             aria-invalid={Boolean(state.error)}
-            className="min-h-11 rounded border border-black/40 px-3 text-lg dark:border-white/40 dark:bg-transparent"
+            className="field w-auto min-h-13"
           />
-          <button
-            type="submit"
-            disabled={pending}
-            className="min-h-11 rounded bg-[#0b5394] px-5 text-lg font-medium text-white disabled:opacity-70"
-          >
+          <button type="submit" disabled={pending} className="btn btn-primary">
             {dict.submit}
           </button>
         </div>
         {state.error && (
-          <p id={`${id}-error`} role="alert" className="font-medium text-[#b3261e] dark:text-[#f2b8b5]">
+          <p id={`${id}-error`} role="alert" className="font-semibold text-danger">
             {dict.errors[state.error]}
           </p>
         )}

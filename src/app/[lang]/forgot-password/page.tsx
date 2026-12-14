@@ -19,9 +19,9 @@ export default async function ForgotPasswordPage({ params, searchParams }: PageP
   if (!isLocale(lang)) notFound();
   const dict = await getDictionary(lang);
   return (
-    <main id="main" className="mx-auto w-full max-w-3xl flex-1 px-4 py-6">
-      <h1 className="text-2xl font-bold">{dict.forgotPassword.title}</h1>
-      <p className="mt-3 text-lg">{dict.forgotPassword.intro}</p>
+    <main id="main" className="mx-auto w-full max-w-xl flex-1 px-5 pt-4 pb-8">
+      <h1 className="text-title-l font-semibold">{dict.forgotPassword.title}</h1>
+      <p className="mt-3 text-body-l text-ink-soft">{dict.forgotPassword.intro}</p>
       <Suspense>
         <Form lang={lang} dict={dict} searchParams={searchParams} />
       </Suspense>

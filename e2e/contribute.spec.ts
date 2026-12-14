@@ -37,7 +37,7 @@ test("a photo is uploaded with an observation and served from our own database",
   await page.getByRole("link", { name: /Hôpital Test Nord/ }).click();
   await page.getByRole("link", { name: "Ajouter une observation" }).click();
 
-  await page.getByRole("group", { name: "Rampe" }).getByLabel("En partie").check();
+  await page.getByRole("group", { name: "Entrée sans marche" }).getByLabel("En partie").check();
   await page.getByLabel("Photo (facultatif)", { exact: true }).setInputFiles({
     name: "entree.jpg",
     mimeType: "image/jpeg",
@@ -77,8 +77,10 @@ test("a contributor adds a missing place, and a second one is warned about the d
   await page.getByRole("button", { name: "Ajouter le lieu" }).click();
 
   // Straight on to describing its access.
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ajouter une observation");
-  await page.getByRole("link", { name }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nouvelle observation");
+  await expect(page.getByRole("group", { name: "Lieu" })).toContainText(name);
+  await page.getByRole("link", { name: "Fermer" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
   await expect(page.getByText("Lieu ajouté par un contributeur, pas encore vérifié")).toBeVisible();
 
   // Someone else tries to add the same place.
@@ -115,8 +117,11 @@ test("choosing a place on the map offers to add an observation", async ({ page }
   );
   await expectNoA11yViolations(page);
 
-  // An empty spot offers to add a place there.
-  await canvas.click({ position: { x: centre.x + 80, y: centre.y + 80 } });
+  // An empty spot offers to add a place there. The sheet covers the lower
+  // part of the map, so close it and tap above the centre.
+  await panel.getByRole("button", { name: "Fermer" }).click();
+  await expect(panel).toHaveCount(0);
+  await canvas.click({ position: { x: centre.x + 80, y: centre.y - 80 } });
   await expect(page.getByRole("heading", { name: "Un lieu manque ici ?" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Ajouter un lieu ici" })).toHaveAttribute(
     "href",

@@ -20,9 +20,9 @@ export default async function PseudonymPage({ params, searchParams }: PageProps<
   if (!isLocale(lang)) notFound();
   const dict = await getDictionary(lang);
   return (
-    <main id="main" className="mx-auto w-full max-w-3xl flex-1 px-4 py-6">
-      <h1 className="text-2xl font-bold">{dict.pseudonym.profileTitle}</h1>
-      <p className="mt-3 text-lg">{dict.pseudonym.intro}</p>
+    <main id="main" className="mx-auto w-full max-w-xl flex-1 px-5 pt-4 pb-8">
+      <h1 className="text-title-l font-semibold">{dict.pseudonym.profileTitle}</h1>
+      <p className="mt-3 text-body-l text-ink-soft">{dict.pseudonym.intro}</p>
       <Suspense>
         <Form lang={lang} dict={dict} searchParams={searchParams} />
       </Suspense>

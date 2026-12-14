@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, useTransition, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { observationsNearMe, type NearMeResult } from "@/app/[lang]/feed-actions";
 import type { Locale } from "@/i18n/config";
 import { format, plural } from "@/i18n/format";
@@ -20,16 +20,12 @@ type Status =
   | { kind: "results"; result: NearMeResult }
   | { kind: "error"; reason: "denied" | "unavailable" | "failed" };
 
-const buttonClass =
-  "min-h-11 rounded bg-[#0b5394] px-5 text-lg font-medium text-white disabled:opacity-70";
-const secondaryButtonClass = "tap-target underline";
-
 /**
- * Wraps the server-rendered feed. "Near me" swaps it for observations of
- * places within the chosen distance, still newest first; it filters, it
- * does not rank. The position lives only in this component's memory and is
- * forgotten on "Show all observations". Needs JavaScript and geolocation,
- * so the form only appears once both are known to be there.
+ * Wraps the server-rendered feed. The "Near me" chip swaps it for
+ * observations of places within the chosen distance, still newest first; it
+ * filters, it does not rank. The position lives only in this component's
+ * memory and is forgotten on "Recent". Needs JavaScript and geolocation, so
+ * that chip only appears once both are known to be there.
  */
 export function NearMeFeed({
   lang,
@@ -77,8 +73,7 @@ export function NearMeFeed({
     });
   }
 
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  function nearMe() {
     setStatus({ kind: "locating" });
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
@@ -93,6 +88,11 @@ export function NearMeFeed({
     );
   }
 
+  function changeRadius(radius: number) {
+    setRadiusKm(radius);
+    if (position.current) load(radius, feedPageSize);
+  }
+
   function showMore(result: NearMeResult) {
     focusIndex.current = result.entries.length;
     load(result.radiusKm, result.entries.length + feedPageSize);
@@ -103,6 +103,7 @@ export function NearMeFeed({
     setStatus({ kind: "idle" });
   }
 
+  const nearMeOn = status.kind === "locating" || status.kind === "results" || pending;
   const busy = status.kind === "locating" || pending;
   let message = "";
   if (status.kind === "locating") message = text.locating;
@@ -117,21 +118,29 @@ export function NearMeFeed({
 
   return (
     <>
-      {supported && (
-        <form onSubmit={onSubmit} aria-labelledby="near-me-heading" className="mt-4 rounded border border-black/20 p-4 dark:border-white/25">
-          <h3 id="near-me-heading" className="text-lg font-semibold">
-            {text.heading}
-          </h3>
-          <div className="mt-2 flex flex-wrap items-end gap-3">
-            <div>
-              <label htmlFor="near-me-radius" className="block font-medium">
+      <div className="px-5 pb-4">
+        {/* Rendered on the server too, so the feed does not move once the page loads. */}
+        <div role="group" aria-label={labels.feed.filterLabel} className="flex min-h-11 flex-wrap gap-2">
+          <button type="button" onClick={showAll} aria-pressed={!nearMeOn} className="chip">
+            {labels.feed.recent}
+          </button>
+          {supported && (
+            <button type="button" onClick={nearMe} disabled={busy} aria-pressed={nearMeOn} className="chip">
+              {text.chip}
+            </button>
+          )}
+        </div>
+        {nearMeOn && (
+          <>
+            <div className="mt-3 flex items-center gap-3">
+              <label htmlFor="near-me-radius" className="label">
                 {text.radiusLabel}
               </label>
               <select
                 id="near-me-radius"
                 value={radiusKm}
-                onChange={(event) => setRadiusKm(Number(event.target.value))}
-                className="mt-1 min-h-11 rounded border border-black/40 px-3 text-lg dark:border-white/40 dark:bg-transparent"
+                onChange={(event) => changeRadius(Number(event.target.value))}
+                className="field min-h-11 w-auto pe-8"
               >
                 {nearMeRadiiKm.map((km) => (
                   <option key={km} value={km}>
@@ -140,24 +149,20 @@ export function NearMeFeed({
                 ))}
               </select>
             </div>
-            <button type="submit" disabled={busy} className={buttonClass}>
-              {text.submit}
-            </button>
-          </div>
-          <p className="mt-2 text-sm opacity-80">{text.privacy}</p>
-        </form>
-      )}
-
-      <p role="status" className="font-medium not-empty:mt-3">
-        {message}
-      </p>
-      {status.kind === "error" && (
-        <p className="mt-1">
-          <Link href={`/${lang}/map`} className="tap-target underline">
-            {text.mapLink}
-          </Link>
+            <p className="hint mt-2">{text.privacy}</p>
+          </>
+        )}
+        <p role="status" className="text-body-m font-semibold not-empty:mt-3">
+          {message}
         </p>
-      )}
+        {status.kind === "error" && (
+          <p className="mt-1">
+            <Link href={`/${lang}/map`} className="tap-target link">
+              {text.mapLink}
+            </Link>
+          </p>
+        )}
+      </div>
 
       {status.kind === "results" ? (
         <NearMeResults
@@ -166,7 +171,6 @@ export function NearMeFeed({
           result={status.result}
           busy={busy}
           onShowMore={showMore}
-          onShowAll={showAll}
         />
       ) : (
         children
@@ -181,27 +185,20 @@ function NearMeResults({
   result,
   busy,
   onShowMore,
-  onShowAll,
 }: {
   lang: Locale;
   labels: FeedLabels;
   result: NearMeResult;
   busy: boolean;
   onShowMore: (result: NearMeResult) => void;
-  onShowAll: () => void;
 }) {
   const text = labels.feed.nearMe;
   return (
     <>
-      <p className="mt-1">
-        <button type="button" onClick={onShowAll} className={secondaryButtonClass}>
-          {text.showAll}
-        </button>
-      </p>
       {result.entries.length > 0 && <FeedList lang={lang} labels={labels} entries={result.entries} />}
       {result.hasMore && result.entries.length < feedMaxShown && (
-        <p className="mt-4">
-          <button type="button" disabled={busy} onClick={() => onShowMore(result)} className={secondaryButtonClass}>
+        <p className="band px-5 py-5">
+          <button type="button" disabled={busy} onClick={() => onShowMore(result)} className="btn btn-secondary w-full">
             {text.showMore}
           </button>
         </p>

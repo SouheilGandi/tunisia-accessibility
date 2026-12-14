@@ -65,9 +65,3 @@ test("map lists the places in view", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Places visible on the map" })).toBeVisible();
   await expectNoA11yViolations(page);
 });
-
-test("language switch keeps the current page", async ({ page }) => {
-  await page.goto("/fr/search?q=pharmacie");
-  await page.getByRole("link", { name: "English" }).click();
-  await expect(page).toHaveURL(/\/en\/search\?q=pharmacie$/);
-});

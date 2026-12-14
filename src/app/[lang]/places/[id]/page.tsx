@@ -4,7 +4,9 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { isLocale, type Locale } from "@/i18n/config";
 import { formatDate, getDictionary, plural, type Dictionary } from "@/i18n/dictionaries";
+import { ActionBar } from "@/components/action-bar";
 import { PlaceObservations } from "@/components/place-observations";
+import { BackButton, ShareButton } from "@/components/top-bar";
 import { osmUrl } from "@/modules/places/osm";
 import { observationsForPlace } from "@/server/observations/queries";
 import { getPlace } from "@/server/places/queries";
@@ -49,7 +51,7 @@ export async function generateMetadata({
 
 export default function PlacePage({ params }: PageProps<"/[lang]/places/[id]">) {
   return (
-    <main id="main" className="mx-auto w-full max-w-3xl flex-1 px-4 py-6">
+    <main id="main" className="mx-auto w-full max-w-xl flex-1">
       <Suspense>
         <PlaceDetails params={params} />
       </Suspense>
@@ -76,54 +78,48 @@ function PlaceView({
 }) {
   return (
     <article>
-      <h1 className="text-2xl font-bold">{place.name}</h1>
-      {place.nameAr && (
-        <p lang="ar" dir="rtl" className="mt-1 text-xl">
-          {place.nameAr}
-        </p>
-      )}
-      {place.suggested && (
-        <p className="mt-2 inline-block rounded border border-current px-2 py-1 font-medium">
-          {dict.place.suggested}
-        </p>
-      )}
-      <p className="mt-2 text-lg">
-        {dict.categories[place.category]}
-        {place.address ? ` · ${place.address}` : ""}
-      </p>
-      <p className="mt-2">
-        <Link
-          href={`/${lang}/map?lat=${place.lat}&lng=${place.lng}`}
-          className="tap-target underline"
-        >
-          {dict.place.showOnMap}
-        </Link>
-      </p>
-
-      <section aria-labelledby="access-heading" className="mt-6">
-        <h2 id="access-heading" className="text-xl font-semibold">
-          {dict.place.accessibility}
-        </h2>
-        <p className="mt-2">
-          <Link
-            href={`/${lang}/places/${place.id}/observe`}
-            className="inline-flex min-h-11 items-center rounded bg-[#0b5394] px-5 text-lg font-medium text-white"
-          >
-            {dict.place.addObservation}
+      <div className="flex h-12 items-center justify-between px-2">
+        <BackButton fallback={`/${lang}`} label={dict.nav.back} />
+        <ShareButton title={place.name} label={dict.nav.share} copied={dict.nav.shareCopied} />
+      </div>
+      <header className="space-y-1.5 px-5 pt-1 pb-5">
+        <p className="text-body-m font-semibold text-pine">{dict.categories[place.category]}</p>
+        <h1 className="text-title-l font-semibold">{place.name}</h1>
+        {place.nameAr && (
+          <p lang="ar" dir="rtl" className="text-title-m">
+            {place.nameAr}
+          </p>
+        )}
+        {place.address && <p className="text-body-m text-muted">{place.address}</p>}
+        {place.suggested && (
+          <p className="inline-block rounded border-[1.5px] border-ink px-2 py-1 text-caption font-semibold">
+            {dict.place.suggested}
+          </p>
+        )}
+        <p>
+          <Link href={`/${lang}/map?lat=${place.lat}&lng=${place.lng}`} className="tap-target link">
+            {dict.place.showOnMap}
           </Link>
         </p>
-        <Suspense fallback={<p className="mt-2">{dict.place.loading}</p>}>
-          <PlaceObservations lang={lang} dict={dict} placeId={place.id} />
-        </Suspense>
-      </section>
+      </header>
+
+      <Suspense fallback={<p className="px-5">{dict.place.loading}</p>}>
+        <PlaceObservations lang={lang} dict={dict} placeId={place.id} />
+      </Suspense>
 
       {place.source === "osm" && place.osmType && place.osmId && (
-        <p className="mt-8 text-sm opacity-80">
-          <a href={osmUrl(place.osmType, place.osmId)} rel="noopener" className="underline">
+        <p className="band px-5 py-5 text-caption text-muted">
+          <a href={osmUrl(place.osmType, place.osmId)} rel="noopener" className="link-inline">
             {dict.place.source}
           </a>
         </p>
       )}
+
+      <ActionBar>
+        <Link href={`/${lang}/places/${place.id}/observe`} className="btn btn-mint w-full">
+          {dict.place.addObservation}
+        </Link>
+      </ActionBar>
     </article>
   );
 }

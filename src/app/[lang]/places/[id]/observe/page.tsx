@@ -1,3 +1,4 @@
+import { X } from "lucide-react";
 import type { Metadata } from "next";
 import { io } from "next/cache";
 import Link from "next/link";
@@ -26,7 +27,7 @@ export async function generateMetadata({
 
 export default function ObservePage({ params }: PageProps<"/[lang]/places/[id]/observe">) {
   return (
-    <main id="main" className="mx-auto w-full max-w-3xl flex-1 px-4 py-6">
+    <main id="main" className="mx-auto w-full max-w-xl flex-1">
       <Suspense>
         <Observe params={params} />
       </Suspense>
@@ -42,14 +43,16 @@ async function Observe({ params }: { params: PageProps<"/[lang]/places/[id]/obse
 
   const here = `/${lang}/places/${place.id}/observe`;
   const header = (
-    <>
-      <h1 className="text-2xl font-bold">{dict.observe.title}</h1>
-      <p className="mt-1 text-lg">
-        <Link href={`/${lang}/places/${place.id}`} className="tap-target underline">
-          {place.name}
-        </Link>
-      </p>
-    </>
+    <div className="flex h-12 items-center gap-1 px-2">
+      <Link
+        href={`/${lang}/places/${place.id}`}
+        aria-label={dict.nav.close}
+        className="flex size-12 shrink-0 items-center justify-center rounded-full"
+      >
+        <X size={24} strokeWidth={2} aria-hidden="true" />
+      </Link>
+      <h1 className="text-title-s font-semibold">{dict.observe.title}</h1>
+    </div>
   );
 
   // Missing steps are shown here rather than redirected to: the client
@@ -58,15 +61,13 @@ async function Observe({ params }: { params: PageProps<"/[lang]/places/[id]/obse
     return (
       <>
         {header}
-        <p className="mt-3">{dict.observe.signInFirst}</p>
-        <p className="mt-2">
-          <Link
-            href={`/${lang}/sign-in?next=${encodeURIComponent(here)}`}
-            className="inline-flex min-h-11 items-center rounded bg-[#0b5394] px-5 text-lg font-medium text-white"
-          >
+        <div className="space-y-4 px-5 pt-3">
+          <p className="text-title-m font-semibold">{place.name}</p>
+          <p>{dict.observe.signInFirst}</p>
+          <Link href={`/${lang}/sign-in?next=${encodeURIComponent(here)}`} className="btn btn-primary w-full">
             {dict.nav.signIn}
           </Link>
-        </p>
+        </div>
       </>
     );
   }
@@ -74,7 +75,8 @@ async function Observe({ params }: { params: PageProps<"/[lang]/places/[id]/obse
     return (
       <>
         {header}
-        <h2 className="mt-6 text-xl font-semibold">{dict.pseudonym.title}</h2>
+        <div className="px-5 pt-3">
+        <h2 className="text-title-m font-semibold">{dict.pseudonym.title}</h2>
         <p className="mt-2">{dict.pseudonym.intro}</p>
         <PseudonymForm
           action={savePseudonym.bind(null, lang, here)}
@@ -83,6 +85,7 @@ async function Observe({ params }: { params: PageProps<"/[lang]/places/[id]/obse
           current={null}
           currentAvatar={avatarFor(viewer.avatar, viewer.id)}
         />
+        </div>
       </>
     );
   }
@@ -92,13 +95,14 @@ async function Observe({ params }: { params: PageProps<"/[lang]/places/[id]/obse
   return (
     <>
       {header}
-      <p className="mt-3">{dict.observe.intro}</p>
       <ObservationForm
         action={createObservation.bind(null, lang as Locale, place.id)}
         dict={pickFormDict(dict)}
         today={today}
         earliest={earliestObservedOn(today)}
         displayName={viewer.displayName}
+        placeName={place.name}
+        changePlaceHref={`/${lang}/observe`}
       />
     </>
   );

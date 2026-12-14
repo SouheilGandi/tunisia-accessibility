@@ -1,9 +1,23 @@
 import type { Metadata, Viewport } from "next";
+import { Atkinson_Hyperlegible_Next, Readex_Pro } from "next/font/google";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { TabBar } from "@/components/tab-bar";
 import { isLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
-import { SiteHeader } from "@/components/site-header";
 import "../globals.css";
+
+// Served from this site at build time: no request to Google from readers.
+// Readex Pro for headings (it also covers Arabic, for later); Atkinson
+// Hyperlegible Next for text, designed for readers with low vision.
+const headingFont = Readex_Pro({ subsets: ["latin"], variable: "--font-readex", display: "swap" });
+// Next.js has no fallback metrics for this font yet, so none are generated.
+const bodyFont = Atkinson_Hyperlegible_Next({
+  subsets: ["latin"],
+  variable: "--font-atkinson",
+  display: "swap",
+  adjustFontFallback: false,
+});
 
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
@@ -23,7 +37,10 @@ export async function generateMetadata({
 }
 
 export const viewport: Viewport = {
-  themeColor: "#0b5394",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#141618" },
+  ],
 };
 
 export default async function RootLayout({
@@ -35,13 +52,27 @@ export default async function RootLayout({
   const dict = await getDictionary(lang);
 
   return (
-    <html lang={lang} dir="ltr" className="h-full antialiased">
-      <body className="min-h-full flex flex-col">
+    <html lang={lang} dir="ltr" className={`h-full antialiased ${headingFont.variable} ${bodyFont.variable}`}>
+      <body className="flex min-h-full flex-col">
         <a href="#main" className="skip-link">
           {dict.nav.skipToContent}
         </a>
-        <SiteHeader lang={lang} dict={dict} />
         {children}
+        {/* The bar reads the URL. Only routes with an unknown id wait for it,
+            and those (the place pages) hide the bar, so nothing is shown meanwhile. */}
+        <Suspense fallback={null}>
+          <TabBar
+            lang={lang}
+            labels={{
+              main: dict.nav.main,
+              feed: dict.nav.feed,
+              map: dict.nav.map,
+              add: dict.nav.add,
+              search: dict.nav.search,
+              profile: dict.nav.profile,
+            }}
+          />
+        </Suspense>
       </body>
     </html>
   );

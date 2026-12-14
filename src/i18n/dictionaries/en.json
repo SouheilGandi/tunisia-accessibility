@@ -8,36 +8,35 @@
     "feed": "Feed",
     "map": "Map",
     "search": "Search",
-    "language": "Language",
     "switchTo": "Français",
     "main": "Main navigation",
     "signIn": "Sign in",
     "signOut": "Sign out",
     "account": "Account",
-    "signedInAs": "Signed in: {name}"
+    "add": "Add",
+    "profile": "Profile",
+    "back": "Back",
+    "share": "Share",
+    "shareCopied": "Link copied.",
+    "close": "Close",
+    "area": "Greater Tunis"
   },
   "home": {
     "heading": "Wheelchair accessibility in Greater Tunis",
-    "intro": "Dated, first-hand observations about entrances, ramps, toilets and lifts. No overall score: every detail is shown with its date, including what is unknown."
+    "intro": "Dated, first-hand observations about the entrance, doors, getting around inside, toilets and parking. No overall score: every detail is shown with its date, including what is unknown."
   },
   "feed": {
     "loading": "Loading observations…",
     "empty": "No observations yet. Search for a place or open the map to add the first one.",
-    "newestFirst": "Newest first.",
-    "visitedBy": "Visited {date} by {name}",
     "formerContributor": "a former contributor",
-    "stale": "may be outdated",
     "readMore": "Read the full note",
     "showPhoto": "Show the photo ({size} KB)",
     "photoAltFallback": "Photo by {name} on site, {date}",
-    "confirmedOn": "Confirmed on site by someone else, most recently {date}",
     "showMore": "Show more observations",
     "limitReached": "For older observations, search for a place or use the map.",
     "nearMe": {
-      "heading": "Near me",
       "radiusLabel": "Distance",
       "radiusOption": "{km} km",
-      "submit": "Show observations near me",
       "privacy": "Your position is used for this search only. It is never stored.",
       "locating": "Finding your position…",
       "loading": "Loading nearby observations…",
@@ -51,9 +50,21 @@
       "unavailable": "Your position could not be found. Showing all observations.",
       "failed": "The search did not work. Showing all observations.",
       "mapLink": "Browse the map",
-      "showAll": "Show all observations",
-      "showMore": "Show more nearby observations"
-    }
+      "showMore": "Show more nearby observations",
+      "chip": "Near me"
+    },
+    "recent": "Recent",
+    "filterLabel": "Which observations to show",
+    "visitedOn": "Visited {date}",
+    "staleLabel": "Over 12 months old: may be outdated",
+    "confirmAction": "I was there too",
+    "confirmedBy": {
+      "one": "{count} person confirms, most recently {date}",
+      "other": "{count} people confirm, most recently {date}"
+    },
+    "notConfirmed": "Nobody has confirmed yet",
+    "searchPlaceholder": "Search for a place in Tunis",
+    "searchLabel": "Search for a place"
   },
   "categories": {
     "health": "Health",
@@ -80,32 +91,24 @@
     "external": "Found on OpenStreetMap, not in the guide yet",
     "externalHint": "These places have no observations yet.",
     "viewOnOsm": "View on OpenStreetMap",
-    "loading": "Searching…",
     "missing": "Can't find the place?",
     "addPlace": "Add it"
   },
   "place": {
-    "accessibility": "Accessibility",
     "noObservations": "No observations yet. Unknown does not mean accessible.",
     "showOnMap": "Show on map",
     "source": "Place data: © OpenStreetMap contributors (ODbL)",
     "notFound": "This place could not be found.",
     "addObservation": "Add an observation",
-    "summaryHeading": "What contributors found",
-    "summaryIntro": "Every item is dated. There is no overall score.",
-    "unknown": "Not checked yet. Unknown does not mean accessible.",
-    "conflicting": "Recent observations disagree.",
-    "stale": "may be outdated",
-    "seenOn": "seen {date}",
+    "unknown": "Nobody has checked yet. Unknown does not mean accessible.",
+    "conflicting": "Mixed reports: recent observations disagree.",
     "observationsHeading": "Observations",
     "observationCount": {
       "one": "{count} observation, latest {date}",
       "other": "{count} observations, latest {date}"
     },
     "visitedOn": "Visited {date}",
-    "postedBy": "by {name}",
     "formerContributor": "a former contributor",
-    "notCheckedList": "Not checked: {features}",
     "confirmedBy": {
       "one": "Confirmed by {count} person, most recently {date}",
       "other": "Confirmed by {count} people, most recently {date}"
@@ -117,7 +120,29 @@
     "photoAltFallback": "Photo by {name} on site, {date}",
     "loading": "Loading observations…",
     "showPhoto": "Show the photo ({size} KB)",
-    "suggested": "Added by a contributor, not yet reviewed"
+    "suggested": "Added by a contributor, not yet reviewed",
+    "summaryTitle": {
+      "one": "What {count} observation says",
+      "other": "What {count} observations say"
+    },
+    "latest": "Most recent: {date}, by {name}",
+    "detailsHeading": "Item by item",
+    "addThisItem": "Been there? Add this item.",
+    "latestAnswer": "{answer}, seen on site {date}",
+    "says": {
+      "yes": {
+        "one": "{count} says yes",
+        "other": "{count} say yes"
+      },
+      "partly": {
+        "one": "{count} says partly",
+        "other": "{count} say partly"
+      },
+      "no": {
+        "one": "{count} says no",
+        "other": "{count} say no"
+      }
+    }
   },
   "map": {
     "title": "Map",
@@ -125,7 +150,6 @@
     "listHeading": "Places visible on the map",
     "listEmpty": "No places in this area.",
     "listTruncated": "Zoom in to see more places.",
-    "open": "Open place",
     "loading": "Loading map…",
     "showMap": "Show the map",
     "hideMap": "Hide the map (saves data)",
@@ -134,40 +158,52 @@
     "selectedHeading": "Selected place:",
     "pointHeading": "Is a place missing here?",
     "pointIntro": "If a place is not on the map, you can add it at this spot.",
-    "openPlace": "Open the place page",
+    "openPlace": "See the place",
     "addObservationFor": "Add an observation: {name}",
     "addPlaceHere": "Add a place here",
     "addPlace": "Place missing? Add a place",
-    "close": "Close"
+    "close": "Close",
+    "filterLabel": "Which places to show",
+    "allPlaces": "All places",
+    "withObservations": "With observations",
+    "locate": "Show my position on the map",
+    "locateFailed": "Your position could not be found.",
+    "placeSummary": {
+      "one": "{category}, {count} observation, latest {date}",
+      "other": "{category}, {count} observations, latest {date}"
+    },
+    "placeNoObservations": "{category}, no observations yet",
+    "observationCount": {
+      "one": "{count} observation",
+      "other": "{count} observations"
+    },
+    "noObservationYet": "No observations yet"
   },
   "features": {
     "stepFreeEntrance": {
       "label": "Step-free entrance",
-      "hint": "At least one entrance with no step or sill over 2 cm."
-    },
-    "ramp": {
-      "label": "Ramp",
-      "hint": "A fixed or portable ramp over any steps."
+      "short": "Entrance",
+      "hint": "At least one entrance with no step or sill over 2 cm, or a ramp over the steps."
     },
     "doorWidth": {
-      "label": "Door width",
+      "label": "Door at least 80 cm wide",
+      "short": "Door",
       "hint": "Doors with at least 80 cm clear opening."
+    },
+    "interiorCirculation": {
+      "label": "Getting around inside",
+      "short": "Inside",
+      "hint": "Wide enough passages, and a working lift or ramp to reach the public areas."
     },
     "accessibleToilet": {
       "label": "Accessible toilet",
+      "short": "Toilet",
       "hint": "A toilet with turning space and a grab rail."
     },
-    "lift": {
-      "label": "Lift",
-      "hint": "A working lift to other floors."
-    },
     "parking": {
-      "label": "Parking",
+      "label": "Reserved parking space",
+      "short": "Parking",
       "hint": "A reserved space close to the entrance."
-    },
-    "pathSurface": {
-      "label": "Path surface",
-      "hint": "Flat, even ground from the street to the entrance and inside."
     }
   },
   "answers": {
@@ -177,7 +213,7 @@
     "notChecked": "Not checked"
   },
   "confirm": {
-    "summary": "Confirm (I was there too)",
+    "summary": "I was there too",
     "hint": "Only confirm if you went there yourself and found the same.",
     "dateLabel": "Date of your visit",
     "submit": "Confirm",
@@ -192,16 +228,16 @@
     }
   },
   "observe": {
-    "title": "Add an observation",
+    "title": "New observation",
     "signInFirst": "Sign in to add an observation. Only your pseudonym will be public.",
-    "intro": "Record what you saw yourself on a visit. Leave “Not checked” for anything you did not look at.",
+    "intro": "Only answer what you saw. “Not checked” is a useful answer.",
     "dateLabel": "Date of your visit",
     "dateHint": "Within the last 12 months.",
-    "checklistHeading": "Wheelchair checklist",
+    "checklistHeading": "Was it wheelchair accessible?",
     "noteLabel": "Note (optional)",
     "noteHint": "For example: steep ramp, bell at the entrance, helpful staff. {max} characters at most.",
     "photoLabel": "Photo (optional)",
-    "photoHint": "Avoid faces and number plates. Location and camera data are removed.",
+    "photoHint": "The photo's GPS position is removed before sending. Avoid faces and number plates.",
     "photoAltLabel": "Photo description (optional)",
     "photoAltHint": "What the photo shows, for people who cannot see it.",
     "photoPreparing": "Preparing the photo…",
@@ -222,7 +258,13 @@
       "photoAltTooLong": "The photo description is too long.",
       "photoInvalid": "The photo must be a JPEG image under 600 KB. Please choose it again.",
       "tooMany": "You have published many observations today. Please try again tomorrow."
-    }
+    },
+    "placeLabel": "Place",
+    "changePlace": "Change",
+    "changePlaceLabel": "Change place",
+    "photoAdd": "Add a photo",
+    "photoChange": "Change the photo",
+    "notePlaceholder": "E.g. the ramp is to the left of the main entrance."
   },
   "signIn": {
     "title": "Sign in",
@@ -372,5 +414,26 @@
       "outsideArea": "For now, the guide only covers Greater Tunis.",
       "tooMany": "You have added many places today. Please try again tomorrow."
     }
+  },
+  "access": {
+    "unknown": "Unknown",
+    "mixed": "Mixed reports",
+    "observationLabel": "Answers in this observation",
+    "summaryLabel": "What observations say, item by item",
+    "item": "{feature}: {state}"
+  },
+  "choosePlace": {
+    "title": "Add an observation",
+    "intro": "Which place did you visit? Search for it by name, then answer the checklist.",
+    "searchLabel": "Name of the place you visited",
+    "mapLink": "Choose the place on the map"
+  },
+  "profile": {
+    "title": "Profile",
+    "signedOutIntro": "Sign in to add observations and confirm other people's. Only your pseudonym is public.",
+    "edit": "Change pseudonym and avatar",
+    "choosePseudonym": "Choose a pseudonym",
+    "languageHeading": "Language",
+    "aboutHeading": "About"
   }
 }

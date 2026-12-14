@@ -17,7 +17,12 @@ export async function GET(request: Request) {
       type: "Feature",
       id: place.id,
       geometry: { type: "Point", coordinates: [place.lng, place.lat] },
-      properties: { id: place.id, name: place.name, category: place.category },
+      properties: {
+        id: place.id,
+        name: place.name,
+        category: place.category,
+        observations: place.observationCount,
+      },
     })),
   });
 }

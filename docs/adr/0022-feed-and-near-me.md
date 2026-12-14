@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: accepted; what feed items show amended by [0025-visual-design.md](0025-visual-design.md)
 ---
 
 # Home feed of observations, with a "near me" filter that keeps no position

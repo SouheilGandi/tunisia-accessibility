@@ -31,6 +31,7 @@ function observation(overrides: Partial<FeedObservation> = {}): FeedObservation 
     photoSize: null,
     photoAlt: null,
     latestConfirmedOn: null,
+    confirmationCount: 0,
     ...overrides,
   };
 }
@@ -110,40 +111,38 @@ describe("truncateNote", () => {
 });
 
 describe("toFeedEntry", () => {
-  it("lists only the features that were checked, in checklist order", () => {
+  it("lists every checklist item in order, unchecked ones as unknown", () => {
     const entry = toFeedEntry(
-      observation({ answers: { ...emptyAnswers(), lift: "no", stepFreeEntrance: "partly" } }),
+      observation({ answers: { ...emptyAnswers(), parking: "no", stepFreeEntrance: "partly" } }),
       now,
     );
     expect(entry.answers.map((a) => [a.feature, a.answer])).toEqual([
       ["stepFreeEntrance", "partly"],
-      ["lift", "no"],
+      ["doorWidth", "notChecked"],
+      ["interiorCirculation", "notChecked"],
+      ["accessibleToilet", "notChecked"],
+      ["parking", "no"],
     ]);
   });
 
-  it("labels each feature stale on its own schedule", () => {
-    // Five months old: stale for a lift (3 months), current for a ramp (12).
-    const entry = toFeedEntry(
-      observation({ observedOn: "2026-07-01", answers: { ...emptyAnswers(), ramp: "yes", lift: "yes" } }),
-      now,
-    );
-    expect(Object.fromEntries(entry.answers.map((a) => [a.feature, a.stale]))).toEqual({
-      ramp: false,
-      lift: true,
-    });
+  it("labels an observation stale after 12 months", () => {
+    const old = toFeedEntry(observation({ observedOn: "2025-12-14" }), now);
+    const recent = toFeedEntry(observation({ observedOn: "2025-12-15" }), now);
+    expect([old.stale, recent.stale]).toEqual([true, false]);
   });
 
   it("treats a recent confirmation as a fresh visit", () => {
     const entry = toFeedEntry(
       observation({
-        observedOn: "2026-07-01",
+        observedOn: "2025-07-01",
         latestConfirmedOn: "2026-12-01",
-        answers: { ...emptyAnswers(), lift: "yes" },
+        confirmationCount: 3,
+        answers: { ...emptyAnswers(), parking: "yes" },
       }),
       now,
     );
-    expect(entry.answers[0].stale).toBe(false);
-    expect(entry.latestConfirmedOn).toBe("2026-12-01");
+    expect(entry.stale).toBe(false);
+    expect([entry.latestConfirmedOn, entry.confirmationCount]).toEqual(["2026-12-01", 3]);
   });
 
   it("shortens the note and keeps the photo details", () => {

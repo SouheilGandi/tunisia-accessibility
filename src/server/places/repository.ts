@@ -85,9 +85,17 @@ export async function placesInBBox(
   db: Database,
   [west, south, east, north]: BBox,
   limit = 500,
-): Promise<Place[]> {
+): Promise<(Place & { observationCount: number })[]> {
   const rows = await db
-    .select(columns)
+    .select({
+      ...columns,
+      // Shown on map pins: how much there is to read, never a score. Plain
+      // names on purpose: in a single-table select Drizzle drops the table
+      // from interpolated columns, and "place_id = id" would match nothing.
+      observationCount: sql<number>`(
+        select count(*)::int from observations where observations.place_id = places.id
+      )`,
+    })
     .from(places)
     .where(
       sql`${places.location} && ST_MakeEnvelope(${west}, ${south}, ${east}, ${north}, 4326)`,
@@ -98,7 +106,7 @@ export async function placesInBBox(
       sql`${places.location} <-> ST_SetSRID(ST_MakePoint(${(west + east) / 2}, ${(south + north) / 2}), 4326)`,
     )
     .limit(limit);
-  return rows.map(toPlace);
+  return rows.map((row) => ({ ...toPlace(row), observationCount: row.observationCount }));
 }
 
 /** Inserts or refreshes imported places, keyed by their OpenStreetMap id. */

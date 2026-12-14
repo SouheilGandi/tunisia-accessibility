@@ -23,8 +23,8 @@ export default async function NewPlacePage({ params, searchParams }: PageProps<"
   if (!isLocale(lang)) notFound();
   const dict = await getDictionary(lang);
   return (
-    <main id="main" className="mx-auto w-full max-w-3xl flex-1 px-4 py-6">
-      <h1 className="text-2xl font-bold">{dict.newPlace.title}</h1>
+    <main id="main" className="mx-auto w-full max-w-xl flex-1 px-5 pt-4 pb-8">
+      <h1 className="text-title-l font-semibold">{dict.newPlace.title}</h1>
       <p className="mt-3">{dict.newPlace.intro}</p>
       <Suspense>
         <Content lang={lang} dict={dict} searchParams={searchParams} />
@@ -68,7 +68,7 @@ async function Content({
         <p className="mt-2">
           <Link
             href={`/${lang}/sign-in?next=${encodeURIComponent(here)}`}
-            className="inline-flex min-h-11 items-center rounded bg-[#0b5394] px-5 text-lg font-medium text-white"
+            className="btn btn-primary w-full"
           >
             {dict.nav.signIn}
           </Link>
@@ -79,7 +79,7 @@ async function Content({
   if (!viewer.displayName) {
     return (
       <>
-        <h2 className="mt-6 text-xl font-semibold">{dict.pseudonym.title}</h2>
+        <h2 className="mt-6 text-title-m font-semibold">{dict.pseudonym.title}</h2>
         <p className="mt-2">{dict.pseudonym.intro}</p>
         <PseudonymForm
           action={savePseudonym.bind(null, lang, here)}
