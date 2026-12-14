@@ -29,6 +29,12 @@ test("switches to English", async ({ page }) => {
   );
 });
 
+test("search engines are kept out until the pilot, link previews are not", async ({ request }) => {
+  const robots = await (await request.get("/robots.txt")).text();
+  expect(robots).toMatch(/User-Agent: \*\s+Disallow: \//);
+  expect(robots).toMatch(/User-Agent: WhatsApp\s+(User-Agent: .*\s+)*Allow: \//);
+});
+
 for (const lang of ["fr", "en"]) {
   test(`home page has no WCAG 2.2 AA violations (${lang})`, async ({ page }) => {
     await page.goto(`/${lang}`);
