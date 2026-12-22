@@ -1,6 +1,6 @@
 "use client";
 
-import { Navigation, X } from "lucide-react";
+import { List, Navigation, X } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -37,6 +37,8 @@ export interface MapStrings {
   loading: string;
   showMap: string;
   hideMap: string;
+  /** "See the list ({count})" */
+  showList: string;
   noMap: string;
   lightDataNote: string;
   selectedHeading: string;
@@ -380,6 +382,12 @@ export function PlacesMap({ lang, strings }: { lang: Locale; strings: MapStrings
 
   const shown = features?.filter((f) => !onlyObserved || f.properties.observations > 0) ?? null;
 
+  function showListBelow() {
+    const heading = document.getElementById("map-list-heading");
+    heading?.scrollIntoView({ block: "start" });
+    heading?.focus({ preventScroll: true });
+  }
+
   const filters = (
     <div role="group" aria-label={strings.filterLabel} className="flex flex-wrap gap-2">
       <button type="button" onClick={() => setOnlyObserved(false)} aria-pressed={!onlyObserved} className="chip">
@@ -430,6 +438,17 @@ export function PlacesMap({ lang, strings }: { lang: Locale; strings: MapStrings
               <Navigation size={22} strokeWidth={2} aria-hidden="true" />
             </button>
           )}
+          {/* Dragging pans the map, so on a phone the list below is out of reach without this. */}
+          {!selection && shown !== null && (
+            <button
+              type="button"
+              onClick={showListBelow}
+              className="absolute start-5 bottom-12 z-10 flex min-h-12 items-center gap-2 rounded-full border-[1.5px] border-ink bg-paper px-4 font-semibold text-ink"
+            >
+              <List size={20} strokeWidth={2} aria-hidden="true" />
+              {format(strings.showList, { count: String(shown.length) })}
+            </button>
+          )}
           <p role="status" className="sr-only">
             {locateFailed ? strings.locateFailed : ""}
           </p>
@@ -456,7 +475,7 @@ export function PlacesMap({ lang, strings }: { lang: Locale; strings: MapStrings
 
       <section aria-labelledby="map-list-heading" className="px-5 pt-6">
         <div className="flex flex-wrap items-center justify-between gap-x-4">
-          <h2 id="map-list-heading" className="text-title-m font-semibold">
+          <h2 id="map-list-heading" tabIndex={-1} className="scroll-mt-4 text-title-m font-semibold">
             {strings.listHeading}
           </h2>
           {mode === "shown" && (

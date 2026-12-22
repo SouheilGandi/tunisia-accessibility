@@ -179,7 +179,8 @@
       "one": "{count} observation",
       "other": "{count} observations"
     },
-    "noObservationYet": "Pas encore d'observation"
+    "noObservationYet": "Pas encore d'observation",
+    "showList": "Voir la liste ({count})"
   },
   "features": {
     "stepFreeEntrance": {
@@ -500,5 +501,11 @@
       "one": "File de modération ({count} élément)",
       "other": "File de modération ({count} éléments)"
     }
+  },
+  "notFound": {
+    "title": "Page introuvable",
+    "body": "Cette page n'existe pas ou a été retirée.",
+    "toFeed": "Retour au fil",
+    "toSearch": "Chercher un lieu"
   }
 }

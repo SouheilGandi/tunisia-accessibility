@@ -18,7 +18,7 @@ async function expectNoA11yViolations(page: Page) {
  * started streaming, so the test looks at what the reader sees.
  */
 async function expectNotFound(page: Page) {
-  await expect(page.getByRole("heading", { level: 1, name: "404" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Page introuvable" })).toBeVisible();
 }
 
 /** A fresh browser signed in as a moderator, on the queue page. */

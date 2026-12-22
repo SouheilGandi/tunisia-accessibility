@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { savePseudonym } from "@/app/[lang]/pseudonym/actions";
 import { PlaceSuggestionForm } from "@/components/place-suggestion-form";
 import { PseudonymForm } from "@/components/pseudonym-form";
+import { BackButton } from "@/components/top-bar";
 import { isLocale, type Locale } from "@/i18n/config";
 import { avatarFor } from "@/modules/accounts/avatars";
 import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
@@ -23,12 +24,17 @@ export default async function NewPlacePage({ params, searchParams }: PageProps<"
   if (!isLocale(lang)) notFound();
   const dict = await getDictionary(lang);
   return (
-    <main id="main" className="mx-auto w-full max-w-xl flex-1 px-5 pt-4 pb-8">
-      <h1 className="text-title-l font-semibold">{dict.newPlace.title}</h1>
-      <p className="mt-3">{dict.newPlace.intro}</p>
-      <Suspense>
-        <Content lang={lang} dict={dict} searchParams={searchParams} />
-      </Suspense>
+    <main id="main" className="mx-auto w-full max-w-xl flex-1 pb-8">
+      <div className="flex h-12 items-center px-2">
+        <BackButton fallback={`/${lang}/search`} label={dict.nav.back} />
+      </div>
+      <div className="px-5">
+        <h1 className="text-title-l font-semibold">{dict.newPlace.title}</h1>
+        <p className="mt-3">{dict.newPlace.intro}</p>
+        <Suspense>
+          <Content lang={lang} dict={dict} searchParams={searchParams} />
+        </Suspense>
+      </div>
     </main>
   );
 }

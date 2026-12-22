@@ -32,6 +32,7 @@ export default async function MapPage({ params }: PageProps<"/[lang]/map">) {
             loading: dict.map.loading,
             showMap: dict.map.showMap,
             hideMap: dict.map.hideMap,
+            showList: dict.map.showList,
             noMap: dict.map.noMap,
             lightDataNote: dict.map.lightDataNote,
             selectedHeading: dict.map.selectedHeading,

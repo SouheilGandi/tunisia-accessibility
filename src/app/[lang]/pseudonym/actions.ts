@@ -1,7 +1,7 @@
 "use server";
 
 import { updateTag } from "next/cache";
-import { redirect } from "next/navigation";
+import { redirect, RedirectType } from "next/navigation";
 import { safeReturnPath, type Locale } from "@/i18n/config";
 import { isAvatarId } from "@/modules/accounts/avatars";
 import { validatePseudonym, type PseudonymError } from "@/modules/contributors/pseudonym";
@@ -38,5 +38,5 @@ export async function savePseudonym(
   await setAvatar(db(), viewer.id, avatar);
   // Pseudonyms and avatars appear on every observation list.
   updateTag(observationTags.all);
-  redirect(target);
+  redirect(target, RedirectType.replace);
 }

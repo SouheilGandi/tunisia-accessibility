@@ -16,14 +16,17 @@ export interface TabBarLabels {
 
 type Tab = "feed" | "map" | "add" | "search" | "profile";
 
-/** Pages about one place have their own top bar and bottom action instead. */
-const withoutTabBar = /^\/(fr|en)\/places\//;
+/**
+ * Pages about one place have their own top bar and bottom action instead.
+ * Adding a new place is not one of them: it keeps the tab bar, like the Add tab.
+ */
+const withoutTabBar = /^\/(fr|en)\/places\/(?!new(\/|$))/;
 
 function activeTab(path: string, lang: Locale): Tab | null {
   const rest = path.slice(`/${lang}`.length) || "/";
   if (rest === "/") return "feed";
   if (rest.startsWith("/map")) return "map";
-  if (rest.startsWith("/observe")) return "add";
+  if (rest.startsWith("/observe") || /^\/places\/new(\/|$)/.test(rest)) return "add";
   if (rest.startsWith("/search")) return "search";
   if (/^\/(profile|sign-in|sign-up|forgot-password|pseudonym)/.test(rest)) return "profile";
   return null;
