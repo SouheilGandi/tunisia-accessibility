@@ -2,7 +2,7 @@
 
 import { APIError } from "better-auth/api";
 import { headers } from "next/headers";
-import { redirect } from "next/navigation";
+import { redirect, RedirectType } from "next/navigation";
 import { safeReturnPath, type Locale } from "@/i18n/config";
 import { normalizeEmail, validatePassword, type PasswordError } from "@/modules/accounts/credentials";
 import { attemptGuard } from "@/server/accounts/limits";
@@ -71,5 +71,5 @@ export async function resetPassword(
     redirect(`/${lang}/sign-in`);
   }
   const target = safeReturnPath(lang, next);
-  redirect(displayName ? target : `/${lang}/pseudonym?next=${encodeURIComponent(target)}`);
+  redirect(displayName ? target : `/${lang}/pseudonym?next=${encodeURIComponent(target)}`, RedirectType.replace);
 }

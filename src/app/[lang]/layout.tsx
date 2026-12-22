@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Atkinson_Hyperlegible_Next, Readex_Pro } from "next/font/google";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { NavigationTracker } from "@/components/navigation-history";
 import { TabBar } from "@/components/tab-bar";
 import { isLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
@@ -61,6 +62,7 @@ export default async function RootLayout({
         {/* The bar reads the URL. Only routes with an unknown id wait for it,
             and those (the place pages) hide the bar, so nothing is shown meanwhile. */}
         <Suspense fallback={null}>
+          <NavigationTracker />
           <TabBar
             lang={lang}
             labels={{

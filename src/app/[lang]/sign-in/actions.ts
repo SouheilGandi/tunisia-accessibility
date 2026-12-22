@@ -2,7 +2,7 @@
 
 import { APIError } from "better-auth/api";
 import { headers } from "next/headers";
-import { redirect } from "next/navigation";
+import { redirect, RedirectType } from "next/navigation";
 import { safeReturnPath, type Locale } from "@/i18n/config";
 import { parseIdentifier } from "@/modules/accounts/credentials";
 import { attemptGuard } from "@/server/accounts/limits";
@@ -69,7 +69,7 @@ export async function passwordSignIn(
     await guard.record();
     return { identifier: raw, error: "invalid" };
   }
-  redirect(afterSignIn(lang, next, displayName));
+  redirect(afterSignIn(lang, next, displayName), RedirectType.replace);
 }
 
 export interface ConfirmEmailState {
@@ -101,7 +101,7 @@ export async function confirmEmail(
     if (authErrorCode(error) === undefined) throw error;
     return { email, error: "invalidCode" };
   }
-  redirect(afterSignIn(lang, next, displayName));
+  redirect(afterSignIn(lang, next, displayName), RedirectType.replace);
 }
 
 /** Sends a confirmation code, within the email limits. */

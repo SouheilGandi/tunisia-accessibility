@@ -1,7 +1,7 @@
 "use server";
 
 import { updateTag } from "next/cache";
-import { redirect } from "next/navigation";
+import { redirect, RedirectType } from "next/navigation";
 import type { Locale } from "@/i18n/config";
 import type { PlaceCategory } from "@/modules/places/categories";
 import { validatePlaceSuggestion, type PlaceSuggestionError } from "@/modules/places/suggestion";
@@ -56,5 +56,5 @@ export async function suggestPlace(
   const id = await repo.insertSuggestedPlace(db(), result.value, viewer.id);
   updateTag("places");
   // Most people add a place in order to describe its access.
-  redirect(`/${lang}/places/${id}/observe`);
+  redirect(`/${lang}/places/${id}/observe`, RedirectType.replace);
 }

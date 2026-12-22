@@ -4,6 +4,7 @@ import { ChevronLeft, Share } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type MouseEvent } from "react";
+import { canGoBackInApp } from "./navigation-history";
 
 const iconButton = "flex size-12 items-center justify-center rounded-full";
 
@@ -14,8 +15,7 @@ const iconButton = "flex size-12 items-center justify-center rounded-full";
 export function BackButton({ fallback, label }: { fallback: string; label: string }) {
   const router = useRouter();
   function onClick(event: MouseEvent<HTMLAnchorElement>) {
-    const sameSite = document.referrer.startsWith(window.location.origin);
-    if (sameSite && window.history.length > 1) {
+    if (canGoBackInApp()) {
       event.preventDefault();
       router.back();
     }

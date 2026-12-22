@@ -1,7 +1,7 @@
 "use server";
 
 import { updateTag } from "next/cache";
-import { redirect } from "next/navigation";
+import { redirect, RedirectType } from "next/navigation";
 import type { Locale } from "@/i18n/config";
 import { validateConfirmation, type ConfirmationError } from "@/modules/observations/confirmation";
 import { todayInTunis } from "@/modules/observations/dates";
@@ -71,7 +71,7 @@ export async function createObservation(
   });
   updateTag(observationTags.place(placeId));
   updateTag(observationTags.all);
-  redirect(`/${lang}/places/${placeId}#observation-${id}`);
+  redirect(`/${lang}/places/${placeId}#observation-${id}`, RedirectType.replace);
 }
 
 export interface ConfirmState {

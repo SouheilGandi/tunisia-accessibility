@@ -179,7 +179,8 @@
       "one": "{count} observation",
       "other": "{count} observations"
     },
-    "noObservationYet": "No observations yet"
+    "noObservationYet": "No observations yet",
+    "showList": "See the list ({count})"
   },
   "features": {
     "stepFreeEntrance": {
@@ -500,5 +501,11 @@
       "one": "Moderation queue ({count} item)",
       "other": "Moderation queue ({count} items)"
     }
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "This page doesn't exist or has been removed.",
+    "toFeed": "Back to the feed",
+    "toSearch": "Search for a place"
   }
 }
