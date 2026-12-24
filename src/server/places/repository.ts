@@ -230,6 +230,24 @@ export async function upsertOsmPlaces(db: Database, inputs: OsmPlaceInput[]): Pr
   return written;
 }
 
+/** Places within `meters` of the reader, nearest first, with their distance. */
+export async function placesAround(
+  db: Database,
+  { lng, lat }: { lng: number; lat: number },
+  meters: number,
+  limit: number,
+): Promise<(Place & { meters: number })[]> {
+  const point = sql`ST_SetSRID(ST_MakePoint(${lng}, ${lat}), 4326)::geography`;
+  const distance = sql<number>`ST_Distance(${places.location}::geography, ${point})`;
+  const rows = await db
+    .select({ ...columns, meters: distance })
+    .from(places)
+    .where(and(isNull(places.hiddenAt), sql`ST_DWithin(${places.location}::geography, ${point}, ${meters})`))
+    .orderBy(distance, places.name)
+    .limit(limit);
+  return rows.map(({ meters, ...row }) => ({ ...toPlace(row), meters }));
+}
+
 /** Places within `meters` of a point, nearest first, to catch duplicates. */
 export async function nearbyPlaces(
   db: Database,

@@ -484,9 +484,26 @@
   },
   "choosePlace": {
     "title": "Ajouter une observation",
-    "intro": "Quel lieu avez-vous visité ? Cherchez-le par son nom, puis répondez à la liste.",
+    "intro": "Quel lieu avez-vous visité ? Choisissez-le, puis répondez à la liste.",
     "searchLabel": "Nom du lieu visité",
     "mapLink": "Choisir le lieu sur la carte"
+  },
+  "nearbyPlaces": {
+    "button": "Trouver les lieux autour de moi",
+    "privacy": "Votre position sert seulement à cette recherche. Elle n'est jamais enregistrée.",
+    "orSearch": "Ou cherchez par nom",
+    "listLabel": "Lieux autour de vous",
+    "distance": "environ {meters} m",
+    "found": {
+      "one": "{count} lieu à moins de {meters} m.",
+      "other": "{count} lieux à moins de {meters} m, les plus proches d'abord."
+    },
+    "none": "Aucun lieu du guide à moins de {meters} m.",
+    "missing": "Votre lieu n'est pas là ? Ajoutez-le",
+    "locating": "Recherche de votre position…",
+    "denied": "L'accès à votre position a été refusé. Cherchez le lieu par son nom.",
+    "unavailable": "Votre position n'a pas pu être trouvée. Cherchez le lieu par son nom.",
+    "failed": "La recherche n'a pas fonctionné. Réessayez, ou cherchez le lieu par son nom."
   },
   "profile": {
     "title": "Profil",
