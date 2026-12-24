@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "Accessibilité Tunisie",
+    "shortTitle": "Accessibilité",
     "description": "Un guide communautaire de l'accessibilité pour les personnes en fauteuil roulant, en commençant par le Grand Tunis."
   },
   "nav": {
@@ -599,5 +600,13 @@
     "body": "Cette page n'existe pas ou a été retirée.",
     "toFeed": "Retour au fil",
     "toSearch": "Chercher un lieu"
+  },
+  "offline": {
+    "title": "Vous êtes hors connexion",
+    "intro": "Cette page n'a pas pu être chargée. Réessayez quand vous aurez du réseau.",
+    "savedHeading": "Lieux consultés récemment",
+    "none": "Aucun lieu enregistré sur cet appareil. Les prochains lieux que vous ouvrirez resteront lisibles sans connexion.",
+    "banner": "Vous êtes hors connexion. Cette copie date du {date} : la page a pu changer depuis.",
+    "listLabel": "Voir les autres lieux enregistrés"
   }
 }

@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { isLocale, type Locale } from "@/i18n/config";
 import { formatDate, getDictionary, plural, type Dictionary } from "@/i18n/dictionaries";
 import { ActionBar } from "@/components/action-bar";
+import { SaveOfflineCopy } from "@/components/offline-copy";
 import { PlaceObservations } from "@/components/place-observations";
 import { BackButton, ShareButton } from "@/components/top-bar";
 import { osmUrl } from "@/modules/places/osm";
@@ -79,6 +80,12 @@ function PlaceView({
 }) {
   return (
     <article>
+      <SaveOfflineCopy
+        lang={lang}
+        placeId={place.id}
+        name={place.name}
+        labels={{ banner: dict.offline.banner, listLabel: dict.offline.listLabel }}
+      />
       <div className="flex h-12 items-center justify-between px-2">
         <BackButton fallback={`/${lang}`} label={dict.nav.back} />
         <ShareButton title={place.name} label={dict.nav.share} copied={dict.nav.shareCopied} />
