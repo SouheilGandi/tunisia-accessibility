@@ -63,6 +63,13 @@ function createAuth() {
     // Stay signed in for 90 days, renewed at most once a day while in use,
     // so people who come back regularly never have to sign in again.
     session: { expiresIn: 90 * day, updateAge: day },
+    // Better Auth would keep each session's network address and browser.
+    // Nothing here uses them, and the privacy page says they are not kept.
+    databaseHooks: {
+      session: {
+        create: { before: async (session) => ({ data: { ...session, ipAddress: null, userAgent: null } }) },
+      },
+    },
     emailAndPassword: {
       enabled: true,
       requireEmailVerification: true,

@@ -608,5 +608,51 @@
     "none": "Aucun lieu enregistré sur cet appareil. Les prochains lieux que vous ouvrirez resteront lisibles sans connexion.",
     "banner": "Vous êtes hors connexion. Cette copie date du {date} : la page a pu changer depuis.",
     "listLabel": "Voir les autres lieux enregistrés"
+  },
+  "deleteAccount": {
+    "title": "Supprimer mon compte",
+    "signInFirst": "Connectez-vous pour supprimer votre compte.",
+    "what": "Votre adresse e-mail, votre mot de passe, votre pseudonyme et votre avatar seront effacés tout de suite. C'est définitif.",
+    "observations": "Vos observations aident d'autres personnes : elles restent affichées, signées « un ancien contributeur ». Vous pouvez aussi les effacer.",
+    "withObservations": "Supprimer aussi mes observations, mes photos et mes confirmations.",
+    "understood": "Je comprends que mon compte ne pourra pas être récupéré.",
+    "submit": "Supprimer mon compte",
+    "done": "Votre compte a été supprimé."
+  },
+  "privacy": {
+    "title": "Confidentialité",
+    "intro": "Ce que ce guide garde sur vous, pourquoi, et comment l'effacer. Pas de publicité, pas de traceurs, rien n'est vendu.",
+    "sections": {
+      "public": {
+        "heading": "Ce que tout le monde voit",
+        "body": "Votre pseudonyme, votre avatar et vos observations : le lieu, la date de visite, vos réponses, votre note et votre photo. Quand vous confirmez une observation, la date est affichée, mais pas votre pseudonyme."
+      },
+      "account": {
+        "heading": "Ce qui reste privé",
+        "body": "Votre adresse e-mail sert à confirmer votre compte et à changer de mot de passe. Votre mot de passe est stocké sous une forme illisible. Avec Google, nous gardons seulement votre adresse e-mail. Vos signalements sont vus uniquement par les modérateurs. L'adresse réseau et le navigateur ne sont pas enregistrés avec votre connexion."
+      },
+      "position": {
+        "heading": "Votre position",
+        "body": "Elle sert à une seule recherche, quand vous la demandez, et n'est jamais enregistrée. La position GPS et les autres données cachées dans vos photos sont effacées. Le lieu et la date de vos observations sont publics : ils montrent où vous étiez ce jour-là."
+      },
+      "device": {
+        "heading": "Sur votre appareil",
+        "body": "Un cookie vous garde connecté. Votre navigateur retient aussi si vous avez masqué la carte, et une copie des 20 derniers lieux ouverts pour les lire sans connexion. Effacez les données du site dans votre navigateur pour tout supprimer."
+      },
+      "services": {
+        "heading": "Les services utilisés",
+        "body": "Vercel héberge le site et Neon la base de données. Brevo envoie les e-mails. Comme pour tout site, l'hébergeur reçoit votre adresse réseau.\nLa carte vient d'OpenFreeMap : votre appareil s'y connecte directement, ce qui lui montre votre adresse réseau et la zone affichée.\nSi un lieu n'est pas dans le guide, les mots cherchés sont envoyés à OpenStreetMap, sans rien sur vous."
+      },
+      "leave": {
+        "heading": "Corriger ou effacer",
+        "body": "Dans Profil, vous pouvez supprimer chaque observation, ou votre compte entier. Une copie peut rester un certain temps dans le navigateur de quelqu'un qui a déjà ouvert la page."
+      },
+      "contact": {
+        "heading": "Une question ?",
+        "body": "Écrivez-nous sur la page du projet. Elle est publique : n'y mettez pas d'informations personnelles."
+      }
+    },
+    "contactLink": "Poser une question sur GitHub",
+    "updated": "Dernière mise à jour : {date}"
   }
 }

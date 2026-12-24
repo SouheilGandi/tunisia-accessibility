@@ -20,6 +20,8 @@ export default async function globalSetup() {
   if (!url) return;
 
   const name = decodeURIComponent(new URL(url).pathname.slice(1));
+  // What follows hides everything posted there, so never a real database.
+  if (!name.includes("e2e")) throw new Error(`E2E_DATABASE_URL must name a database with "e2e" in it, not "${name}"`);
   const server = new URL(url);
   server.pathname = "/postgres";
   const admin = new Client({ connectionString: server.toString() });
@@ -46,6 +48,9 @@ export default async function globalSetup() {
       from "user" u
       where u.id = places.created_by and u.email like 'e2e-%@example.test' and places.hidden_at is null
     `);
+    // The same for observations: hundreds on one fixture place make its page slow.
+    // All of them, as a test may have deleted the author's account.
+    await pool.query("update observations set hidden_at = now() where hidden_at is null");
   } finally {
     await pool.end();
   }

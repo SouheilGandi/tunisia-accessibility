@@ -20,12 +20,14 @@ const signedOut = [
   "/sign-up",
   "/forgot-password",
   "/profile",
+  "/privacy",
   `/places/${place}`,
   "/no/such/page",
 ];
 const signedIn = [
   "/profile",
   "/profile/observations",
+  "/profile/delete",
   "/pseudonym",
   "/places/new?lat=36.7&lng=10.0",
   "/moderation",

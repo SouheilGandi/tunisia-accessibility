@@ -608,5 +608,51 @@
     "none": "No places saved on this device. The next places you open will stay readable without a connection.",
     "banner": "You are offline. This copy was made on {date}, so the page may have changed since.",
     "listLabel": "See the other saved places"
+  },
+  "deleteAccount": {
+    "title": "Delete my account",
+    "signInFirst": "Sign in to delete your account.",
+    "what": "Your email address, password, pseudonym and avatar will be erased right away. This cannot be undone.",
+    "observations": "Your observations help other people, so they stay visible, signed “a former contributor”. You can erase them too.",
+    "withObservations": "Also delete my observations, photos and confirmations.",
+    "understood": "I understand that my account cannot be recovered.",
+    "submit": "Delete my account",
+    "done": "Your account has been deleted."
+  },
+  "privacy": {
+    "title": "Privacy",
+    "intro": "What this guide keeps about you, why, and how to erase it. No ads, no trackers, and nothing is sold.",
+    "sections": {
+      "public": {
+        "heading": "What everyone can see",
+        "body": "Your pseudonym, your avatar and your observations: the place, the date of your visit, your answers, your note and your photo. When you confirm an observation, the date is shown but not your pseudonym."
+      },
+      "account": {
+        "heading": "What stays private",
+        "body": "Your email address is used to confirm your account and to change your password. Your password is stored in an unreadable form. With Google, we only keep your email address. Your reports are only seen by moderators. Your network address and browser are not saved with your sign-in."
+      },
+      "position": {
+        "heading": "Your position",
+        "body": "It is used for a single search, when you ask for it, and is never stored. The GPS position and other hidden data in your photos are removed. The place and date of your observations are public: they show where you were that day."
+      },
+      "device": {
+        "heading": "On your device",
+        "body": "A cookie keeps you signed in. Your browser also remembers whether you hid the map, and keeps a copy of the last 20 places you opened so you can read them offline. Clear this site's data in your browser to remove it all."
+      },
+      "services": {
+        "heading": "Services we use",
+        "body": "Vercel hosts the site and Neon the database. Brevo sends the emails. As with any website, the host receives your network address.\nThe map comes from OpenFreeMap: your device connects to it directly, which shows it your network address and the area on screen.\nIf a place is not in the guide, the words you searched for are sent to OpenStreetMap, with nothing about you."
+      },
+      "leave": {
+        "heading": "Correct or erase",
+        "body": "In Profile, you can delete any observation, or your whole account. A copy may stay for a while in the browser of someone who already opened the page."
+      },
+      "contact": {
+        "heading": "A question?",
+        "body": "Write to us on the project page. It is public, so do not include personal information."
+      }
+    },
+    "contactLink": "Ask a question on GitHub",
+    "updated": "Last updated: {date}"
   }
 }
