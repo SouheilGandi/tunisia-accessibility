@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "Tunisia Accessibility",
+    "shortTitle": "Accessibility",
     "description": "A community accessibility guide for wheelchair users, starting in Greater Tunis."
   },
   "nav": {
@@ -599,5 +600,13 @@
     "body": "This page doesn't exist or has been removed.",
     "toFeed": "Back to the feed",
     "toSearch": "Search for a place"
+  },
+  "offline": {
+    "title": "You are offline",
+    "intro": "This page could not be loaded. Try again when you have a connection.",
+    "savedHeading": "Places you opened recently",
+    "none": "No places saved on this device. The next places you open will stay readable without a connection.",
+    "banner": "You are offline. This copy was made on {date}, so the page may have changed since.",
+    "listLabel": "See the other saved places"
   }
 }

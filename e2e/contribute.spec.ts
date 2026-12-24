@@ -63,10 +63,10 @@ test("a contributor adds a missing place, and a second one is warned about the d
 }) => {
   await signInAs(context, uniquePseudonym("Nour"));
   const name = uniquePseudonym("Bureau de poste");
-  // A random spot in La Marsa, away from the fixture places and from places
-  // left by earlier local runs.
-  const lat = (36.86 + Math.random() * 0.03).toFixed(4);
-  const lng = (10.3 + Math.random() * 0.03).toFixed(4);
+  // A random spot in a wide area west of Tunis, away from the fixture places.
+  // Wide, because places left by earlier local runs also count as duplicates.
+  const lat = (36.66 + Math.random() * 0.12).toFixed(4);
+  const lng = (9.86 + Math.random() * 0.2).toFixed(4);
   const spot = `lat=${lat}&lng=${lng}`;
 
   await page.goto(`/fr/places/new?${spot}&name=${encodeURIComponent(name)}`);
