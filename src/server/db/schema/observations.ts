@@ -11,6 +11,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import type { Answers } from "../../../modules/observations/observation";
+import type { StoredEntrance } from "../../../modules/observations/entrance";
 import { user } from "./auth";
 import { places } from "./places";
 
@@ -43,7 +44,8 @@ export const observations = pgTable(
     // Calendar date of the visit, in Tunis.
     observedOn: date("observed_on", { mode: "string" }).notNull(),
     // Every feature in src/modules/observations/features.ts, "notChecked" included.
-    answers: jsonb("answers").$type<Answers>().notNull(),
+    // plus the steps and ramp at the entrance (ADR 0028).
+    answers: jsonb("answers").$type<Answers & Partial<StoredEntrance>>().notNull(),
     note: text("note"),
     photoId: uuid("photo_id").references(() => photos.id, { onDelete: "set null" }),
     photoAlt: text("photo_alt"),

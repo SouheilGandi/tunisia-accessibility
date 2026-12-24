@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { AccessStrip, accessLabels } from "@/components/access-strip";
+import { EntranceLine } from "@/components/entrance-line";
 import { StaleLabel } from "@/components/feed-item";
 import { FocusedStatus } from "@/components/focused-status";
 import { photoUrl } from "@/components/photo-url";
@@ -142,6 +143,7 @@ function OwnCard({
         labels={accessLabels(dict)}
         label={dict.access.observationLabel}
       />
+      <EntranceLine lang={lang} labels={dict} entrance={observation.entrance} />
       {/* A hidden observation's photo is no longer served (ADR 0026). */}
       {observation.photoId && block !== "hidden" && (
         <PhotoView

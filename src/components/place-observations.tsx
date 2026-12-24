@@ -7,6 +7,7 @@ import { format, formatDate, formatList, plural } from "@/i18n/format";
 import { confirmObservation } from "@/app/[lang]/places/[id]/actions";
 import { accessibilityFeatures } from "@/modules/observations/features";
 import { todayInTunis } from "@/modules/observations/dates";
+import type { EntranceDetails } from "@/modules/observations/entrance";
 import {
   answerCounts,
   featureState,
@@ -22,6 +23,7 @@ import { avatarFor } from "@/modules/accounts/avatars";
 import { AccessBox, AccessStrip, accessLabels } from "./access-strip";
 import { Avatar } from "./avatar";
 import { ConfirmForm } from "./confirm-form";
+import { EntranceLine } from "./entrance-line";
 import { StaleLabel } from "./feed-item";
 import { PhotoView } from "./photo-view";
 import { ReportLink } from "./report-link";
@@ -100,7 +102,18 @@ export async function PlaceObservations({
         </h2>
         <ul>
           {summary.map((item) => (
-            <FeatureDetail key={item.feature} lang={lang} dict={dict} placeId={placeId} item={item} />
+            <FeatureDetail
+              key={item.feature}
+              lang={lang}
+              dict={dict}
+              placeId={placeId}
+              item={item}
+              entrance={
+                item.feature === "stepFreeEntrance"
+                  ? observations.find((o) => o.id === item.reports[0]?.observationId)?.entrance
+                  : undefined
+              }
+            />
           ))}
         </ul>
       </section>
@@ -134,11 +147,14 @@ function FeatureDetail({
   dict,
   placeId,
   item,
+  entrance,
 }: {
   lang: Locale;
   dict: Dictionary;
   placeId: string;
   item: FeatureSummary;
+  /** For the entrance: what the latest report says about steps and ramp. */
+  entrance?: EntranceDetails;
 }) {
   const state = featureState(item);
   const newest = item.reports[0];
@@ -169,6 +185,8 @@ function FeatureDetail({
                     date: formatDate(lang, newest.lastSeenOn),
                   })}
             </p>
+            {/* When reports disagree, each one's details are on its own card. */}
+            {entrance && state !== "mixed" && <EntranceLine lang={lang} labels={dict} entrance={entrance} />}
             <p className="text-caption text-muted">{formatList(lang, counts)}</p>
             {newest.stale && (
               <div className="pt-1.5">
@@ -234,6 +252,7 @@ function ObservationCard({
         labels={accessLabels(dict)}
         label={dict.access.observationLabel}
       />
+      <EntranceLine lang={lang} labels={dict} entrance={observation.entrance} />
 
       {observation.photoId && (
         <PhotoView

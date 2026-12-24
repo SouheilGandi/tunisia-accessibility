@@ -2,6 +2,7 @@ import { and, count, desc, eq, gt, inArray, isNull, sql } from "drizzle-orm";
 import type { FeedObservation } from "@/modules/feed/feed";
 import { correctionBlock, type CorrectionBlock } from "@/modules/observations/correction";
 import type { IsoDate } from "@/modules/observations/dates";
+import { readEntrance, storeEntrance, type EntranceDetails } from "@/modules/observations/entrance";
 import { normalizeAnswers, type Answers } from "@/modules/observations/observation";
 import type { Database } from "@/server/db/client";
 import { confirmations, observations, photos, places, user } from "@/server/db/schema";
@@ -20,6 +21,7 @@ export interface PlaceObservation {
   authorAvatar: string | null;
   observedOn: IsoDate;
   answers: Answers;
+  entrance: EntranceDetails;
   note: string | null;
   photoId: string | null;
   /** Photo size in bytes, so data-saver users can choose to load it. */
@@ -66,6 +68,7 @@ export async function observationsForPlace(db: Database, placeId: string): Promi
   return rows.map((row) => ({
     ...row,
     answers: normalizeAnswers(row.answers),
+    entrance: readEntrance(row.answers),
     createdAt: row.createdAt.toISOString(),
     confirmations: confirmationRows
       .filter((c) => c.observationId === row.id)
@@ -123,7 +126,11 @@ export async function feedObservations(
     )
     .orderBy(desc(observations.createdAt), desc(observations.id))
     .limit(limit);
-  return rows.map((row) => ({ ...row, answers: normalizeAnswers(row.answers) }));
+  return rows.map((row) => ({
+    ...row,
+    answers: normalizeAnswers(row.answers),
+    entrance: readEntrance(row.answers),
+  }));
 }
 
 export async function insertObservation(
@@ -133,12 +140,17 @@ export async function insertObservation(
     authorId: string;
     observedOn: IsoDate;
     answers: Answers;
+    entrance: EntranceDetails;
     note: string | null;
     photoId: string | null;
     photoAlt: string | null;
   },
 ): Promise<string> {
-  const [row] = await db.insert(observations).values(input).returning({ id: observations.id });
+  const { entrance, answers, ...rest } = input;
+  const [row] = await db
+    .insert(observations)
+    .values({ ...rest, answers: { ...answers, ...storeEntrance(entrance) } })
+    .returning({ id: observations.id });
   return row.id;
 }
 
@@ -162,6 +174,7 @@ export interface OwnObservation {
   placeName: string;
   observedOn: IsoDate;
   answers: Answers;
+  entrance: EntranceDetails;
   note: string | null;
   photoId: string | null;
   photoSize: number | null;
@@ -213,7 +226,11 @@ export async function ownObservations(
       ),
     )
     .orderBy(desc(observations.createdAt), desc(observations.id));
-  return rows.map((row) => ({ ...row, answers: normalizeAnswers(row.answers) }));
+  return rows.map((row) => ({
+    ...row,
+    answers: normalizeAnswers(row.answers),
+    entrance: readEntrance(row.answers),
+  }));
 }
 
 /** What a correction does with the photo: leave it, take it off, or swap it. */
@@ -231,6 +248,7 @@ export async function correctObservation(
     authorId: string;
     observedOn: IsoDate;
     answers: Answers;
+    entrance: EntranceDetails;
     note: string | null;
     photoAlt: string | null;
     photo: PhotoChange;
@@ -269,7 +287,7 @@ export async function correctObservation(
       .set({
         observedOn: input.observedOn,
         // Merged, so answers to items no longer asked (ADR 0024) are kept.
-        answers: sql`${observations.answers} || ${JSON.stringify(input.answers)}::jsonb`,
+        answers: sql`${observations.answers} || ${JSON.stringify({ ...input.answers, ...storeEntrance(input.entrance) })}::jsonb`,
         note: input.note,
         photoId,
         photoAlt: photoId ? input.photoAlt : null,

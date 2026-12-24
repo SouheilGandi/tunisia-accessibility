@@ -216,6 +216,35 @@
     "partly": "Partly",
     "notChecked": "Not checked"
   },
+  "entrance": {
+    "stepsLegend": "How many steps? (optional)",
+    "steps": {
+      "one": "1",
+      "two": "2",
+      "threePlus": "3 or more",
+      "notChecked": "Not checked"
+    },
+    "rampLegend": "Is there a ramp? (optional)",
+    "ramp": {
+      "none": "No",
+      "fixed": "Yes, fixed",
+      "portable": "Yes, portable",
+      "tooSteep": "Yes, but too steep",
+      "notChecked": "Not checked"
+    },
+    "line": "At the entrance: {details}.",
+    "stepsText": {
+      "one": "1 step",
+      "two": "2 steps",
+      "threePlus": "3 or more steps"
+    },
+    "rampText": {
+      "none": "no ramp",
+      "fixed": "a fixed ramp",
+      "portable": "a portable ramp",
+      "tooSteep": "a ramp that is too steep"
+    }
+  },
   "confirm": {
     "summary": "I was there too",
     "hint": "Only confirm if you went there yourself and found the same.",

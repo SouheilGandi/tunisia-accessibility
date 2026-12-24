@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { noEntranceDetails } from "../observations/entrance";
 import { emptyAnswers } from "../observations/observation";
 import {
   feedMaxShown,
@@ -26,6 +27,7 @@ function observation(overrides: Partial<FeedObservation> = {}): FeedObservation 
     authorAvatar: "moon",
     observedOn: "2026-12-01",
     answers: emptyAnswers(),
+    entrance: noEntranceDetails,
     note: null,
     photoId: null,
     photoSize: null,

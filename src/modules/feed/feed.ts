@@ -4,6 +4,7 @@
  */
 import { avatarFor, type AvatarId } from "../accounts/avatars";
 import type { IsoDate } from "../observations/dates";
+import type { EntranceDetails } from "../observations/entrance";
 import { accessibilityFeatures, type AccessibilityFeature, type FeatureAnswer } from "../observations/features";
 import type { Answers } from "../observations/observation";
 import { isObservationStale } from "../observations/summary";
@@ -85,6 +86,7 @@ export interface FeedObservation {
   authorAvatar: string | null;
   observedOn: IsoDate;
   answers: Answers;
+  entrance: EntranceDetails;
   note: string | null;
   photoId: string | null;
   photoSize: number | null;
@@ -115,6 +117,7 @@ export interface FeedEntry {
   authorAvatar: AvatarId | null;
   observedOn: IsoDate;
   answers: FeedItemAnswer[];
+  entrance: EntranceDetails;
   /** Last seen (visit or latest confirmation) over 12 months ago. */
   stale: boolean;
   note: { text: string; truncated: boolean } | null;
@@ -138,6 +141,7 @@ export function toFeedEntry(observation: FeedObservation, now: Date): FeedEntry 
     authorAvatar: observation.authorId ? avatarFor(observation.authorAvatar, observation.authorId) : null,
     observedOn: observation.observedOn,
     answers: accessibilityFeatures.map((feature) => ({ feature, answer: observation.answers[feature] })),
+    entrance: observation.entrance,
     stale: isObservationStale(facts, now),
     note: observation.note ? truncateNote(observation.note) : null,
     photo: observation.photoId

@@ -7,12 +7,13 @@ import type { AccessibilityFeature } from "@/modules/observations/features";
 export type { AccessState };
 
 /** The dictionary parts the strip needs; small enough to send to the browser. */
-export type AccessLabels = Pick<Dictionary, "features" | "answers" | "access">;
+export type AccessLabels = Pick<Dictionary, "features" | "answers" | "access" | "entrance">;
 
 export const accessLabels = (dict: Dictionary): AccessLabels => ({
   features: dict.features,
   answers: dict.answers,
   access: dict.access,
+  entrance: dict.entrance,
 });
 
 /** What a state is called out loud: an observation's answer, or a summary. */

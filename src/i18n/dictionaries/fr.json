@@ -216,6 +216,35 @@
     "partly": "En partie",
     "notChecked": "Pas vérifié"
   },
+  "entrance": {
+    "stepsLegend": "Combien de marches ? (facultatif)",
+    "steps": {
+      "one": "1",
+      "two": "2",
+      "threePlus": "3 ou plus",
+      "notChecked": "Pas vérifié"
+    },
+    "rampLegend": "Y a-t-il une rampe ? (facultatif)",
+    "ramp": {
+      "none": "Non",
+      "fixed": "Oui, fixe",
+      "portable": "Oui, amovible",
+      "tooSteep": "Oui, mais trop raide",
+      "notChecked": "Pas vérifié"
+    },
+    "line": "À l'entrée : {details}.",
+    "stepsText": {
+      "one": "1 marche",
+      "two": "2 marches",
+      "threePlus": "3 marches ou plus"
+    },
+    "rampText": {
+      "none": "pas de rampe",
+      "fixed": "rampe fixe",
+      "portable": "rampe amovible",
+      "tooSteep": "rampe trop raide"
+    }
+  },
   "confirm": {
     "summary": "J'y étais aussi",
     "hint": "Confirmez seulement si vous êtes allé sur place et avez constaté la même chose.",

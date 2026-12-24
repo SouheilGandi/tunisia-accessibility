@@ -1,5 +1,12 @@
 import { isIsoDate, startOfDate, type IsoDate } from "./dates";
 import {
+  asksEntranceDetails,
+  isEntranceRamp,
+  isEntranceSteps,
+  noEntranceDetails,
+  type EntranceDetails,
+} from "./entrance";
+import {
   accessibilityFeatures,
   featureAnswers,
   type AccessibilityFeature,
@@ -12,6 +19,8 @@ export type Answers = Record<AccessibilityFeature, FeatureAnswer>;
 export interface ObservationDraft {
   /** Raw answers keyed by feature, as submitted. Missing means "notChecked". */
   answers: Partial<Record<string, unknown>>;
+  /** Raw steps and ramp at the entrance; read only for "partly" and "no". */
+  entrance?: { steps?: unknown; ramp?: unknown };
   observedOn: string;
   note: string;
   /** The contributor states they were there themselves on that date. */
@@ -22,6 +31,7 @@ export interface ObservationDraft {
 
 export interface ValidObservation {
   answers: Answers;
+  entrance: EntranceDetails;
   observedOn: IsoDate;
   note: string | null;
   photoAlt: string | null;
@@ -100,6 +110,14 @@ export function validateObservation(
     errors.push("nothingChecked");
   }
 
+  const entrance = { ...noEntranceDetails };
+  if (asksEntranceDetails(answers.stepFreeEntrance)) {
+    const steps = draft.entrance?.steps || "notChecked";
+    const ramp = draft.entrance?.ramp || "notChecked";
+    if (isEntranceSteps(steps) && isEntranceRamp(ramp)) Object.assign(entrance, { steps, ramp });
+    else errors.push("invalidAnswer");
+  }
+
   const observedOn = draft.observedOn.trim();
   if (!isIsoDate(observedOn)) errors.push("invalidDate");
   else if (observedOn > today) errors.push("futureDate");
@@ -111,5 +129,5 @@ export function validateObservation(
   if (photoAlt.length > maxPhotoAltLength) errors.push("photoAltTooLong");
 
   if (errors.length > 0) return { ok: false, errors: [...new Set(errors)] };
-  return { ok: true, value: { answers, observedOn, note: note || null, photoAlt: photoAlt || null } };
+  return { ok: true, value: { answers, entrance, observedOn, note: note || null, photoAlt: photoAlt || null } };
 }

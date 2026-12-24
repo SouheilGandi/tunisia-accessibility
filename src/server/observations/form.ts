@@ -8,6 +8,7 @@ export const formText = (value: FormDataEntryValue | null) => (typeof value === 
 export function readObservationDraft(form: FormData): ObservationDraft {
   return {
     answers: Object.fromEntries(accessibilityFeatures.map((f) => [f, formText(form.get(`answer.${f}`))])),
+    entrance: { steps: formText(form.get("entrance.steps")), ramp: formText(form.get("entrance.ramp")) },
     observedOn: formText(form.get("observedOn")),
     note: formText(form.get("note")),
     firstHand: form.get("firstHand") === "on",

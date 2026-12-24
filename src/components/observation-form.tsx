@@ -6,6 +6,12 @@ import { startTransition, useActionState, useEffect, useRef, useState, type Form
 import type { ObservationFormState } from "@/app/[lang]/places/[id]/actions";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { format } from "@/i18n/format";
+import {
+  asksEntranceDetails,
+  entranceRamps,
+  entranceStepCounts,
+  type EntranceDetails,
+} from "@/modules/observations/entrance";
 import { accessibilityFeatures, featureAnswers, type FeatureAnswer } from "@/modules/observations/features";
 import { maxNoteLength, maxPhotoAltLength, type Answers } from "@/modules/observations/observation";
 import { AccessGlyph } from "./access-strip";
@@ -25,6 +31,7 @@ const answerClass: Record<FeatureAnswer, string> = {
 export interface ObservationFormValues {
   observedOn: string;
   answers: Answers;
+  entrance: EntranceDetails;
   note: string | null;
   photoAlt: string | null;
   /** The published photo, already rendered; null when there is none. */
@@ -43,7 +50,7 @@ export function ObservationForm({
   initial,
 }: {
   action: Action;
-  dict: Pick<Dictionary, "observe" | "features" | "answers">;
+  dict: Pick<Dictionary, "observe" | "features" | "answers" | "entrance">;
   today: string;
   earliest: string;
   displayName: string;
@@ -58,6 +65,9 @@ export function ObservationForm({
   const [photoStatus, setPhotoStatus] = useState<"none" | "preparing" | "ready" | "failed">("none");
   const [photoSize, setPhotoSize] = useState(0);
   const [removePhoto, setRemovePhoto] = useState(false);
+  const [entranceAnswer, setEntranceAnswer] = useState<FeatureAnswer>(
+    initial?.answers.stepFreeEntrance ?? "notChecked",
+  );
   const t = dict.observe;
 
   // Move focus to the error summary so screen reader users hear it.
@@ -166,6 +176,7 @@ export function ObservationForm({
                     name={`answer.${feature}`}
                     value={answer}
                     defaultChecked={answer === (initial?.answers[feature] ?? "notChecked")}
+                    onChange={feature === "stepFreeEntrance" ? () => setEntranceAnswer(answer) : undefined}
                     // Transparent over the whole card: taps, and touch
                     // exploration by screen readers, land on the radio itself.
                     className="peer absolute inset-0 m-0 size-full cursor-pointer appearance-none opacity-0"
@@ -177,6 +188,22 @@ export function ObservationForm({
                 </label>
               ))}
             </div>
+            {feature === "stepFreeEntrance" && asksEntranceDetails(entranceAnswer) && (
+              <div className="mt-4 space-y-4 border-s-4 border-line ps-4">
+                <DetailChoice
+                  name="entrance.steps"
+                  legend={dict.entrance.stepsLegend}
+                  options={entranceStepCounts.map((value) => ({ value, label: dict.entrance.steps[value] }))}
+                  selected={initial?.entrance.steps ?? "notChecked"}
+                />
+                <DetailChoice
+                  name="entrance.ramp"
+                  legend={dict.entrance.rampLegend}
+                  options={entranceRamps.map((value) => ({ value, label: dict.entrance.ramp[value] }))}
+                  selected={initial?.entrance.ramp ?? "notChecked"}
+                />
+              </div>
+            )}
           </fieldset>
         ))}
       </section>
@@ -275,5 +302,41 @@ export function ObservationForm({
         {initial ? (pending ? t.saving : t.save) : pending ? t.submitting : t.submit}
       </button>
     </form>
+  );
+}
+
+/** A follow-up question. One neutral colour: no answer here is a verdict. */
+function DetailChoice({
+  name,
+  legend,
+  options,
+  selected,
+}: {
+  name: string;
+  legend: string;
+  options: { value: string; label: string }[];
+  selected: string;
+}) {
+  return (
+    <fieldset>
+      <legend className="text-body-m font-semibold">{legend}</legend>
+      <div className="mt-2 flex flex-wrap gap-1.5">
+        {options.map(({ value, label }) => (
+          <label
+            key={value}
+            className={`relative flex min-h-12 cursor-pointer items-center justify-center rounded-md border-[1.5px] border-line bg-paper px-3.5 text-center text-caption font-bold text-ink-soft has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink ${answerClass.notChecked}`}
+          >
+            <input
+              type="radio"
+              name={name}
+              value={value}
+              defaultChecked={value === selected}
+              className="absolute inset-0 m-0 size-full cursor-pointer appearance-none opacity-0"
+            />
+            {label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
   );
 }
