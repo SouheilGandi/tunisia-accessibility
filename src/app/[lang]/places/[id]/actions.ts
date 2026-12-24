@@ -5,24 +5,22 @@ import { redirect, RedirectType } from "next/navigation";
 import type { Locale } from "@/i18n/config";
 import { validateConfirmation, type ConfirmationError } from "@/modules/observations/confirmation";
 import { todayInTunis } from "@/modules/observations/dates";
-import { accessibilityFeatures } from "@/modules/observations/features";
 import { validateObservation, type ObservationError } from "@/modules/observations/observation";
-import { photoMaxBytes, stripJpegMetadata } from "@/modules/observations/photo";
 import { db } from "@/server/db/client";
 import * as repo from "@/server/observations/repository";
+import { formText as text, readObservationDraft, readPhoto } from "@/server/observations/form";
 import { observationTags } from "@/server/observations/queries";
 import { savePhoto } from "@/server/photos";
 import { getPlace } from "@/server/places/queries";
 import { readViewer } from "@/server/session";
 
 export interface ObservationFormState {
-  errors: (ObservationError | "photoInvalid" | "tooMany")[];
+  /** "confirmed" and "notFound" only come from corrections (ADR 0027). */
+  errors: (ObservationError | "photoInvalid" | "tooMany" | "confirmed" | "notFound")[];
 }
 
 /** A generous ceiling that still stops a runaway script before moderation. */
 const dailyLimit = 30;
-
-const text = (value: FormDataEntryValue | null) => (typeof value === "string" ? value : "");
 
 export async function createObservation(
   lang: Locale,
@@ -37,30 +35,16 @@ export async function createObservation(
   const place = await getPlace(placeId);
   if (!place) redirect(`/${lang}`);
 
-  const result = validateObservation(
-    {
-      answers: Object.fromEntries(accessibilityFeatures.map((f) => [f, text(form.get(`answer.${f}`))])),
-      observedOn: text(form.get("observedOn")),
-      note: text(form.get("note")),
-      firstHand: form.get("firstHand") === "on",
-      photoAlt: text(form.get("photoAlt")),
-    },
-    todayInTunis(),
-  );
+  const result = validateObservation(readObservationDraft(form), todayInTunis());
   if (!result.ok) return { errors: result.errors };
 
   if ((await repo.recentObservationCount(db(), viewer.id)) >= dailyLimit) {
     return { errors: ["tooMany"] };
   }
 
-  let photoId: string | null = null;
-  const photo = form.get("photo");
-  if (photo instanceof File && photo.size > 0) {
-    const stripped =
-      photo.size <= photoMaxBytes ? stripJpegMetadata(new Uint8Array(await photo.arrayBuffer())) : null;
-    if (!stripped) return { errors: ["photoInvalid"] };
-    photoId = await savePhoto(db(), stripped, viewer.id);
-  }
+  const photo = await readPhoto(form);
+  if (photo === "invalid") return { errors: ["photoInvalid"] };
+  const photoId = photo ? await savePhoto(db(), photo, viewer.id) : null;
 
   const id = await repo.insertObservation(db(), {
     placeId,

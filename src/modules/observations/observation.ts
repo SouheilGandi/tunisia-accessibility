@@ -78,11 +78,13 @@ export function earliestObservedOn(today: IsoDate): IsoDate {
 
 /**
  * Validates a submitted checklist. `today` is the current date in the
- * pilot's time zone, passed in so the rule stays deterministic.
+ * pilot's time zone, passed in so the rule stays deterministic. `earliest`
+ * is the oldest visit date accepted; corrections may allow an older one.
  */
 export function validateObservation(
   draft: ObservationDraft,
   today: IsoDate,
+  earliest: IsoDate = earliestObservedOn(today),
 ): Result<ValidObservation, ObservationError> {
   const errors: ObservationError[] = [];
   if (!draft.firstHand) errors.push("notFirstHand");
@@ -101,7 +103,7 @@ export function validateObservation(
   const observedOn = draft.observedOn.trim();
   if (!isIsoDate(observedOn)) errors.push("invalidDate");
   else if (observedOn > today) errors.push("futureDate");
-  else if (observedOn < earliestObservedOn(today)) errors.push("tooOld");
+  else if (observedOn < earliest) errors.push("tooOld");
 
   const note = draft.note.trim();
   if (note.length > maxNoteLength) errors.push("noteTooLong");

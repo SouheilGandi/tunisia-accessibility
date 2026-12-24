@@ -1,9 +1,11 @@
 import { and, count, desc, eq, gt, inArray, isNull, sql } from "drizzle-orm";
 import type { FeedObservation } from "@/modules/feed/feed";
+import { correctionBlock, type CorrectionBlock } from "@/modules/observations/correction";
 import type { IsoDate } from "@/modules/observations/dates";
 import { normalizeAnswers, type Answers } from "@/modules/observations/observation";
 import type { Database } from "@/server/db/client";
 import { confirmations, observations, photos, places, user } from "@/server/db/schema";
+import { savePhoto } from "@/server/photos";
 
 export interface Confirmation {
   userId: string | null;
@@ -152,6 +154,147 @@ export async function recentObservationCount(db: Database, authorId: string): Pr
       ),
     );
   return row.n;
+}
+
+export interface OwnObservation {
+  id: string;
+  placeId: string;
+  placeName: string;
+  observedOn: IsoDate;
+  answers: Answers;
+  note: string | null;
+  photoId: string | null;
+  photoSize: number | null;
+  photoAlt: string | null;
+  /** The latest "I was there too" date, if anyone confirmed it. */
+  latestConfirmedOn: IsoDate | null;
+  confirmationCount: number;
+  /** The observation, or its place, was hidden by a moderator. */
+  hidden: boolean;
+}
+
+/**
+ * A contributor's own observations, newest posted first, hidden ones
+ * included: they are still theirs to see and delete (ADR 0027).
+ */
+export async function ownObservations(
+  db: Database,
+  authorId: string,
+  observationId?: string,
+): Promise<OwnObservation[]> {
+  const rows = await db
+    .select({
+      id: observations.id,
+      placeId: observations.placeId,
+      placeName: places.name,
+      observedOn: observations.observedOn,
+      answers: observations.answers,
+      note: observations.note,
+      photoId: observations.photoId,
+      photoSize: photos.byteSize,
+      photoAlt: observations.photoAlt,
+      latestConfirmedOn: sql<string | null>`(
+        select max(${confirmations.confirmedOn})::text from ${confirmations}
+        where ${confirmations.observationId} = ${observations.id}
+      )`,
+      confirmationCount: sql<number>`(
+        select count(*)::int from ${confirmations}
+        where ${confirmations.observationId} = ${observations.id}
+      )`,
+      hidden: sql<boolean>`(${observations.hiddenAt} is not null or ${places.hiddenAt} is not null)`,
+    })
+    .from(observations)
+    .innerJoin(places, eq(places.id, observations.placeId))
+    .leftJoin(photos, eq(photos.id, observations.photoId))
+    .where(
+      and(
+        eq(observations.authorId, authorId),
+        observationId ? eq(observations.id, observationId) : undefined,
+      ),
+    )
+    .orderBy(desc(observations.createdAt), desc(observations.id));
+  return rows.map((row) => ({ ...row, answers: normalizeAnswers(row.answers) }));
+}
+
+/** What a correction does with the photo: leave it, take it off, or swap it. */
+export type PhotoChange = "keep" | "remove" | { replaceWith: Uint8Array };
+
+/**
+ * Corrects a contributor's own observation, unless it is locked. The row is
+ * locked first, so a confirmation arriving at the same moment either counts
+ * here or waits until the correction is saved.
+ */
+export async function correctObservation(
+  db: Database,
+  input: {
+    id: string;
+    authorId: string;
+    observedOn: IsoDate;
+    answers: Answers;
+    note: string | null;
+    photoAlt: string | null;
+    photo: PhotoChange;
+  },
+): Promise<{ placeId: string } | { block: CorrectionBlock | "notFound" }> {
+  return db.transaction(async (tx) => {
+    const [row] = await tx
+      .select({
+        placeId: observations.placeId,
+        photoId: observations.photoId,
+        hiddenAt: observations.hiddenAt,
+        placeHiddenAt: places.hiddenAt,
+      })
+      .from(observations)
+      .innerJoin(places, eq(places.id, observations.placeId))
+      .where(and(eq(observations.id, input.id), eq(observations.authorId, input.authorId)))
+      .for("update", { of: observations })
+      .limit(1);
+    if (!row) return { block: "notFound" };
+    const [confirmed] = await tx
+      .select({ n: count() })
+      .from(confirmations)
+      .where(eq(confirmations.observationId, input.id));
+    const block = correctionBlock({
+      hidden: row.hiddenAt !== null || row.placeHiddenAt !== null,
+      confirmationCount: confirmed.n,
+    });
+    if (block) return { block };
+
+    let photoId = row.photoId;
+    if (input.photo === "remove") photoId = null;
+    else if (input.photo !== "keep") photoId = await savePhoto(tx, input.photo.replaceWith, input.authorId);
+
+    await tx
+      .update(observations)
+      .set({
+        observedOn: input.observedOn,
+        // Merged, so answers to items no longer asked (ADR 0024) are kept.
+        answers: sql`${observations.answers} || ${JSON.stringify(input.answers)}::jsonb`,
+        note: input.note,
+        photoId,
+        photoAlt: photoId ? input.photoAlt : null,
+      })
+      .where(eq(observations.id, input.id));
+    if (row.photoId && row.photoId !== photoId) await tx.delete(photos).where(eq(photos.id, row.photoId));
+    return { placeId: row.placeId };
+  });
+}
+
+/**
+ * Deletes a contributor's own observation for good, with its photo, its
+ * confirmations and any reports about it. Returns its place, or null if
+ * there is no such observation of theirs.
+ */
+export async function deleteObservation(db: Database, id: string, authorId: string): Promise<string | null> {
+  return db.transaction(async (tx) => {
+    const [row] = await tx
+      .delete(observations)
+      .where(and(eq(observations.id, id), eq(observations.authorId, authorId)))
+      .returning({ placeId: observations.placeId, photoId: observations.photoId });
+    if (!row) return null;
+    if (row.photoId) await tx.delete(photos).where(eq(photos.id, row.photoId));
+    return row.placeId;
+  });
 }
 
 export async function getObservationForConfirmation(

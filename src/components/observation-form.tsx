@@ -2,12 +2,12 @@
 
 import { Calendar, Camera } from "lucide-react";
 import Link from "next/link";
-import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import type { ObservationFormState } from "@/app/[lang]/places/[id]/actions";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { format } from "@/i18n/format";
 import { accessibilityFeatures, featureAnswers, type FeatureAnswer } from "@/modules/observations/features";
-import { maxNoteLength, maxPhotoAltLength } from "@/modules/observations/observation";
+import { maxNoteLength, maxPhotoAltLength, type Answers } from "@/modules/observations/observation";
 import { AccessGlyph } from "./access-strip";
 import { compressPhoto } from "./compress-photo";
 
@@ -21,6 +21,17 @@ const answerClass: Record<FeatureAnswer, string> = {
   notChecked: "has-[:checked]:border-ink-soft has-[:checked]:bg-ink-soft has-[:checked]:text-paper",
 };
 
+/** What a correction starts from: the observation as it was published. */
+export interface ObservationFormValues {
+  observedOn: string;
+  answers: Answers;
+  note: string | null;
+  photoAlt: string | null;
+  /** The published photo, already rendered; null when there is none. */
+  photo: ReactNode;
+}
+
+/** The checklist form, for a new observation or, with `initial`, a correction. */
 export function ObservationForm({
   action,
   dict,
@@ -29,6 +40,7 @@ export function ObservationForm({
   displayName,
   placeName,
   changePlaceHref,
+  initial,
 }: {
   action: Action;
   dict: Pick<Dictionary, "observe" | "features" | "answers">;
@@ -36,13 +48,16 @@ export function ObservationForm({
   earliest: string;
   displayName: string;
   placeName: string;
-  changePlaceHref: string;
+  /** Left out for a correction: the place cannot change. */
+  changePlaceHref?: string;
+  initial?: ObservationFormValues;
 }) {
   const [state, formAction, pending] = useActionState(action, { errors: [] });
   const summaryRef = useRef<HTMLDivElement>(null);
   const photo = useRef<Blob | null>(null);
   const [photoStatus, setPhotoStatus] = useState<"none" | "preparing" | "ready" | "failed">("none");
   const [photoSize, setPhotoSize] = useState(0);
+  const [removePhoto, setRemovePhoto] = useState(false);
   const t = dict.observe;
 
   // Move focus to the error summary so screen reader users hear it.
@@ -73,6 +88,8 @@ export function ObservationForm({
     startTransition(() => formAction(form));
   }
 
+  const keepsPhoto = Boolean(initial?.photo) && !removePhoto;
+  const hasPhoto = photoStatus === "ready" || keepsPhoto;
   const busy = pending || photoStatus === "preparing";
 
   return (
@@ -94,9 +111,11 @@ export function ObservationForm({
         </p>
         <div aria-labelledby="place-label" role="group" className="field mt-2 flex items-center justify-between gap-3">
           <span className="min-w-0 truncate">{placeName}</span>
-          <Link href={changePlaceHref} aria-label={t.changePlaceLabel} className="tap-target link justify-end">
-            {t.changePlace}
-          </Link>
+          {changePlaceHref && (
+            <Link href={changePlaceHref} aria-label={t.changePlaceLabel} className="tap-target link justify-end">
+              {t.changePlace}
+            </Link>
+          )}
         </div>
       </div>
 
@@ -113,7 +132,7 @@ export function ObservationForm({
             id="observedOn"
             name="observedOn"
             type="date"
-            defaultValue={today}
+            defaultValue={initial?.observedOn ?? today}
             min={earliest}
             max={today}
             required
@@ -146,7 +165,7 @@ export function ObservationForm({
                     type="radio"
                     name={`answer.${feature}`}
                     value={answer}
-                    defaultChecked={answer === "notChecked"}
+                    defaultChecked={answer === (initial?.answers[feature] ?? "notChecked")}
                     // Transparent over the whole card: taps, and touch
                     // exploration by screen readers, land on the radio itself.
                     className="peer absolute inset-0 m-0 size-full cursor-pointer appearance-none opacity-0"
@@ -166,6 +185,21 @@ export function ObservationForm({
         <p id="photo-label" className="label">
           {t.photoLabel}
         </p>
+        {initial?.photo && photoStatus !== "ready" && (
+          <div className="mt-2 space-y-3">
+            {!removePhoto && initial.photo}
+            <label className="flex min-h-12 cursor-pointer items-center gap-3">
+              <input
+                type="checkbox"
+                name="removePhoto"
+                checked={removePhoto}
+                onChange={(e) => setRemovePhoto(e.currentTarget.checked)}
+                className="size-6 shrink-0 accent-[var(--ink)]"
+              />
+              <span>{t.photoRemove}</span>
+            </label>
+          </div>
+        )}
         <label
           htmlFor="photo"
           className="mt-2 flex min-h-28 cursor-pointer flex-col items-center justify-center gap-2 rounded-md border-[1.5px] border-dashed border-line-strong bg-mist px-4 text-center has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink"
@@ -181,7 +215,7 @@ export function ObservationForm({
             className="sr-only"
           />
           <Camera size={26} strokeWidth={2} aria-hidden="true" />
-          <span className="text-body-m font-semibold">{photoStatus === "ready" ? t.photoChange : t.photoAdd}</span>
+          <span className="text-body-m font-semibold">{hasPhoto ? t.photoChange : t.photoAdd}</span>
         </label>
         <p id="photo-hint" className="hint mt-2">
           {t.photoHint}
@@ -192,7 +226,7 @@ export function ObservationForm({
           {photoStatus === "failed" && t.errors.photoInvalid}
         </p>
         {/* A description only matters once there is a photo to describe. */}
-        <div className={photoStatus === "ready" ? "mt-4" : "hidden"}>
+        <div className={hasPhoto ? "mt-4" : "hidden"}>
           <label htmlFor="photoAlt" className="label">
             {t.photoAltLabel}
           </label>
@@ -204,6 +238,7 @@ export function ObservationForm({
             name="photoAlt"
             type="text"
             maxLength={maxPhotoAltLength}
+            defaultValue={initial?.photoAlt ?? undefined}
             aria-describedby="photoAlt-hint"
             className="field mt-2"
           />
@@ -222,6 +257,7 @@ export function ObservationForm({
           name="note"
           rows={4}
           maxLength={maxNoteLength}
+          defaultValue={initial?.note ?? undefined}
           placeholder={t.notePlaceholder}
           aria-describedby="note-hint"
           className="field mt-2 min-h-30 py-3.5"
@@ -229,14 +265,14 @@ export function ObservationForm({
       </div>
 
       <label className="flex cursor-pointer items-start gap-3">
-        <input type="checkbox" name="firstHand" required className="mt-0.5 size-6 shrink-0 accent-[var(--ink)]" />
+        <input type="checkbox" name="firstHand" required defaultChecked={Boolean(initial)} className="mt-0.5 size-6 shrink-0 accent-[var(--ink)]" />
         <span>{t.firstHand}</span>
       </label>
 
-      <p className="hint">{format(t.publicNotice, { name: displayName })}</p>
+      <p className="hint">{format(initial ? t.correctionNotice : t.publicNotice, { name: displayName })}</p>
 
       <button type="submit" disabled={busy} aria-disabled={busy} className="btn btn-primary w-full">
-        {pending ? t.submitting : t.submit}
+        {initial ? (pending ? t.saving : t.save) : pending ? t.submitting : t.submit}
       </button>
     </form>
   );

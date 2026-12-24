@@ -260,7 +260,14 @@ function ObservationCard({
           {dict.place.signInToConfirm}
         </Link>
       )}
-      {viewer && isAuthor && <p className="text-body-m">{dict.place.yours}</p>}
+      {viewer && isAuthor && (
+        <p className="text-body-m">
+          {dict.place.yours}{" "}
+          <Link href={`/${lang}/profile/observations#own-${observation.id}`} prefetch={false} className="tap-target link">
+            {dict.place.manageYours}
+          </Link>
+        </p>
+      )}
       {viewer && !isAuthor && hasConfirmed && (
         <p role="status" className="text-body-m font-semibold">
           {dict.place.youConfirmed}

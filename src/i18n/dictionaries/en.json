@@ -144,7 +144,8 @@
         "other": "{count} say no"
       }
     },
-    "reportPlace": "Report a problem with this place"
+    "reportPlace": "Report a problem with this place",
+    "manageYours": "Correct or delete it"
   },
   "map": {
     "title": "Map",
@@ -260,14 +261,20 @@
       "noteTooLong": "The note is too long.",
       "photoAltTooLong": "The photo description is too long.",
       "photoInvalid": "The photo must be a JPEG image under 600 KB. Please choose it again.",
-      "tooMany": "You have published many observations today. Please try again tomorrow."
+      "tooMany": "You have published many observations today. Please try again tomorrow.",
+      "confirmed": "Someone has just confirmed this observation, so it can no longer be corrected. You can publish a new one.",
+      "notFound": "This observation no longer exists or is no longer shown."
     },
     "placeLabel": "Place",
     "changePlace": "Change",
     "changePlaceLabel": "Change place",
     "photoAdd": "Add a photo",
     "photoChange": "Change the photo",
-    "notePlaceholder": "E.g. the ramp is to the left of the main entrance."
+    "notePlaceholder": "E.g. the ramp is to the left of the main entrance.",
+    "photoRemove": "Remove the photo",
+    "correctionNotice": "The correction replaces what is shown under your pseudonym “{name}” right away.",
+    "save": "Save the correction",
+    "saving": "Saving…"
   },
   "signIn": {
     "title": "Sign in",
@@ -438,6 +445,24 @@
     "choosePseudonym": "Choose a pseudonym",
     "languageHeading": "Language",
     "aboutHeading": "About"
+  },
+  "ownObservations": {
+    "title": "My observations",
+    "intro": "Correct a mistake or delete an observation. If the place has changed since your visit, add a new observation instead.",
+    "signInFirst": "Sign in to see your observations.",
+    "empty": "You have not published an observation yet.",
+    "add": "Add an observation",
+    "correct": "Correct",
+    "correctTitle": "Correct the observation",
+    "correctFor": "Correct the observation of {place}, visited {date}",
+    "hidden": "Hidden by a moderator: only you can see it here.",
+    "lockedConfirmed": "Someone confirmed it, so it can no longer be corrected. Add a new observation if something has changed.",
+    "delete": "Delete",
+    "deleteFor": "Delete the observation of {place}, visited {date}",
+    "deleteWarning": "It will be deleted for good, with its photo and its confirmations.",
+    "deleteConfirm": "Delete for good",
+    "deleted": "The observation was deleted.",
+    "seeOnPlace": "See it on the place page"
   },
   "report": {
     "titleObservation": "Report an observation",

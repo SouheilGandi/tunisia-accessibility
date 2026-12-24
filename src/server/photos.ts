@@ -10,7 +10,7 @@ import { photos } from "@/server/db/schema";
 export { photoUrl } from "@/components/photo-url";
 
 /** Saves an already stripped JPEG and returns its id. */
-export async function savePhoto(db: Database, bytes: Uint8Array, uploadedBy: string): Promise<string> {
+export async function savePhoto(db: Pick<Database, "insert">, bytes: Uint8Array, uploadedBy: string): Promise<string> {
   const [row] = await db
     .insert(photos)
     .values({
