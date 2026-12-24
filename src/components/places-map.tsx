@@ -1,6 +1,6 @@
 "use client";
 
-import { List, Navigation, X } from "lucide-react";
+import { Check, List, Navigation, X } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -14,16 +14,19 @@ import type {
 import type { Locale } from "@/i18n/config";
 import { format, formatDate, plural } from "@/i18n/format";
 import { greaterTunisCenter } from "@/modules/places/area";
-import type { AccessibilityFeature } from "@/modules/observations/features";
+import type { Dictionary } from "@/i18n/dictionaries";
+import { accessibilityFeatures, type AccessibilityFeature } from "@/modules/observations/features";
+import type { NeedReport } from "@/modules/observations/needs";
 import { AccessStrip, type AccessLabels, type AccessState } from "./access-strip";
 import { loadMapLibre, mapStyleUrl } from "./maplibre";
+import { NeedLines } from "./need-lines";
 import { prefersLightData, supportsWebGL } from "./network";
 import { SearchField } from "./search-field";
 
 interface Feature {
   id: string;
   geometry: { coordinates: [number, number] };
-  properties: { id: string; name: string; category: string; observations: number };
+  properties: { id: string; name: string; category: string; observations: number; needs?: NeedReport[] };
 }
 
 type Forms = { one: string; other: string };
@@ -64,6 +67,7 @@ export interface MapStrings {
   searchPlaceholder: string;
   categories: Record<string, string>;
   access: AccessLabels;
+  needs: Dictionary["needs"];
 }
 
 interface PlaceSummary {
@@ -94,6 +98,11 @@ function coordinate(value: string | null, min: number, max: number): number | nu
   if (value === null) return null;
   const n = Number(value);
   return Number.isFinite(n) && n >= min && n <= max ? n : null;
+}
+
+/** The API address for an area and the chosen needs. */
+function placesUrl(bbox: string, needs: AccessibilityFeature[]): string {
+  return `/api/places?bbox=${bbox}${needs.map((need) => `&need=${need}`).join("")}`;
 }
 
 /** The area the list covers when the map is not shown. */
@@ -146,6 +155,12 @@ export function PlacesMap({ lang, strings }: { lang: Locale; strings: MapStrings
   // Read when the map finishes loading, which may come after a tap on a chip.
   const onlyObservedRef = useRef(onlyObserved);
   const [locateFailed, setLocateFailed] = useState(false);
+  const [needs, setNeeds] = useState<AccessibilityFeature[]>([]);
+  // How many places in view nobody checked for these needs; null without needs.
+  const [unknown, setUnknown] = useState<number | null>(null);
+  // Read by the map's own events, which outlive a render.
+  const needsRef = useRef(needs);
+  const reloadRef = useRef<(() => void) | null>(null);
 
   const lat = coordinate(searchParams.get("lat"), -90, 90);
   const lng = coordinate(searchParams.get("lng"), -180, 180);
@@ -164,7 +179,7 @@ export function PlacesMap({ lang, strings }: { lang: Locale; strings: MapStrings
   useEffect(() => {
     if (mode !== "hidden" && mode !== "unsupported") return;
     const controller = new AbortController();
-    fetch(`/api/places?bbox=${bboxAround(focus ?? greaterTunisCenter, Boolean(focus))}`, {
+    fetch(placesUrl(bboxAround(focus ?? greaterTunisCenter, Boolean(focus)), needs), {
       signal: controller.signal,
     })
       .then((response) => (response.ok ? response.json() : null))
@@ -172,10 +187,11 @@ export function PlacesMap({ lang, strings }: { lang: Locale; strings: MapStrings
         if (!data) return;
         setFeatures(data.features);
         setTruncated(data.truncated);
+        setUnknown(data.unknown ?? null);
       })
       .catch(() => {});
     return () => controller.abort();
-  }, [mode, focus?.lat, focus?.lng]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [mode, focus?.lat, focus?.lng, needs]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // The sheet's access strip comes from the place's own summary.
   const selectedId = selection?.kind === "place" ? selection.id : null;
@@ -193,6 +209,12 @@ export function PlacesMap({ lang, strings }: { lang: Locale; strings: MapStrings
       .catch(() => {});
     return () => controller.abort();
   }, [selectedId]);
+
+  // A change of needs reloads the area on screen.
+  useEffect(() => {
+    needsRef.current = needs;
+    reloadRef.current?.();
+  }, [needs]);
 
   // "With observations" hides the empty pins; the list below follows.
   useEffect(() => {
@@ -233,13 +255,14 @@ export function PlacesMap({ lang, strings }: { lang: Locale; strings: MapStrings
         const b = map.getBounds();
         const bbox = [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()].join(",");
         try {
-          const response = await fetch(`/api/places?bbox=${bbox}`, { signal: controller.signal });
+          const response = await fetch(placesUrl(bbox, needsRef.current), { signal: controller.signal });
           if (!response.ok) return;
           const data = await response.json();
           latest = data;
           (map.getSource("places") as GeoJSONSource | undefined)?.setData(data);
           setFeatures(data.features);
           setTruncated(data.truncated);
+          setUnknown(data.unknown ?? null);
         } catch {
           // Aborted by a newer request, or offline: keep the last results.
         }
@@ -343,6 +366,7 @@ export function PlacesMap({ lang, strings }: { lang: Locale; strings: MapStrings
         );
       });
       map.on("moveend", () => void load());
+      reloadRef.current = () => void load();
       void load();
     })();
 
@@ -350,6 +374,7 @@ export function PlacesMap({ lang, strings }: { lang: Locale; strings: MapStrings
       cancelled = true;
       controller?.abort();
       mapRef.current = null;
+      reloadRef.current = null;
       map?.remove();
     };
     // The map is created once per focus point.
@@ -388,15 +413,65 @@ export function PlacesMap({ lang, strings }: { lang: Locale; strings: MapStrings
     heading?.focus({ preventScroll: true });
   }
 
+  const noNeeds = needs.length === 0;
+
+  function showPlaces(observedOnly: boolean) {
+    setOnlyObserved(observedOnly);
+    if (!noNeeds) setNeeds([]);
+  }
+
+  function toggleNeed(feature: AccessibilityFeature) {
+    setSelection(null);
+    setNeeds((current) => accessibilityFeatures.filter((f) => current.includes(f) !== (f === feature)));
+  }
+
   const filters = (
-    <div role="group" aria-label={strings.filterLabel} className="flex flex-wrap gap-2">
-      <button type="button" onClick={() => setOnlyObserved(false)} aria-pressed={!onlyObserved} className="chip">
-        {strings.allPlaces}
-      </button>
-      <button type="button" onClick={() => setOnlyObserved(true)} aria-pressed={onlyObserved} className="chip">
-        {strings.withObservations}
-      </button>
-    </div>
+    <>
+      <div role="group" aria-label={strings.filterLabel} className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={() => showPlaces(false)}
+          aria-pressed={noNeeds && !onlyObserved}
+          className="chip"
+        >
+          {strings.allPlaces}
+        </button>
+        <button type="button" onClick={() => showPlaces(true)} aria-pressed={noNeeds && onlyObserved} className="chip">
+          {strings.withObservations}
+        </button>
+      </div>
+      {/* One row that scrolls sideways, so it never covers much of the map. */}
+      <div
+        role="group"
+        aria-label={strings.needs.legend}
+        className="-mx-5 flex gap-2 overflow-x-auto px-5 py-1 [scrollbar-width:none]"
+      >
+        {accessibilityFeatures.map((feature) => (
+          <button
+            key={feature}
+            type="button"
+            onClick={() => toggleNeed(feature)}
+            aria-pressed={needs.includes(feature)}
+            className="chip shrink-0 gap-1.5"
+          >
+            {needs.includes(feature) && <Check size={16} strokeWidth={3} aria-hidden="true" />}
+            {strings.access.features[feature].short}
+            <span className="sr-only">: {strings.access.features[feature].label}</span>
+          </button>
+        ))}
+      </div>
+      <p role="status" className="w-fit rounded bg-paper text-caption font-semibold not-empty:px-2.5 not-empty:py-1.5">
+        {!noNeeds &&
+          unknown !== null &&
+          shown !== null &&
+          [
+            plural(lang, strings.needs.matches, shown.length),
+            unknown > 0 && plural(lang, strings.needs.unknown, unknown),
+          ]
+            .filter(Boolean)
+            .join(" ")}
+      </p>
+    </>
   );
 
   const search = (
@@ -486,7 +561,7 @@ export function PlacesMap({ lang, strings }: { lang: Locale; strings: MapStrings
         </div>
         <div aria-live="polite">
           {shown === null && <p className="mt-2">{strings.loading}</p>}
-          {shown?.length === 0 && <p className="mt-2">{strings.listEmpty}</p>}
+          {shown?.length === 0 && noNeeds && <p className="mt-2">{strings.listEmpty}</p>}
           {truncated && <p className="hint mt-2">{strings.listTruncated}</p>}
         </div>
         {shown && shown.length > 0 && (
@@ -502,6 +577,13 @@ export function PlacesMap({ lang, strings }: { lang: Locale; strings: MapStrings
                       ? plural(lang, strings.observationCount, f.properties.observations)
                       : strings.noObservationYet}
                   </span>
+                  {f.properties.needs && (
+                    <NeedLines
+                      lang={lang}
+                      labels={{ features: strings.access.features, needs: strings.needs }}
+                      needs={f.properties.needs}
+                    />
+                  )}
                 </Link>
                 <Link
                   href={`/${lang}/places/${f.properties.id}/observe`}

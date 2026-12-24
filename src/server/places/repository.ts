@@ -1,10 +1,12 @@
-import { and, count, eq, gt, isNull, sql } from "drizzle-orm";
+import { and, count, desc, eq, gt, isNull, sql } from "drizzle-orm";
+import { normalizeAnswers } from "@/modules/observations/observation";
+import type { ObservationFacts } from "@/modules/observations/summary";
 import type { BBox } from "@/modules/places/area";
 import type { PlaceCategory } from "@/modules/places/categories";
 import type { OsmPlaceInput } from "@/modules/places/osm";
 import type { ValidPlaceSuggestion } from "@/modules/places/suggestion";
 import type { Database } from "@/server/db/client";
-import { places } from "@/server/db/schema";
+import { confirmations, observations, places } from "@/server/db/schema";
 
 export interface Place {
   id: string;
@@ -72,16 +74,86 @@ export async function getPlace(db: Database, id: string): Promise<Place | null> 
   return row ? toPlace(row) : null;
 }
 
+function nameMatches(query: string) {
+  const pattern = `%${query.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+  return sql`(${places.name} ILIKE ${pattern} OR ${places.nameAr} ILIKE ${pattern} OR ${places.name} % ${query})`;
+}
+
+const insideBBox = ([west, south, east, north]: BBox) =>
+  sql`${places.location} && ST_MakeEnvelope(${west}, ${south}, ${east}, ${north}, 4326)`;
+
+/** Which places a filter looks at: a map area, a name, or all of them. */
+export interface PlaceScope {
+  bbox?: BBox;
+  query?: string;
+}
+
+export interface DescribedPlace {
+  place: Place;
+  observations: ObservationFacts[];
+}
+
+/**
+ * The places in scope that have observations, with what the summary rules
+ * need, and how many places are in scope altogether. The rules themselves
+ * stay in src/modules/observations. Best name match first, or else the most
+ * recently described.
+ */
+export async function describedPlaces(
+  db: Database,
+  { bbox, query }: PlaceScope,
+): Promise<{ described: DescribedPlace[]; total: number }> {
+  const inScope = and(
+    isNull(places.hiddenAt),
+    bbox ? insideBBox(bbox) : undefined,
+    query ? nameMatches(query) : undefined,
+  );
+  const [rows, [{ total }]] = await Promise.all([
+    db
+      .select({
+        place: columns,
+        observationId: observations.id,
+        observedOn: observations.observedOn,
+        answers: observations.answers,
+        // The latest one is enough: it is what renews an observation's date.
+        confirmedOn: sql<string | null>`(
+          select max(${confirmations.confirmedOn})::text from ${confirmations}
+          where ${confirmations.observationId} = ${observations.id}
+        )`,
+      })
+      .from(observations)
+      .innerJoin(places, eq(places.id, observations.placeId))
+      .where(and(isNull(observations.hiddenAt), inScope))
+      .orderBy(
+        ...(query ? [sql`similarity(${places.name}, ${query}) DESC`, places.name] : []),
+        desc(observations.observedOn),
+        desc(observations.createdAt),
+      ),
+    db.select({ total: count() }).from(places).where(inScope),
+  ]);
+  const byPlace = new Map<string, DescribedPlace>();
+  for (const { place, observationId, observedOn, answers, confirmedOn } of rows) {
+    const entry = byPlace.get(place.id) ?? { place: toPlace(place), observations: [] };
+    entry.observations.push({
+      id: observationId,
+      observedOn,
+      answers: normalizeAnswers(answers),
+      confirmedOn: confirmedOn ? [confirmedOn] : [],
+    });
+    byPlace.set(place.id, entry);
+  }
+  return { described: [...byPlace.values()], total };
+}
+
 /** Name search over our own places, best trigram match first. */
 export async function searchPlaces(db: Database, query: string, limit = 20): Promise<Place[]> {
-  const pattern = `%${query.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
   const rows = await db
     .select(columns)
     .from(places)
     .where(
       and(
         isNull(places.hiddenAt),
-        sql`(${places.name} ILIKE ${pattern} OR ${places.nameAr} ILIKE ${pattern} OR ${places.name} % ${query})`,
+        nameMatches(query),
       ),
     )
     .orderBy(sql`similarity(${places.name}, ${query}) DESC`, places.name)
@@ -91,9 +163,10 @@ export async function searchPlaces(db: Database, query: string, limit = 20): Pro
 
 export async function placesInBBox(
   db: Database,
-  [west, south, east, north]: BBox,
+  bbox: BBox,
   limit = 500,
 ): Promise<(Place & { observationCount: number })[]> {
+  const [west, south, east, north] = bbox;
   const rows = await db
     .select({
       ...columns,
@@ -109,7 +182,7 @@ export async function placesInBBox(
     .where(
       and(
         isNull(places.hiddenAt),
-        sql`${places.location} && ST_MakeEnvelope(${west}, ${south}, ${east}, ${north}, 4326)`,
+        insideBBox(bbox),
       ),
     )
     // When there are more than `limit`, keep those nearest the middle of the

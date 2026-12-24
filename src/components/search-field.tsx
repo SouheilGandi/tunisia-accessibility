@@ -15,6 +15,7 @@ export function SearchField({
   prefill = false,
   inputProps,
   children,
+  below,
 }: {
   /** The page the query is sent to, as ?q=. */
   action: string;
@@ -28,10 +29,13 @@ export function SearchField({
   inputProps?: Omit<InputHTMLAttributes<HTMLInputElement>, "id" | "name" | "type" | "placeholder" | "className">;
   /** Shown after the field, such as a submit button. */
   children?: ReactNode;
+  /** Part of the form, under the field, such as filters. */
+  below?: ReactNode;
 }) {
   const Input = prefill ? SearchQueryInput : "input";
   return (
-    <form action={action} method="get" role="search" className="flex gap-2">
+    <form action={action} method="get" role="search">
+      <div className="flex gap-2">
       <div className="relative flex min-w-0 flex-1 items-center">
         <label htmlFor={id} className="sr-only">
           {label}
@@ -50,6 +54,8 @@ export function SearchField({
         />
       </div>
       {children}
+      </div>
+      {below}
     </form>
   );
 }

@@ -95,6 +95,27 @@
     "missing": "Can't find the place?",
     "addPlace": "Add it"
   },
+  "needs": {
+    "legend": "Only places where someone reported:",
+    "heading": "Reported places",
+    "matches": {
+      "one": "{count} place matches.",
+      "other": "{count} places match."
+    },
+    "ruledOut": {
+      "one": "{count} other place: the answer is no or partly.",
+      "other": "{count} other places: the answer is no or partly."
+    },
+    "unknown": {
+      "one": "{count} place not checked yet: unknown does not mean accessible.",
+      "other": "{count} places not checked yet: unknown does not mean accessible."
+    },
+    "limited": "These are the first {count}.",
+    "withoutFilter": "See all results, without the filter",
+    "yes": "{feature}: yes, seen on site {date}.",
+    "mixed": "{feature}: mixed reports, yes on {date}.",
+    "stale": "Over 12 months old: may be outdated."
+  },
   "place": {
     "noObservations": "No observations yet. Unknown does not mean accessible.",
     "showOnMap": "Show on map",
