@@ -19,6 +19,9 @@ The number of steps and the kind of ramp at an entrance that is not, or only par
 **Barrier**:
 A physical or temporary condition at a place or along a path that may impede wheelchair travel.
 
+**Need**:
+A checklist item a reader filters places by, such as a step-free entrance. Only a reported "yes" matches. Needs are never stored.
+
 **Unknown**:
 An access condition for which the app has no useful observation. Missing information does not mean that access is clear.
 

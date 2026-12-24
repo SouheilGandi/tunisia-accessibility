@@ -137,7 +137,7 @@ export function ObservationForm({
           {t.dateHint}
         </p>
         <div className="relative mt-2 flex items-center">
-          <Calendar size={22} strokeWidth={2} aria-hidden="true" className="pointer-events-none absolute start-4 text-ink" />
+          <Calendar size={22} strokeWidth={2} aria-hidden="true" className="pointer-events-none absolute start-4 z-10 text-ink" />
           <input
             id="observedOn"
             name="observedOn"

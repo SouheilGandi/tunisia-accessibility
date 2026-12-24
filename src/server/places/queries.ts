@@ -5,7 +5,7 @@ import { db } from "@/server/db/client";
 import { observationTags } from "@/server/observations/queries";
 import * as repo from "./repository";
 
-export type { Place } from "./repository";
+export type { Place, PlaceScope } from "./repository";
 
 export async function getPlace(id: string) {
   "use cache";
@@ -19,6 +19,14 @@ export async function searchPlaces(query: string) {
   cacheLife("minutes");
   cacheTag("places");
   return repo.searchPlaces(db(), query);
+}
+
+/** For the filter by need; the rules run on the result, outside the cache. */
+export async function describedPlaces(scope: repo.PlaceScope) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("places", observationTags.all);
+  return repo.describedPlaces(db(), scope);
 }
 
 export async function placesInBBox(bbox: BBox) {

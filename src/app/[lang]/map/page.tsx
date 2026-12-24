@@ -57,6 +57,7 @@ export default async function MapPage({ params }: PageProps<"/[lang]/map">) {
             searchPlaceholder: dict.feed.searchPlaceholder,
             categories: dict.categories,
             access: accessLabels(dict),
+            needs: dict.needs,
           }}
         />
       </Suspense>

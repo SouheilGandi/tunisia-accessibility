@@ -95,6 +95,27 @@
     "missing": "Vous ne trouvez pas le lieu ?",
     "addPlace": "Ajoutez-le"
   },
+  "needs": {
+    "legend": "Seulement les lieux où l'on a signalé :",
+    "heading": "Lieux signalés",
+    "matches": {
+      "one": "{count} lieu correspond.",
+      "other": "{count} lieux correspondent."
+    },
+    "ruledOut": {
+      "one": "{count} autre lieu : la réponse est non ou en partie.",
+      "other": "{count} autres lieux : la réponse est non ou en partie."
+    },
+    "unknown": {
+      "one": "{count} lieu pas encore vérifié : inconnu ne veut pas dire accessible.",
+      "other": "{count} lieux pas encore vérifiés : inconnu ne veut pas dire accessible."
+    },
+    "limited": "Voici les {count} premiers.",
+    "withoutFilter": "Voir tous les résultats, sans filtre",
+    "yes": "{feature} : oui, vu sur place le {date}.",
+    "mixed": "{feature} : avis partagés, oui le {date}.",
+    "stale": "Plus de 12 mois : peut avoir changé."
+  },
   "place": {
     "noObservations": "Aucune observation pour le moment. Inconnu ne veut pas dire accessible.",
     "showOnMap": "Voir sur la carte",
