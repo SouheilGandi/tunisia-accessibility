@@ -144,7 +144,8 @@
         "other": "{count} disent non"
       }
     },
-    "reportPlace": "Signaler un problème avec ce lieu"
+    "reportPlace": "Signaler un problème avec ce lieu",
+    "manageYours": "La corriger ou la supprimer"
   },
   "map": {
     "title": "Carte",
@@ -260,14 +261,20 @@
       "noteTooLong": "La note est trop longue.",
       "photoAltTooLong": "La description de la photo est trop longue.",
       "photoInvalid": "La photo doit être une image JPEG de moins de 600 Ko. Choisissez-la à nouveau.",
-      "tooMany": "Vous avez publié beaucoup d'observations aujourd'hui. Réessayez demain."
+      "tooMany": "Vous avez publié beaucoup d'observations aujourd'hui. Réessayez demain.",
+      "confirmed": "Quelqu'un vient de confirmer cette observation : elle ne peut plus être corrigée. Vous pouvez en publier une nouvelle.",
+      "notFound": "Cette observation n'existe plus ou n'est plus affichée."
     },
     "placeLabel": "Lieu",
     "changePlace": "Changer",
     "changePlaceLabel": "Changer de lieu",
     "photoAdd": "Ajouter une photo",
     "photoChange": "Changer de photo",
-    "notePlaceholder": "Ex. : la rampe se trouve à gauche de l'entrée principale."
+    "notePlaceholder": "Ex. : la rampe se trouve à gauche de l'entrée principale.",
+    "photoRemove": "Retirer la photo",
+    "correctionNotice": "La correction remplace tout de suite ce qui est affiché sous votre pseudonyme « {name} ».",
+    "save": "Enregistrer la correction",
+    "saving": "Enregistrement…"
   },
   "signIn": {
     "title": "Se connecter",
@@ -438,6 +445,24 @@
     "choosePseudonym": "Choisir un pseudonyme",
     "languageHeading": "Langue",
     "aboutHeading": "À propos"
+  },
+  "ownObservations": {
+    "title": "Mes observations",
+    "intro": "Corrigez une erreur ou supprimez une observation. Si le lieu a changé depuis votre visite, ajoutez plutôt une nouvelle observation.",
+    "signInFirst": "Connectez-vous pour voir vos observations.",
+    "empty": "Vous n'avez pas encore publié d'observation.",
+    "add": "Ajouter une observation",
+    "correct": "Corriger",
+    "correctTitle": "Corriger l'observation",
+    "correctFor": "Corriger l'observation sur {place}, visite du {date}",
+    "hidden": "Masquée par un modérateur : vous seul la voyez ici.",
+    "lockedConfirmed": "Quelqu'un l'a confirmée, elle ne peut donc plus être corrigée. Ajoutez une nouvelle observation si quelque chose a changé.",
+    "delete": "Supprimer",
+    "deleteFor": "Supprimer l'observation sur {place}, visite du {date}",
+    "deleteWarning": "Elle sera supprimée définitivement, avec sa photo et ses confirmations.",
+    "deleteConfirm": "Supprimer définitivement",
+    "deleted": "L'observation a été supprimée.",
+    "seeOnPlace": "Voir sur la page du lieu"
   },
   "report": {
     "titleObservation": "Signaler une observation",

@@ -33,6 +33,9 @@ A newly submitted observation that is visible but has not yet been independently
 **Corroborated observation**:
 An observation supported by another contributor's separate, dated experience of the same condition. Corroboration is not an official verification or a guarantee of access.
 
+**Correction**:
+A contributor's fix to a mistake in their own observation. It is possible until someone else confirms the observation. A place that has changed needs a new observation, not a correction.
+
 **Report**:
 A request from anyone, signed in or not, to have a moderator look at an observation or a place. It gives a reason and is never public. Nothing is hidden because of a report alone.
 

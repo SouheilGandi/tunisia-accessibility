@@ -1,4 +1,4 @@
-import { LogOut, ShieldCheck } from "lucide-react";
+import { ClipboardList, LogOut, ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -79,6 +79,10 @@ async function Account({ lang, dict }: { lang: Locale; dict: Dictionary }) {
       </div>
       <Link href={`/${lang}/pseudonym?next=/${lang}/profile`} className="btn btn-secondary w-full">
         {viewer.displayName ? dict.profile.edit : dict.profile.choosePseudonym}
+      </Link>
+      <Link href={`/${lang}/profile/observations`} className="btn btn-secondary w-full">
+        <ClipboardList size={20} strokeWidth={2} aria-hidden="true" />
+        {dict.ownObservations.title}
       </Link>
       {(await isModerator(db(), viewer.id)) && (
         <Link href={`/${lang}/moderation`} className="btn btn-secondary w-full">
