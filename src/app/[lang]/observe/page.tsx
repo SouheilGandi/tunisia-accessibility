@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { NearbyPlaces } from "@/components/nearby-places";
 import { PlaceList } from "@/components/place-list";
 import { SearchField } from "@/components/search-field";
 import { isLocale, type Locale } from "@/i18n/config";
@@ -30,7 +31,11 @@ export default async function ChoosePlacePage({ params, searchParams }: PageProp
     <main id="main" className="mx-auto w-full max-w-xl flex-1 px-5 pt-4">
       <h1 className="text-title-l font-semibold">{dict.choosePlace.title}</h1>
       <p className="mt-2 text-body-m text-muted">{dict.choosePlace.intro}</p>
-      <div className="mt-4">
+      <div className="mt-5">
+        <NearbyPlaces lang={lang} labels={{ nearbyPlaces: dict.nearbyPlaces, categories: dict.categories }} />
+      </div>
+      <p className="mt-6 label">{dict.nearbyPlaces.orSearch}</p>
+      <div className="mt-2">
         <SearchField
           action={`/${lang}/observe`}
           id="observe-q"

@@ -484,9 +484,26 @@
   },
   "choosePlace": {
     "title": "Add an observation",
-    "intro": "Which place did you visit? Search for it by name, then answer the checklist.",
+    "intro": "Which place did you visit? Choose it, then answer the checklist.",
     "searchLabel": "Name of the place you visited",
     "mapLink": "Choose the place on the map"
+  },
+  "nearbyPlaces": {
+    "button": "Find places around me",
+    "privacy": "Your position is used for this search only. It is never stored.",
+    "orSearch": "Or search by name",
+    "listLabel": "Places around you",
+    "distance": "about {meters} m",
+    "found": {
+      "one": "{count} place within {meters} m.",
+      "other": "{count} places within {meters} m, nearest first."
+    },
+    "none": "No place in the guide within {meters} m.",
+    "missing": "Not in the list? Add the place",
+    "locating": "Finding your position…",
+    "denied": "Access to your position was refused. Search for the place by name.",
+    "unavailable": "Your position could not be found. Search for the place by name.",
+    "failed": "The search did not work. Try again, or search for the place by name."
   },
   "profile": {
     "title": "Profile",
