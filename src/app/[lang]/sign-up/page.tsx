@@ -59,6 +59,11 @@ async function Form({
         avatarNames={dict.avatars}
         showPasswordLabel={dict.signIn.showPassword}
       />
+      <p className="mt-4">
+        <Link href={`/${lang}/privacy`} className="tap-target link">
+          {dict.privacy.title}
+        </Link>
+      </p>
     </>
   );
 }

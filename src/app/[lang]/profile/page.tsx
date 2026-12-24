@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { signOut } from "@/app/[lang]/sign-in/actions";
+import { FocusedStatus } from "@/components/focused-status";
 import { Avatar } from "@/components/avatar";
 import { LanguageSwitch } from "@/components/language-switch";
 import { isLocale, type Locale } from "@/i18n/config";
@@ -21,7 +22,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/profile">)
 }
 
 /** The tab bar's "Profile": the account, the language, and what this guide is. */
-export default async function ProfilePage({ params }: PageProps<"/[lang]/profile">) {
+export default async function ProfilePage({ params, searchParams }: PageProps<"/[lang]/profile">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const dict = await getDictionary(lang);
@@ -30,7 +31,7 @@ export default async function ProfilePage({ params }: PageProps<"/[lang]/profile
     <main id="main" className="mx-auto w-full max-w-xl flex-1 pt-4">
       <h1 className="px-5 text-display font-bold">{dict.profile.title}</h1>
       <Suspense fallback={<div className="min-h-40" />}>
-        <Account lang={lang} dict={dict} />
+        <Account lang={lang} dict={dict} searchParams={searchParams} />
       </Suspense>
 
       <section aria-labelledby="language-heading" className="band mt-6 px-5 py-5">
@@ -50,17 +51,31 @@ export default async function ProfilePage({ params }: PageProps<"/[lang]/profile
         </h2>
         <p className="mt-2 font-semibold">{dict.home.heading}</p>
         <p className="mt-1 text-body-m text-ink-soft">{dict.home.intro}</p>
+        <p className="mt-2">
+          <Link href={`/${lang}/privacy`} className="tap-target link">
+            {dict.privacy.title}
+          </Link>
+        </p>
       </section>
     </main>
   );
 }
 
 /** Reads the session, so it renders behind a <Suspense> boundary. */
-async function Account({ lang, dict }: { lang: Locale; dict: Dictionary }) {
-  const viewer = await getViewer();
+async function Account({
+  lang,
+  dict,
+  searchParams,
+}: {
+  lang: Locale;
+  dict: Dictionary;
+  searchParams: PageProps<"/[lang]/profile">["searchParams"];
+}) {
+  const [viewer, { deleted }] = await Promise.all([getViewer(), searchParams]);
   if (!viewer) {
     return (
       <div className="space-y-3 px-5 pt-4">
+        {deleted === "account" && <FocusedStatus text={dict.deleteAccount.done} />}
         <p>{dict.profile.signedOutIntro}</p>
         <Link href={`/${lang}/sign-in`} className="btn btn-primary w-full">
           {dict.nav.signIn}
@@ -96,6 +111,11 @@ async function Account({ lang, dict }: { lang: Locale; dict: Dictionary }) {
           {dict.nav.signOut}
         </button>
       </form>
+      <p>
+        <Link href={`/${lang}/profile/delete`} className="tap-target text-body-m text-ink-soft">
+          <span className="link-inline">{dict.deleteAccount.title}</span>
+        </Link>
+      </p>
     </div>
   );
 }

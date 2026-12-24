@@ -123,7 +123,8 @@ function FeedItem({ lang, labels, entry }: { lang: Locale; labels: FeedLabels; e
           <CheckCheck size={20} strokeWidth={2} aria-hidden="true" />
           {feed.confirmAction}
         </Link>
-        <p className="min-w-0 flex-1 text-caption text-muted">
+        {/* Moves under the button when large text leaves it too little room. */}
+        <p className="min-w-0 flex-[1_1_8rem] text-caption text-muted">
           {entry.latestConfirmedOn
             ? plural(lang, feed.confirmedBy, entry.confirmationCount, {
                 date: formatDate(lang, entry.latestConfirmedOn),

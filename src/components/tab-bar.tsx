@@ -49,21 +49,21 @@ export function TabBar({ lang, labels }: { lang: Locale; labels: TabBarLabels })
         <ul className="mx-auto flex max-w-xl items-start px-2 pt-2 pb-3">
           <TabLink href={`/${lang}`} icon={TextAlignJustify} label={labels.feed} active={active === "feed"} />
           <TabLink href={`/${lang}/map`} icon={Map} label={labels.map} active={active === "map"} />
-          <li className="relative flex flex-1 justify-center">
+          <li className="relative flex min-w-0 flex-1 justify-center">
             <Link
               href={`/${lang}/observe`}
               aria-current={active === "add" ? "page" : undefined}
-              className="flex min-h-12 min-w-16 flex-col items-center gap-1 pt-1"
+              className="flex min-h-12 w-full min-w-0 flex-col items-center gap-1 pt-1"
             >
               {/* Raised above the bar; the label stays in the row with the others. */}
               <span
                 aria-hidden="true"
-                className="absolute -top-[1.875rem] flex size-15 items-center justify-center rounded-full border-4 border-paper bg-mint text-on-status"
+                className="absolute -top-[30px] flex size-[60px] items-center justify-center rounded-full border-4 border-paper bg-mint text-on-status"
               >
                 <Plus size={28} strokeWidth={2.5} />
               </span>
-              <span aria-hidden="true" className="size-6" />
-              <span className="text-caption font-bold text-ink">{labels.add}</span>
+              <span aria-hidden="true" className="size-[24px]" />
+              <span className="tab-label font-bold text-ink">{labels.add}</span>
             </Link>
           </li>
           <TabLink href={`/${lang}/search`} icon={Search} label={labels.search} active={active === "search"} />
@@ -86,16 +86,16 @@ function TabLink({
   active: boolean;
 }) {
   return (
-    <li className="flex flex-1 justify-center">
+    <li className="flex min-w-0 flex-1 justify-center">
       <Link
         href={href}
         aria-current={active ? "page" : undefined}
-        className={`flex min-h-12 min-w-16 flex-col items-center gap-1 pt-1 text-caption ${
+        className={`flex min-h-12 w-full min-w-0 flex-col items-center gap-1 pt-1 ${
           active ? "font-bold text-ink" : "text-muted"
         }`}
       >
         <Icon size={24} strokeWidth={active ? 2.4 : 2} aria-hidden="true" />
-        <span>{label}</span>
+        <span className="tab-label">{label}</span>
         <span aria-hidden="true" className={`h-1 w-6 rounded-sm ${active ? "bg-mint" : ""}`} />
       </Link>
     </li>
