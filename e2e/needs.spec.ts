@@ -60,7 +60,7 @@ test("search and map show only places where a need was reported", async ({ page,
 
   // By need alone, anywhere in Greater Tunis.
   await page.goto("/fr/search?need=stepFreeEntrance");
-  await expect(main.getByRole("heading", { name: "Lieux signalés" })).toBeVisible();
+  await expect(main.getByRole("heading", { name: "Lieux qui correspondent" })).toBeVisible();
   await expect(main.getByRole("link", { name: new RegExp(`${word} Oui`) })).toBeVisible();
 
   // On the map, the list below follows the filter.

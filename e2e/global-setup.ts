@@ -39,6 +39,13 @@ export default async function globalSetup() {
       elements: OverpassElement[];
     };
     await upsertOsmPlaces(db, fixture.elements.map(toPlaceInput).filter((p) => p !== null));
+    // Places added by earlier runs would fill the moderation queue and count as
+    // duplicates of new ones. Hidden, not deleted, and only test accounts' places.
+    await pool.query(`
+      update places set hidden_at = now()
+      from "user" u
+      where u.id = places.created_by and u.email like 'e2e-%@example.test' and places.hidden_at is null
+    `);
   } finally {
     await pool.end();
   }

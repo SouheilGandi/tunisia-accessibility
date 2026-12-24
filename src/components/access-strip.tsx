@@ -98,7 +98,7 @@ export function AccessStrip({
   label: string;
 }) {
   return (
-    <ul aria-label={label} className="grid grid-cols-5 gap-2.5">
+    <ul aria-label={label} className="access-strip">
       {items.map(({ feature, state }) => (
         <li key={feature} className="flex min-w-0 flex-col items-center gap-1.5">
           <AccessBox state={state} className="h-11 w-full rounded-[10px]" glyphSize={22} />

@@ -93,6 +93,8 @@ body {
   font-family: var(--font-body);
   font-size: var(--text-body-l);
   line-height: var(--text-body-l--line-height);
+  /* A word longer than the screen breaks instead of widening the page. */
+  overflow-wrap: break-word;
 }
 
 h1,
@@ -100,6 +102,9 @@ h2,
 h3,
 h4 {
   font-family: var(--font-heading);
+  /* Hyphens for long words, which large text can make wider than the screen. */
+  hyphens: auto;
+  hyphenate-limit-chars: 10 4 4;
 }
 
 /* Visible focus for keyboard and switch users. */
@@ -220,6 +225,21 @@ h4 {
   .link-inline {
     text-decoration: underline;
     text-underline-offset: 2px;
+  }
+
+  /* Five tiles in a row, or fewer per row when large text needs the room, so
+     that a label like "Intérieur" is never cut. */
+  .access-strip {
+    --strip-gap: clamp(6px, 1.9vw, 10px);
+    display: grid;
+    gap: var(--strip-gap);
+    grid-template-columns: repeat(auto-fill, minmax(max(3.1rem, (100% - 4 * var(--strip-gap)) / 5), 1fr));
+  }
+
+  /* Tab bar labels grow with the reader's text size, as far as five fit. */
+  .tab-label {
+    font-size: min(var(--text-caption), 4.2vw);
+    line-height: 1.4;
   }
 
   /* Blocks are separated by mist bands, like a newspaper column. */
