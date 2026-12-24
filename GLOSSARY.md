@@ -13,6 +13,9 @@ A community-submitted place that has not yet been reviewed or corroborated. It i
 **Accessibility feature**:
 A specific aspect of a place that affects access, such as its entrance, interior path, toilet, or parking.
 
+**Entrance details**:
+The number of steps and the kind of ramp at an entrance that is not, or only partly, step-free. Optional, and "not checked" when nobody noted them.
+
 **Barrier**:
 A physical or temporary condition at a place or along a path that may impede wheelchair travel.
 

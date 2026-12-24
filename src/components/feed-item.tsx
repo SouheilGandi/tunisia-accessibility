@@ -8,6 +8,7 @@ import type { FeedEntry } from "@/modules/feed/feed";
 import type { PlaceCategory } from "@/modules/places/categories";
 import { AccessStrip, accessLabels, type AccessLabels } from "./access-strip";
 import { Avatar } from "./avatar";
+import { EntranceLine } from "./entrance-line";
 import { PhotoView } from "./photo-view";
 import { photoUrl } from "./photo-url";
 
@@ -91,6 +92,7 @@ function FeedItem({ lang, labels, entry }: { lang: Locale; labels: FeedLabels; e
         labels={labels}
         label={labels.access.observationLabel}
       />
+      <EntranceLine lang={lang} labels={labels} entrance={entry.entrance} />
 
       {entry.photo && (
         <PhotoView

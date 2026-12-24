@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { AccessStrip, accessLabels } from "@/components/access-strip";
+import { EntranceLine } from "@/components/entrance-line";
 import { PhotoView } from "@/components/photo-view";
 import { photoUrl } from "@/components/photo-url";
 import { isLocale, type Locale } from "@/i18n/config";
@@ -110,6 +111,7 @@ async function Queue({ lang, dict }: { lang: Locale; dict: Dictionary }) {
                       labels={labels}
                       label={dict.access.observationLabel}
                     />
+                    <EntranceLine lang={lang} labels={dict} entrance={observation.entrance} />
                     {observation.photoId && (
                       <PhotoView
                         src={photoUrl(observation.photoId)}

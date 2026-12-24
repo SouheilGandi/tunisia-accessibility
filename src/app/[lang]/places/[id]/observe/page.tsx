@@ -109,6 +109,6 @@ async function Observe({ params }: { params: PageProps<"/[lang]/places/[id]/obse
 }
 
 /** Only the strings the form needs go to the browser. */
-function pickFormDict({ observe, features, answers }: Dictionary) {
-  return { observe, features, answers };
+function pickFormDict({ observe, features, answers, entrance }: Dictionary) {
+  return { observe, features, answers, entrance };
 }

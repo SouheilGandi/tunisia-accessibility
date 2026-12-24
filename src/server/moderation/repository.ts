@@ -1,5 +1,6 @@
 import { and, asc, eq, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
 import type { IsoDate } from "@/modules/observations/dates";
+import { readEntrance, type EntranceDetails } from "@/modules/observations/entrance";
 import { normalizeAnswers, type Answers } from "@/modules/observations/observation";
 import type { OpenReport, ReportReason, ReportTarget, Resolution } from "@/modules/moderation/reports";
 import type { PlaceCategory } from "@/modules/places/categories";
@@ -92,6 +93,7 @@ export interface ModerationObservation {
   authorName: string | null;
   observedOn: IsoDate;
   answers: Answers;
+  entrance: EntranceDetails;
   note: string | null;
   photoId: string | null;
   photoSize: number | null;
@@ -118,7 +120,11 @@ export async function observationsByIds(db: Database, ids: string[]): Promise<Mo
     .leftJoin(user, eq(user.id, observations.authorId))
     .leftJoin(photos, eq(photos.id, observations.photoId))
     .where(inArray(observations.id, ids));
-  return rows.map((row) => ({ ...row, answers: normalizeAnswers(row.answers) }));
+  return rows.map((row) => ({
+    ...row,
+    answers: normalizeAnswers(row.answers),
+    entrance: readEntrance(row.answers),
+  }));
 }
 
 export interface ModerationPlace {

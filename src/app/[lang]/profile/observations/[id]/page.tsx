@@ -88,7 +88,7 @@ async function Correct({ params }: { params: PageProps<"/[lang]/profile/observat
       {header}
       <ObservationForm
         action={correctObservation.bind(null, lang, observation.id)}
-        dict={{ observe: dict.observe, features: dict.features, answers: dict.answers }}
+        dict={{ observe: dict.observe, features: dict.features, answers: dict.answers, entrance: dict.entrance }}
         today={today}
         earliest={earliestCorrectedOn(today, observation.observedOn)}
         displayName={viewer.displayName ?? ""}
@@ -96,6 +96,7 @@ async function Correct({ params }: { params: PageProps<"/[lang]/profile/observat
         initial={{
           observedOn: observation.observedOn,
           answers: observation.answers,
+          entrance: observation.entrance,
           note: observation.note,
           photoAlt: observation.photoAlt,
           photo: observation.photoId ? (

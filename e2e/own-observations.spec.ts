@@ -52,7 +52,13 @@ test("a contributor corrects, then deletes their own observation", async ({ page
   const entrance = page.getByRole("group", { name: "Entrée sans marche" });
   await expect(entrance.getByLabel("Oui")).toBeChecked();
   await expectNoA11yViolations(page);
-  await entrance.getByLabel("Non", { exact: true }).check();
+  // The steps and ramp are only asked when the entrance is not step-free.
+  const steps = page.getByRole("group", { name: /Combien de marches/ });
+  await expect(steps).toHaveCount(0);
+  await entrance.getByRole("radio", { name: "Non", exact: true }).first().check();
+  await steps.getByRole("radio", { name: "2", exact: true }).check();
+  await page.getByRole("group", { name: /Y a-t-il une rampe/ }).getByRole("radio", { name: "Oui, amovible" }).check();
+  await expectNoA11yViolations(page);
   await page.getByLabel("Note (facultatif)").fill(corrected);
   // By role: the client router keeps the previous form in the page, hidden.
   await page.getByRole("button", { name: "Photo (facultatif)" }).setInputFiles(await jpeg(page));
@@ -62,6 +68,7 @@ test("a contributor corrects, then deletes their own observation", async ({ page
   await expect(page).toHaveURL(/\/fr\/places\/[^/]+#observation-/);
   const after = page.locator("article[id^=observation-]").filter({ hasText: corrected });
   await expect(after).toContainText("Entrée sans marche : Non");
+  await expect(after).toContainText("À l'entrée : 2 marches et rampe amovible.");
   await expect(after.locator("img[src^='/api/photos/']")).toBeVisible();
   // Pages the client router keeps hidden may still hold the old text; what
   // the reader sees must not, here or after going back to the list.
@@ -77,11 +84,15 @@ test("a contributor corrects, then deletes their own observation", async ({ page
   const photoSrc = (await after.locator("img[src^='/api/photos/']").getAttribute("src"))!;
   await page.goto("/fr/profile/observations");
   await page.getByRole("link", { name: /Corriger l'observation sur/ }).click();
+  await expect(page.getByRole("radio", { name: "Oui, amovible" })).toBeChecked();
+  // Back to step-free: the details no longer apply and disappear.
+  await page.getByRole("group", { name: "Entrée sans marche" }).getByRole("radio", { name: "Oui", exact: true }).check();
   await page.getByLabel("Retirer la photo").check();
   await page.getByRole("button", { name: "Enregistrer la correction" }).click();
   await expect(page).toHaveURL(/#observation-/);
   await expect(after).toBeVisible();
   await expect(after.locator("img[src^='/api/photos/']")).toHaveCount(0);
+  await expect(after).not.toContainText("À l'entrée");
   expect((await context.request.get(photoSrc)).status()).toBe(404);
 
   // Deleting takes two steps, then says so.
