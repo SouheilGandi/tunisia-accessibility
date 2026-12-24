@@ -440,11 +440,12 @@ export function PlacesMap({ lang, strings }: { lang: Locale; strings: MapStrings
           {strings.withObservations}
         </button>
       </div>
-      {/* One row that scrolls sideways, so it never covers much of the map. */}
+      {/* One row that scrolls sideways, so it never covers much of the map.
+          "relative" keeps the hidden labels inside it, or they widen the page. */}
       <div
         role="group"
         aria-label={strings.needs.legend}
-        className="-mx-5 flex gap-2 overflow-x-auto px-5 py-1 [scrollbar-width:none]"
+        className="relative -mx-5 flex gap-2 overflow-x-auto px-5 py-1 [scrollbar-width:none]"
       >
         {accessibilityFeatures.map((feature) => (
           <button
@@ -502,27 +503,32 @@ export function PlacesMap({ lang, strings }: { lang: Locale; strings: MapStrings
             {search}
             {filters}
           </div>
-          {/* Only rendered in the browser (the map is never server-rendered). */}
-          {!selection && "geolocation" in navigator && (
-            <button
-              type="button"
-              onClick={locate}
-              aria-label={strings.locate}
-              className="absolute end-5 bottom-12 z-10 flex size-13 items-center justify-center rounded-full border-[1.5px] border-ink bg-paper text-ink"
-            >
-              <Navigation size={22} strokeWidth={2} aria-hidden="true" />
-            </button>
-          )}
-          {/* Dragging pans the map, so on a phone the list below is out of reach without this. */}
-          {!selection && shown !== null && (
-            <button
-              type="button"
-              onClick={showListBelow}
-              className="absolute start-5 bottom-12 z-10 flex min-h-12 items-center gap-2 rounded-full border-[1.5px] border-ink bg-paper px-4 font-semibold text-ink"
-            >
-              <List size={20} strokeWidth={2} aria-hidden="true" />
-              {format(strings.showList, { count: String(shown.length) })}
-            </button>
+          {/* With large text the two buttons stack instead of overlapping. */}
+          {!selection && (
+            <div className="pointer-events-none absolute inset-x-5 bottom-12 z-10 flex flex-wrap-reverse items-end justify-between gap-2 [&>*]:pointer-events-auto">
+              {/* Dragging pans the map, so on a phone the list below is out of reach without this. */}
+              {shown !== null && (
+                <button
+                  type="button"
+                  onClick={showListBelow}
+                  className="flex min-h-12 items-center gap-2 rounded-full border-[1.5px] border-ink bg-paper px-4 font-semibold text-ink"
+                >
+                  <List size={20} strokeWidth={2} aria-hidden="true" />
+                  {format(strings.showList, { count: String(shown.length) })}
+                </button>
+              )}
+              {/* Only rendered in the browser (the map is never server-rendered). */}
+              {"geolocation" in navigator && (
+                <button
+                  type="button"
+                  onClick={locate}
+                  aria-label={strings.locate}
+                  className="ms-auto flex size-13 items-center justify-center rounded-full border-[1.5px] border-ink bg-paper text-ink"
+                >
+                  <Navigation size={22} strokeWidth={2} aria-hidden="true" />
+                </button>
+              )}
+            </div>
           )}
           <p role="status" className="sr-only">
             {locateFailed ? strings.locateFailed : ""}

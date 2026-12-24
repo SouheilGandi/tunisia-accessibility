@@ -24,7 +24,7 @@
   },
   "home": {
     "heading": "Accessibilité en fauteuil roulant dans le Grand Tunis",
-    "intro": "Des observations datées et vécues sur l'entrée, les portes, la circulation à l'intérieur, les toilettes et le parking. Pas de note globale : chaque détail est affiché avec sa date, y compris ce qui est inconnu."
+    "intro": "Des observations datées et vécues sur l'entrée, les portes, la circulation à l'intérieur, les toilettes et le parking. Pas de note globale : chaque détail est affiché avec sa date, y compris ce qui est inconnu."
   },
   "feed": {
     "loading": "Chargement des observations…",
@@ -49,7 +49,7 @@
       "none": "Aucune observation à moins de {km} km pour le moment. Essayez une distance plus grande.",
       "denied": "L'accès à votre position a été refusé. Voici toutes les observations.",
       "unavailable": "Votre position n'a pas pu être trouvée. Voici toutes les observations.",
-      "failed": "La recherche n'a pas abouti. Voici toutes les observations.",
+      "failed": "La recherche n'a pas fonctionné. Voici toutes les observations.",
       "mapLink": "Parcourir la carte",
       "showMore": "Afficher plus d'observations proches",
       "chip": "Près de moi"
@@ -57,7 +57,7 @@
     "recent": "Récent",
     "filterLabel": "Quelles observations afficher",
     "visitedOn": "Visite du {date}",
-    "staleLabel": "Plus de 12 mois : peut-être dépassé",
+    "staleLabel": "Plus de 12 mois : peut-être dépassé",
     "confirmAction": "J'y étais aussi",
     "confirmedBy": {
       "one": "{count} personne confirme, dernièrement le {date}",
@@ -85,46 +85,46 @@
   "search": {
     "title": "Chercher un lieu",
     "label": "Nom du lieu",
-    "placeholder": "ex. pharmacie, hôpital Charles Nicolle",
+    "placeholder": "ex. pharmacie",
     "submit": "Rechercher",
     "tooShort": "Saisissez au moins 2 caractères.",
-    "results": "Résultats pour « {query} »",
-    "none": "Aucun lieu trouvé pour « {query} ».",
+    "results": "Résultats pour « {query} »",
+    "none": "Aucun lieu trouvé pour « {query} ».",
     "external": "Trouvé sur OpenStreetMap, pas encore dans le guide",
     "externalHint": "Ces lieux n'ont encore aucune observation.",
     "viewOnOsm": "Voir sur OpenStreetMap",
-    "missing": "Vous ne trouvez pas le lieu ?",
+    "missing": "Vous ne trouvez pas le lieu ?",
     "addPlace": "Ajoutez-le"
   },
   "needs": {
-    "legend": "Seulement les lieux où l'on a signalé :",
-    "heading": "Lieux signalés",
+    "legend": "Seulement les lieux où quelqu'un a constaté :",
+    "heading": "Lieux qui correspondent",
     "matches": {
       "one": "{count} lieu correspond.",
       "other": "{count} lieux correspondent."
     },
     "ruledOut": {
-      "one": "{count} autre lieu : la réponse est non ou en partie.",
-      "other": "{count} autres lieux : la réponse est non ou en partie."
+      "one": "{count} autre lieu : la réponse est non ou en partie.",
+      "other": "{count} autres lieux : la réponse est non ou en partie."
     },
     "unknown": {
-      "one": "{count} lieu pas encore vérifié : inconnu ne veut pas dire accessible.",
-      "other": "{count} lieux pas encore vérifiés : inconnu ne veut pas dire accessible."
+      "one": "{count} lieu pas encore vérifié : inconnu ne veut pas dire accessible.",
+      "other": "{count} lieux pas encore vérifiés : inconnu ne veut pas dire accessible."
     },
     "limited": "Voici les {count} premiers.",
     "withoutFilter": "Voir tous les résultats, sans filtre",
-    "yes": "{feature} : oui, vu sur place le {date}.",
-    "mixed": "{feature} : avis partagés, oui le {date}.",
-    "stale": "Plus de 12 mois : peut avoir changé."
+    "yes": "{feature} : oui, vu sur place le {date}.",
+    "mixed": "{feature} : avis partagés, oui le {date}.",
+    "stale": "Plus de 12 mois : peut-être dépassé."
   },
   "place": {
     "noObservations": "Aucune observation pour le moment. Inconnu ne veut pas dire accessible.",
     "showOnMap": "Voir sur la carte",
-    "source": "Données du lieu : © les contributeurs d'OpenStreetMap (ODbL)",
+    "source": "Données du lieu : © les contributeurs d'OpenStreetMap (ODbL)",
     "notFound": "Ce lieu est introuvable.",
     "addObservation": "Ajouter une observation",
     "unknown": "Personne n'a encore vérifié. Inconnu ne veut pas dire accessible.",
-    "conflicting": "Avis partagés : les observations récentes ne disent pas la même chose.",
+    "conflicting": "Avis partagés : les observations récentes ne disent pas la même chose.",
     "observationsHeading": "Observations",
     "observationCount": {
       "one": "{count} observation, la plus récente le {date}",
@@ -140,7 +140,7 @@
     "youConfirmed": "Vous avez confirmé cette observation.",
     "yours": "Votre observation.",
     "signInToConfirm": "Connectez-vous pour confirmer",
-    "photoAltFallback": "Photo de {name} sur place, {date}",
+    "photoAltFallback": "Photo prise sur place par {name}, le {date}",
     "loading": "Chargement des observations…",
     "showPhoto": "Afficher la photo ({size} Ko)",
     "suggested": "Lieu ajouté par un contributeur, pas encore vérifié",
@@ -148,9 +148,9 @@
       "one": "Ce que dit {count} observation",
       "other": "Ce que disent {count} observations"
     },
-    "latest": "La plus récente : {date}, par {name}",
+    "latest": "La plus récente : {date}, par {name}",
     "detailsHeading": "Point par point",
-    "addThisItem": "Déjà sur place ? Ajoutez ce point.",
+    "addThisItem": "Déjà sur place ? Ajoutez ce point.",
     "latestAnswer": "{answer}, vu sur place le {date}",
     "says": {
       "yes": {
@@ -180,13 +180,13 @@
     "hideMap": "Masquer la carte (économise les données)",
     "noMap": "Votre téléphone ne peut pas afficher la carte. Voici la liste des lieux autour du centre.",
     "lightDataNote": "La carte est masquée pour économiser vos données mobiles (environ 2 Mo).",
-    "selectedHeading": "Lieu choisi :",
-    "pointHeading": "Un lieu manque ici ?",
+    "selectedHeading": "Lieu choisi :",
+    "pointHeading": "Un lieu manque ici ?",
     "pointIntro": "Si un lieu n'est pas sur la carte, vous pouvez l'ajouter à cet endroit.",
     "openPlace": "Voir le lieu",
-    "addObservationFor": "Ajouter une observation : {name}",
+    "addObservationFor": "Ajouter une observation : {name}",
     "addPlaceHere": "Ajouter un lieu ici",
-    "addPlace": "Un lieu manque ? Ajouter un lieu",
+    "addPlace": "Un lieu manque ? Ajouter un lieu",
     "close": "Fermer",
     "filterLabel": "Quels lieux afficher",
     "allPlaces": "Tous les lieux",
@@ -239,14 +239,14 @@
     "notChecked": "Pas vérifié"
   },
   "entrance": {
-    "stepsLegend": "Combien de marches ? (facultatif)",
+    "stepsLegend": "Combien de marches ? (facultatif)",
     "steps": {
       "one": "1",
       "two": "2",
       "threePlus": "3 ou plus",
       "notChecked": "Pas vérifié"
     },
-    "rampLegend": "Y a-t-il une rampe ? (facultatif)",
+    "rampLegend": "Y a-t-il une rampe ? (facultatif)",
     "ramp": {
       "none": "Non",
       "fixed": "Oui, fixe",
@@ -254,7 +254,7 @@
       "tooSteep": "Oui, mais trop raide",
       "notChecked": "Pas vérifié"
     },
-    "line": "À l'entrée : {details}.",
+    "line": "À l'entrée : {details}.",
     "stepsText": {
       "one": "1 marche",
       "two": "2 marches",
@@ -269,7 +269,7 @@
   },
   "confirm": {
     "summary": "J'y étais aussi",
-    "hint": "Confirmez seulement si vous êtes allé sur place et avez constaté la même chose.",
+    "hint": "Confirmez seulement si vous y étiez et avez constaté la même chose.",
     "dateLabel": "Date de votre visite",
     "submit": "Confirmer",
     "done": "Merci, votre confirmation est enregistrée.",
@@ -285,12 +285,12 @@
   "observe": {
     "title": "Nouvelle observation",
     "signInFirst": "Connectez-vous pour ajouter une observation. Seul votre pseudonyme sera public.",
-    "intro": "Répondez seulement à ce que vous avez vu. « Pas vérifié » est une réponse utile.",
+    "intro": "Répondez seulement à ce que vous avez vu. « Pas vérifié » est une réponse utile.",
     "dateLabel": "Date de votre visite",
     "dateHint": "Dans les 12 derniers mois.",
-    "checklistHeading": "C'était accessible en fauteuil ?",
+    "checklistHeading": "C'était accessible en fauteuil ?",
     "noteLabel": "Note (facultatif)",
-    "noteHint": "Par exemple : rampe raide, sonnette à l'entrée, personnel aidant. {max} caractères au maximum.",
+    "noteHint": "Par exemple : rampe raide, sonnette à l'entrée, personnel serviable. {max} caractères au maximum.",
     "photoLabel": "Photo (facultatif)",
     "photoHint": "La position GPS de la photo est effacée avant l'envoi. Évitez les visages et les plaques d'immatriculation.",
     "photoAltLabel": "Description de la photo (facultatif)",
@@ -298,10 +298,10 @@
     "photoPreparing": "Préparation de la photo…",
     "photoReady": "Photo prête ({size} Ko).",
     "firstHand": "J'étais sur place à cette date et j'ai vu cela moi-même.",
-    "publicNotice": "Votre observation sera publiée tout de suite sous votre pseudonyme « {name} ».",
+    "publicNotice": "Votre observation sera publiée tout de suite sous votre pseudonyme « {name} ».",
     "submit": "Publier l'observation",
     "submitting": "Publication…",
-    "errorsHeading": "Corrigez ces points :",
+    "errorsHeading": "Corrigez ces points :",
     "errors": {
       "notFirstHand": "Cochez la case pour confirmer que vous étiez sur place.",
       "invalidAnswer": "Une réponse de la liste n'est pas valide.",
@@ -313,7 +313,7 @@
       "photoAltTooLong": "La description de la photo est trop longue.",
       "photoInvalid": "La photo doit être une image JPEG de moins de 600 Ko. Choisissez-la à nouveau.",
       "tooMany": "Vous avez publié beaucoup d'observations aujourd'hui. Réessayez demain.",
-      "confirmed": "Quelqu'un vient de confirmer cette observation : elle ne peut plus être corrigée. Vous pouvez en publier une nouvelle.",
+      "confirmed": "Quelqu'un vient de confirmer cette observation : elle ne peut plus être corrigée. Vous pouvez en publier une nouvelle.",
       "notFound": "Cette observation n'existe plus ou n'est plus affichée."
     },
     "placeLabel": "Lieu",
@@ -321,9 +321,9 @@
     "changePlaceLabel": "Changer de lieu",
     "photoAdd": "Ajouter une photo",
     "photoChange": "Changer de photo",
-    "notePlaceholder": "Ex. : la rampe se trouve à gauche de l'entrée principale.",
+    "notePlaceholder": "Ex. : la rampe se trouve à gauche de l'entrée principale.",
     "photoRemove": "Retirer la photo",
-    "correctionNotice": "La correction remplace tout de suite ce qui est affiché sous votre pseudonyme « {name} ».",
+    "correctionNotice": "La correction remplace tout de suite ce qui est affiché sous votre pseudonyme « {name} ».",
     "save": "Enregistrer la correction",
     "saving": "Enregistrement…"
   },
@@ -336,8 +336,8 @@
     "passwordLabel": "Mot de passe",
     "showPassword": "Afficher le mot de passe",
     "submit": "Se connecter",
-    "forgotPassword": "Mot de passe oublié ?",
-    "noAccount": "Pas encore de compte ?",
+    "forgotPassword": "Mot de passe oublié ?",
+    "noAccount": "Pas encore de compte ?",
     "createAccount": "Créer un compte",
     "confirmHeading": "Confirmez votre adresse e-mail",
     "errors": {
@@ -362,8 +362,8 @@
   },
   "signUp": {
     "title": "Créer un compte",
-    "intro": "Une seule fois : ensuite vous vous connectez avec votre pseudonyme ou votre e-mail et votre mot de passe.",
-    "haveAccount": "Vous avez déjà un compte ?",
+    "intro": "Une seule fois : ensuite vous vous connectez avec votre pseudonyme ou votre e-mail et votre mot de passe.",
+    "haveAccount": "Vous avez déjà un compte ?",
     "displayNameLabel": "Pseudonyme",
     "displayNameHint": "Affiché avec vos observations. 3 à 30 caractères. N'utilisez pas votre nom complet.",
     "emailLabel": "Adresse e-mail",
@@ -372,11 +372,11 @@
     "passwordHint": "Au moins 8 caractères. Une phrase facile à retenir convient très bien.",
     "avatarLegend": "Choisissez un avatar",
     "submit": "Créer mon compte",
-    "errorSummary": "Corrigez ces points :",
+    "errorSummary": "Corrigez ces points :",
     "errors": {
       "tooShort": "Le pseudonyme doit faire au moins 3 caractères.",
       "tooLong": "Le pseudonyme doit faire 30 caractères au plus.",
-      "invalidCharacters": "Pseudonyme : utilisez seulement des lettres, chiffres, espaces, points, tirets et apostrophes.",
+      "invalidCharacters": "Pseudonyme : utilisez seulement des lettres, chiffres, espaces, points, tirets et apostrophes.",
       "looksLikeEmail": "N'utilisez pas une adresse e-mail comme pseudonyme.",
       "taken": "Ce pseudonyme est déjà pris.",
       "invalidEmail": "Saisissez une adresse e-mail valide.",
@@ -410,11 +410,11 @@
     "profileTitle": "Votre profil",
     "intro": "Vos observations sont publiées sous ce pseudonyme, avec cet avatar. N'utilisez pas votre nom complet ni votre adresse e-mail.",
     "label": "Pseudonyme",
-    "hint": "De 3 à 30 caractères : lettres, chiffres, espaces, points, tirets.",
+    "hint": "De 3 à 30 caractères : lettres, chiffres, espaces, points, tirets.",
     "submit": "Enregistrer",
     "errors": {
       "tooShort": "Le pseudonyme doit faire au moins 3 caractères.",
-      "tooLong": "Le pseudonyme doit faire 30 caractères au maximum.",
+      "tooLong": "Le pseudonyme doit faire 30 caractères au plus.",
       "invalidCharacters": "Utilisez seulement des lettres, chiffres, espaces, points, tirets et apostrophes.",
       "looksLikeEmail": "N'utilisez pas d'adresse e-mail comme pseudonyme.",
       "taken": "Ce pseudonyme est déjà pris.",
@@ -445,7 +445,7 @@
     "categoryLabel": "Type de lieu",
     "categoryPlaceholder": "Choisissez un type",
     "addressLabel": "Adresse ou repère (facultatif)",
-    "addressHint": "Par exemple : avenue Habib Bourguiba, en face de la poste.",
+    "addressHint": "Par exemple : avenue Habib Bourguiba, en face de la poste.",
     "location": {
       "legend": "Emplacement",
       "hint": "Placez le repère sur l'entrée du lieu. Votre position sert seulement à remplir ce formulaire.",
@@ -453,18 +453,18 @@
       "locating": "Recherche de votre position…",
       "locationFailed": "Votre position n'est pas disponible. Choisissez l'emplacement sur la carte.",
       "showMap": "Choisir sur la carte",
-      "mapLabel": "Carte : touchez l'emplacement du lieu ou déplacez le repère.",
+      "mapLabel": "Carte : touchez l'emplacement du lieu ou déplacez le repère.",
       "noMap": "Votre téléphone ne peut pas afficher la carte. Utilisez votre position actuelle sur place.",
-      "chosen": "Emplacement choisi : {lat}, {lng}",
+      "chosen": "Emplacement choisi : {lat}, {lng}",
       "none": "Aucun emplacement choisi."
     },
-    "publicNotice": "Le lieu sera visible tout de suite, avec la mention « pas encore vérifié ».",
+    "publicNotice": "Le lieu sera visible tout de suite, avec la mention « pas encore vérifié ».",
     "submit": "Ajouter le lieu",
     "submitting": "Ajout…",
-    "errorsHeading": "Corrigez ces points :",
+    "errorsHeading": "Corrigez ces points :",
     "nearbyHeading": "Ce lieu existe peut-être déjà",
     "nearbyIntro": "Ces lieux sont très proches. Si c'est l'un d'eux, ajoutez votre observation à sa fiche.",
-    "observeThisOne": "C'est ce lieu : ajouter une observation",
+    "observeThisOne": "C'est ce lieu : ajouter une observation",
     "notListed": "Mon lieu n'est pas dans cette liste. Ajoutez-le quand même.",
     "errors": {
       "nameTooShort": "Saisissez le nom du lieu.",
@@ -481,11 +481,11 @@
     "mixed": "Avis partagés",
     "observationLabel": "Réponses de cette observation",
     "summaryLabel": "Ce que disent les observations, point par point",
-    "item": "{feature} : {state}"
+    "item": "{feature} : {state}"
   },
   "choosePlace": {
     "title": "Ajouter une observation",
-    "intro": "Quel lieu avez-vous visité ? Choisissez-le, puis répondez à la liste.",
+    "intro": "Quel lieu avez-vous visité ? Choisissez-le, puis répondez à la liste.",
     "searchLabel": "Nom du lieu visité",
     "mapLink": "Choisir le lieu sur la carte"
   },
@@ -500,7 +500,7 @@
       "other": "{count} lieux à moins de {meters} m, les plus proches d'abord."
     },
     "none": "Aucun lieu du guide à moins de {meters} m.",
-    "missing": "Votre lieu n'est pas là ? Ajoutez-le",
+    "missing": "Votre lieu n'est pas là ? Ajoutez-le",
     "locating": "Recherche de votre position…",
     "denied": "L'accès à votre position a été refusé. Cherchez le lieu par son nom.",
     "unavailable": "Votre position n'a pas pu être trouvée. Cherchez le lieu par son nom.",
@@ -523,7 +523,7 @@
     "correct": "Corriger",
     "correctTitle": "Corriger l'observation",
     "correctFor": "Corriger l'observation sur {place}, visite du {date}",
-    "hidden": "Masquée par un modérateur : vous seul la voyez ici.",
+    "hidden": "Masquée par un modérateur : vous seul la voyez ici.",
     "lockedConfirmed": "Quelqu'un l'a confirmée, elle ne peut donc plus être corrigée. Ajoutez une nouvelle observation si quelque chose a changé.",
     "delete": "Supprimer",
     "deleteFor": "Supprimer l'observation sur {place}, visite du {date}",
@@ -537,7 +537,7 @@
     "titlePlace": "Signaler un problème avec ce lieu",
     "aboutObservation": "Observation de {name} sur {place}, visite du {date}.",
     "intro": "Un modérateur examinera votre signalement. Rien n'est retiré avant sa décision. Les signalements ne sont jamais publics.",
-    "reasonLegend": "Quel est le problème ?",
+    "reasonLegend": "Quel est le problème ?",
     "reasons": {
       "observation": {
         "incorrect": "Informations fausses, ou pas vues sur place",
@@ -555,13 +555,13 @@
       }
     },
     "noteLabel": "Précisions (facultatif)",
-    "noteHint": "Obligatoire si vous choisissez « Autre chose ». {max} caractères au maximum.",
+    "noteHint": "Obligatoire si vous choisissez « Autre chose ». {max} caractères au maximum.",
     "submit": "Envoyer le signalement",
     "submitting": "Envoi…",
     "sentHeading": "Merci, c'est envoyé",
     "sent": "Un modérateur va examiner ce signalement. Rien n'est retiré avant sa décision.",
     "back": "Retour au lieu",
-    "errorsHeading": "Corrigez ces points",
+    "errorsHeading": "Corrigez ces points :",
     "errors": {
       "reasonMissing": "Choisissez ce qui ne va pas.",
       "noteMissing": "Décrivez le problème en quelques mots.",
@@ -572,7 +572,7 @@
   },
   "moderation": {
     "title": "File de modération",
-    "intro": "Le plus ancien d'abord. Masquer ne supprime rien : le contenu reste dans la base de données. Retirer une photo la supprime.",
+    "intro": "Le plus ancien d'abord. Masquer ne supprime rien : le contenu reste dans la base de données. Retirer une photo la supprime.",
     "empty": "Rien à examiner pour le moment.",
     "observationsHeading": "Observations signalées",
     "placesHeading": "Lieux à vérifier",
@@ -606,7 +606,7 @@
     "intro": "Cette page n'a pas pu être chargée. Réessayez quand vous aurez du réseau.",
     "savedHeading": "Lieux consultés récemment",
     "none": "Aucun lieu enregistré sur cet appareil. Les prochains lieux que vous ouvrirez resteront lisibles sans connexion.",
-    "banner": "Vous êtes hors connexion. Cette copie date du {date} : la page a pu changer depuis.",
+    "banner": "Vous êtes hors connexion. Cette copie date du {date} : la page a pu changer depuis.",
     "listLabel": "Voir les autres lieux enregistrés"
   }
 }

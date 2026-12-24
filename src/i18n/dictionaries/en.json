@@ -85,7 +85,7 @@
   "search": {
     "title": "Search for a place",
     "label": "Place name",
-    "placeholder": "e.g. pharmacy, Charles Nicolle hospital",
+    "placeholder": "e.g. pharmacy",
     "submit": "Search",
     "tooShort": "Type at least 2 characters.",
     "results": "Results for “{query}”",
@@ -97,8 +97,8 @@
     "addPlace": "Add it"
   },
   "needs": {
-    "legend": "Only places where someone reported:",
-    "heading": "Reported places",
+    "legend": "Only places where someone found:",
+    "heading": "Matching places",
     "matches": {
       "one": "{count} place matches.",
       "other": "{count} places match."
@@ -561,7 +561,7 @@
     "sentHeading": "Thank you, it was sent",
     "sent": "A moderator will look at this report. Nothing is removed before they decide.",
     "back": "Back to the place",
-    "errorsHeading": "Please fix the following",
+    "errorsHeading": "Please fix the following:",
     "errors": {
       "reasonMissing": "Choose what is wrong.",
       "noteMissing": "Describe the problem in a few words.",
